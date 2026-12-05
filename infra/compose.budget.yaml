@@ -1,0 +1,44 @@
+# Experimental starting profile for a 2-vCPU / 4-GB VPS. Benchmark latency first.
+services:
+  postgres:
+    command: [postgres, -c, shared_buffers=32MB, -c, max_connections=30, -c, work_mem=2MB]
+    mem_limit: 256m
+    cpus: 0.5
+  kafka:
+    environment:
+      KAFKA_HEAP_OPTS: -Xms128m -Xmx256m
+    mem_limit: 640m
+    cpus: 0.5
+  init:
+    mem_limit: 256m
+  api:
+    mem_limit: 256m
+    cpus: 0.5
+  dispatch:
+    mem_limit: 192m
+    cpus: 0.5
+  source:
+    mem_limit: 256m
+    cpus: 0.5
+  spark:
+    environment:
+      SPARK_MASTER: local[1]
+      SPARK_DRIVER_MEMORY: 512m
+      SPARK_PARTITIONS: 2
+      TRIGGER_SECONDS: 30
+      MAX_OFFSETS_PER_TRIGGER: 2000
+    mem_limit: 1536m
+    cpus: 1.0
+  forecast:
+    environment:
+      FORECAST_THREADS: 1
+    mem_limit: 768m
+    cpus: 1.0
+  fixture-forecast:
+    environment:
+      FORECAST_THREADS: 1
+    mem_limit: 768m
+    cpus: 1.0
+  archive:
+    mem_limit: 256m
+    cpus: 0.5

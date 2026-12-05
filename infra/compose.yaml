@@ -1,0 +1,178 @@
+name: traffic-platform
+
+x-runtime: &runtime
+  image: traffic-platform-core:0.1.0
+  build:
+    context: ..
+    dockerfile: infra/Dockerfile
+    target: core
+  env_file: ../.env
+  environment: &environment
+    DATABASE_URL: postgresql://traffic:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/traffic_platform
+    KAFKA_SERVERS: kafka:9092
+    LAKE_DIR: /data/lake
+    CHECKPOINT_DIR: /data/checkpoints/live
+  volumes:
+    - platform-data:/data
+    - ../artifacts:/artifacts:ro
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: {max-size: 10m, max-file: "3"}
+
+services:
+  postgres:
+    image: postgres:17.4-bookworm
+    environment:
+      POSTGRES_USER: traffic
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: traffic_platform
+    command: [postgres, -c, shared_buffers=64MB, -c, max_connections=60]
+    ports: ["127.0.0.1:${POSTGRES_PORT:-56432}:5432"]
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    mem_limit: 512m
+    cpus: 1.0
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U traffic -d traffic_platform"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  kafka:
+    image: apache/kafka:3.9.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNAL://:9092,EXTERNAL://:29092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://${KAFKA_ADVERTISED_HOST:-127.0.0.1}:${KAFKA_PORT:-29092}
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx384m
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+    ports: ["127.0.0.1:${KAFKA_PORT:-29092}:29092"]
+    volumes: [kafka-data:/var/lib/kafka/data]
+    mem_limit: 1g
+    cpus: 1.0
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD-SHELL, "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+  init:
+    <<: *runtime
+    command: [init]
+    restart: "no"
+    depends_on:
+      postgres: {condition: service_healthy}
+      kafka: {condition: service_healthy}
+    mem_limit: 384m
+  api:
+    <<: *runtime
+    command: [api]
+    ports: ["127.0.0.1:${API_PORT:-28000}:8000"]
+    depends_on:
+      init: {condition: service_completed_successfully}
+    mem_limit: 512m
+    cpus: 1.0
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready')"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+  dispatch:
+    <<: *runtime
+    command: [dispatch]
+    depends_on:
+      init: {condition: service_completed_successfully}
+    mem_limit: 384m
+  source:
+    <<: *runtime
+    profiles: [source]
+    command: [watch, --index, "${READY_INDEX:-/data/ready/index.json}", --cache, /data/cache/source]
+    depends_on:
+      init: {condition: service_completed_successfully}
+    mem_limit: 512m
+  spark:
+    <<: *runtime
+    profiles: [pipeline]
+    image: traffic-platform-spark:0.1.0
+    build: {context: .., dockerfile: infra/Dockerfile, target: spark}
+    environment:
+      <<: *environment
+      SPARK_MASTER: ${SPARK_MASTER:-local[2]}
+      SPARK_DRIVER_MEMORY: ${SPARK_DRIVER_MEMORY:-1g}
+    depends_on:
+      init: {condition: service_completed_successfully}
+    mem_limit: 3g
+    cpus: 2.0
+  forecast:
+    <<: *runtime
+    profiles: [forecast]
+    image: traffic-platform-forecast:0.1.0
+    build: {context: .., dockerfile: infra/Dockerfile, target: forecast}
+    command: [forecast, --bundle, "${FORECAST_BUNDLE:-/artifacts/active}"]
+    depends_on:
+      init: {condition: service_completed_successfully}
+    mem_limit: 1536m
+    cpus: 2.0
+  archive:
+    <<: *runtime
+    profiles: [pipeline]
+    command: [archive]
+    depends_on:
+      init: {condition: service_completed_successfully}
+    mem_limit: 768m
+  dispatch-backfill:
+    <<: *runtime
+    profiles: [backfill]
+    environment: {<<: *environment, LANE: backfill}
+    command: [dispatch]
+    depends_on:
+      init: {condition: service_completed_successfully}
+    mem_limit: 384m
+  spark-backfill:
+    <<: *runtime
+    profiles: [backfill]
+    image: traffic-platform-spark:0.1.0
+    build: {context: .., dockerfile: infra/Dockerfile, target: spark}
+    environment:
+      <<: *environment
+      LANE: backfill
+      CHECKPOINT_DIR: /data/checkpoints/backfill
+      SPARK_MASTER: local[1]
+      SPARK_DRIVER_MEMORY: 1g
+    depends_on:
+      init: {condition: service_completed_successfully}
+    mem_limit: 3g
+    cpus: 1.0
+  fixture-worker:
+    <<: *runtime
+    profiles: [demo]
+    command: [worker, --fixture, --cache, /data/cache/fixture]
+    depends_on:
+      init: {condition: service_completed_successfully}
+    mem_limit: 384m
+  fixture-forecast:
+    <<: *runtime
+    profiles: [demo]
+    image: traffic-platform-forecast:0.1.0
+    build: {context: .., dockerfile: infra/Dockerfile, target: forecast}
+    command: [forecast, --bundle, "${DEMO_DIR:-/data/demo}/bundle", --allow-fixture]
+    depends_on:
+      init: {condition: service_completed_successfully}
+    mem_limit: 1g
+    cpus: 1.0
+
+volumes:
+  postgres-data:
+  kafka-data:
+  platform-data:

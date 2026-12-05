@@ -1,0 +1,13 @@
+{
+  "weights": "../artifacts/yolo/best_counting.pt",
+  "weights_sha256": "097a040cb0a61f0d5e6836a890640b63c15b833b43d756261b5a6ad7745c4412",
+  "roi": "../artifacts/yolo/roi_approved.json",
+  "roi_sha256": "REPLACE_WITH_APPROVED_ROI_SHA256",
+  "model_class_names": ["car", "motorcycle", "bus", "truck"],
+  "model_class_to_output": [2, 0, 1, 3],
+  "confidence_per_class": {"0": 0.3, "1": 0.35, "2": 0.45, "3": 0.3},
+  "imgsz": 640,
+  "nms_iou": 0.7,
+  "max_det": 300,
+  "rect": false
+}
