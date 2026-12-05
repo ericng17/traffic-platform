@@ -2,6 +2,9 @@
 
 Hạ tầng từ ảnh giao thông trên Hugging Face đến counts, chuỗi thời gian và API dự báo.
 Repo độc lập, dùng lại các kiến trúc STGCN, DCRNN, Graph WaveNet của khóa luận.
+
+Đã kiểm chứng trên VPS 2 vCPU / 4 GB: luồng fixture 144 camera và STGCN/DCRNN thật 28 camera.
+Xem [runbook VPS đang phục vụ](docs/VPS_RUNBOOK.md) và [kết quả kiểm chứng](docs/VALIDATION.md).
 Không phụ thuộc đường dẫn hoặc môi trường Python của repo huấn luyện.
 
 ```text
