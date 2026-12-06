@@ -1,5 +1,9 @@
 # Vận hành data lake
 
+Sơ đồ mục tiêu và deployment: [ARCHITECTURE.md](ARCHITECTURE.md).
+Runbook này mô tả implementation đang chạy; `minute_features` hiện vẫn ở Silver,
+trong khi sơ đồ mục tiêu đưa chuỗi phút phục vụ model vào Gold.
+
 Thiết kế: [DATA_LAKE_DESIGN.md](DATA_LAKE_DESIGN.md). Một schema cho N camera;
 thay graph/model bundle khi đổi tập node là việc riêng của forecasting.
 

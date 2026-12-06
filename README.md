@@ -8,12 +8,21 @@ Xem [runbook VPS đang phục vụ](docs/VPS_RUNBOOK.md) và [kết quả kiểm
 Data lake: [thiết kế](docs/DATA_LAKE_DESIGN.md) và [triển khai/vận hành](docs/DATA_LAKE_RUNBOOK.md).
 Không phụ thuộc đường dẫn hoặc môi trường Python của repo huấn luyện.
 
-```text
-HF Dataset / Bucket → manifest sẵn sàng → PostgreSQL outbox → Kafka images
-    → YOLO GPU workers → outbox → Kafka counts → Spark Structured Streaming
-    → PostgreSQL minute features → forecast CPU/GPU → PostgreSQL → API
-                                 ↘ Bronze/Silver/Gold → HF Bucket + PostgreSQL catalog
-```
+## Bức tranh tổng thể
+
+Thiết kế mục tiêu: Bronze lưu ảnh gốc; Silver lưu counts từng ảnh; Gold lưu chuỗi phút
+phục vụ model, forecast và tensor đầu vào. Các bước validate/ROI/YOLO/Spark là compute tạo ra dữ liệu.
+
+![Kiến trúc logic theo Bronze, Silver và Gold](docs/diagrams/medallion-overview.svg)
+
+Xem [sơ đồ và giải thích kiến trúc](docs/ARCHITECTURE.md),
+[sơ đồ deployment hiện tại](docs/diagrams/current-deployment.svg),
+[mã Mermaid mục tiêu](docs/diagrams/medallion-overview.mmd) và
+[mã Mermaid deployment](docs/diagrams/current-deployment.mmd).
+
+Implementation hiện tại vẫn lưu `minute_features` ở Silver; chuyển sang Gold cần migration/version.
+Nguồn crawl mới và GPU YOLO 144 camera chưa nối vào deployment. Luồng đã kiểm chứng dùng counts lịch sử
+28 camera; dự báo đọc PostgreSQL và hoạt động độc lập với lịch đồng bộ HF 15 phút.
 
 VPS CPU chạy Kafka, PostgreSQL, Spark và API. GPU server chạy YOLO, đọc ảnh trực tiếp từ HF.
 Laptop dùng để phát triển và chạy unit tests; không cần chạy Spark trên laptop.

@@ -16,7 +16,17 @@ không copy lại ảnh. Nguồn 144 camera: `hf://buckets/ericng17/144node_hcm_
 Bucket nguồn mutable chỉ là source registry, không được quảng cáo là snapshot đầy đủ của mọi ảnh.
 Snapshot ảnh là manifest bất biến chứa camera_id/captured_at/URI/checksum và source revision nếu có.
 
-## Các lớp dữ liệu
+## Kiến trúc logic và mapping đang chạy
+
+Xem [ARCHITECTURE.md](ARCHITECTURE.md) để xem sơ đồ mục tiêu và deployment hiện tại.
+Quy ước mục tiêu vừa thống nhất: Bronze = ảnh/metadata gốc; Silver = counts chi tiết từng ảnh;
+Gold = chuỗi phút đã aggregate/kiểm tra chất lượng để phục vụ model, forecasts và tensors.
+Validate/ROI/YOLO/Spark là các job tính toán giữa các tầng dữ liệu.
+
+**Bảng dưới là mapping implementation hiện tại**, chưa phải đã migrate theo quy ước mới.
+`minute_features` hiện ở Silver. Chuyển sang Gold cần dataset/version và migration phù hợp,
+không sửa trực tiếp layer trong definitions của snapshot đã commit.
+
 
 | Dataset | Lớp | Nội dung |
 |---|---|---|
