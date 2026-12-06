@@ -104,4 +104,33 @@ def create_app(settings=None, store=None):
                     max(0, time.time() - status[key]))
         return Response(generate_latest(registry), media_type=CONTENT_TYPE_LATEST)
 
+    @app.get('/lake/datasets', dependencies=[Depends(authenticated)])
+    def lake_datasets():
+        with store.connect() as conn:
+            return conn.execute('SELECT * FROM lake_datasets ORDER BY name').fetchall()
+
+    @app.get('/lake/commits', dependencies=[Depends(authenticated)])
+    def lake_commits(dataset: str, limit: int = Query(default=20, ge=1, le=100)):
+        with store.connect() as conn:
+            return conn.execute("SELECT commit_id,dataset,lane,bucket_uri,parent_id,manifest_key,"
+                                "manifest_sha256,committed_at FROM lake_commits WHERE dataset=%s "
+                                "AND lane=%s AND state='COMMITTED' ORDER BY committed_at DESC LIMIT %s",
+                                (dataset, settings.lane, limit)).fetchall()
+
+    @app.get('/lake/files', dependencies=[Depends(authenticated)])
+    def lake_files(commit_id: str):
+        from .lake_catalog import files
+        with store.connect() as conn:
+            valid = conn.execute("SELECT 1 FROM lake_commits WHERE commit_id=%s AND lane=%s "
+                                 "AND state='COMMITTED'", (commit_id, settings.lane)).fetchone()
+            if not valid:
+                raise HTTPException(404, 'Committed snapshot not found')
+            return files(conn, commit_id)
+
+    @app.get('/lake/jobs', dependencies=[Depends(authenticated)])
+    def lake_jobs():
+        with store.connect() as conn:
+            return conn.execute('SELECT * FROM lake_jobs WHERE lane=%s ORDER BY job_id DESC LIMIT 20',
+                                (settings.lane,)).fetchall()
+
     return app

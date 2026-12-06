@@ -131,6 +131,24 @@ services:
     depends_on:
       init: {condition: service_completed_successfully}
     mem_limit: 768m
+  lake:
+    <<: *runtime
+    profiles: [lake]
+    env_file:
+      - ../.env
+      - ../.secrets/hf-lake.env
+    environment:
+      <<: *environment
+      LAKE_BUCKET_URI: ${LAKE_BUCKET_URI:-hf://buckets/ericng17/traffic-lake}
+      LAKE_BATCH_ROWS: ${LAKE_BATCH_ROWS:-5000}
+      LAKE_MAX_BATCHES: ${LAKE_MAX_BATCHES:-8}
+      LAKE_HOT_HOURS: ${LAKE_HOT_HOURS:-48}
+      LAKE_CACHE_HOURS: ${LAKE_CACHE_HOURS:-24}
+      LAKE_RETENTION_APPLY: ${LAKE_RETENTION_APPLY:-0}
+    command: [lake-cycle]
+    restart: "no"
+    mem_limit: 512m
+    cpus: 0.5
   dispatch-backfill:
     <<: *runtime
     profiles: [backfill]

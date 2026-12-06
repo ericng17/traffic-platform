@@ -77,9 +77,11 @@ class Store:
             yield conn
 
     def migrate(self):
+        from .lake_catalog import SCHEMA as LAKE_SCHEMA
         with self.connect() as conn:
             conn.execute("SELECT pg_advisory_xact_lock(911202601)")
             conn.execute(SCHEMA)
+            conn.execute(LAKE_SCHEMA)
 
     @staticmethod
     def enqueue(conn, lane, event_id, topic, key, payload):
@@ -100,12 +102,24 @@ class Store:
         payload = image.model_dump(mode="json")
         key = "image:" + (digest([replay_id, image.image_id]) if replay_id else image.image_id)
         with self.connect() as conn:
+            if replay_id is None and conn.execute(
+                "SELECT 1 FROM lake_sealed_minutes WHERE lane=%s AND camera_id=%s AND minute_end=%s LIMIT 1",
+                (settings.lane, image.camera_id, minute_end(image.captured_at)),
+            ).fetchone():
+                raise ValueError("IMAGE_MINUTE_RETIRED_USE_EXPLICIT_REPLAY_OR_COLD_REBUILD")
             return self.enqueue(conn, settings.lane, key,
                                 settings.topic("images"), image.camera_id, payload)
 
     @staticmethod
     def insert_count(conn, lane, event):
         payload = event.model_dump(mode="json")
+        bucket = (lane, event.camera_id, event.detector_id, minute_end(event.captured_at))
+        conn.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", ("minute:" + canonical(bucket),))
+        if conn.execute("SELECT 1 FROM lake_sealed_minutes WHERE lane=%s AND camera_id=%s "
+                        "AND detector_id=%s AND minute_end=%s", bucket).fetchone():
+            Store.dead_letter(conn, lane, "RETIRED_MINUTE", payload,
+                              "Raw working set retired; rebuild this minute from the committed lake snapshot")
+            return False
         inserted = conn.execute(
             "INSERT INTO count_events(lane,event_id,image_id,camera_id,detector_id,captured_at,"
             "minute_end,status,counts,error,payload) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) "
@@ -175,7 +189,8 @@ class Store:
         with self.connect() as conn:
             for row in records:
                 key = (lane, row["camera_id"], row["detector_id"], int(row["minute_end"]))
-                values = [row.get(k) for k in ("two_wheel", "bus", "car", "truck")]
+                values = [float(row[k]) if row.get(k) is not None else None
+                          for k in ("two_wheel", "bus", "car", "truck")]
                 counts = values if int(row["valid_images"]) else None
                 conn.execute(
                     "INSERT INTO minute_features(lane,camera_id,detector_id,minute_end,revision,counts,"
@@ -183,7 +198,7 @@ class Store:
                     "ON CONFLICT(lane,camera_id,detector_id,minute_end) DO UPDATE SET "
                     "revision=excluded.revision,counts=excluded.counts,valid_images=excluded.valid_images,"
                     "error_images=excluded.error_images,span_seconds=excluded.span_seconds,"
-                    "eligible=excluded.eligible,archived=false,updated_at=now() "
+                    "eligible=excluded.eligible,archived=false,lake_commit_id=NULL,updated_at=now() "
                     "WHERE excluded.revision>minute_features.revision",
                     (*key, int(row["revision"]), counts, int(row["valid_images"]),
                      int(row["error_images"]), float(row["span_seconds"]), bool(row["eligible"])),

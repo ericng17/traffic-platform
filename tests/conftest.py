@@ -23,5 +23,6 @@ def integration_store():
     store.migrate()
     with store.connect() as conn:
         conn.execute("TRUNCATE outbox,count_events,dirty_minutes,minute_features,forecasts,"
-                     "forecast_state,dead_letters,source_parts")
+                     "forecast_state,dead_letters,source_parts,lake_commit_objects,lake_objects,"
+                     "lake_commits,lake_datasets,lake_sources,lake_jobs,lake_sealed_minutes,lake_local_inputs")
     return store

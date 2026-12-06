@@ -17,6 +17,12 @@ class Settings:
     checkpoint_dir: str = "/data/checkpoints/live"
     lake_dir: str = "/data/lake"
     api_token: str = ""
+    lake_bucket_uri: str = ""
+    lake_batch_rows: int = 5000
+    lake_max_batches: int = 8
+    lake_hot_hours: int = 48
+    lake_cache_hours: int = 24
+    lake_retention_apply: int = 0
 
     @classmethod
     def env(cls):

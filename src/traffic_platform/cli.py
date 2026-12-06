@@ -10,6 +10,8 @@ from .store import Store
 def main():
     parser = argparse.ArgumentParser(description="Traffic data and forecasting infrastructure")
     sub = parser.add_subparsers(dest="command", required=True)
+    from .lake_cli import arguments as lake_arguments
+    lake_arguments(sub)
     sub.add_parser("init")
     sub.add_parser("status")
     sub.add_parser("api")
@@ -64,6 +66,10 @@ def main():
     args = parser.parse_args()
     settings = Settings.env()
     store = Store(settings.database_url)
+    if args.command.startswith('lake-'):
+        from .lake_cli import dispatch
+        store.migrate()
+        return dispatch(args, store, settings)
     if args.command == "init":
         from .bus import init_topics
         store.migrate()
