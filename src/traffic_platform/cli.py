@@ -69,7 +69,8 @@ def main():
     if args.command.startswith('lake-'):
         from .lake_cli import dispatch
         store.migrate()
-        return dispatch(args, store, settings)
+        dispatch(args, store, settings)
+        return
     if args.command == "init":
         from .bus import init_topics
         store.migrate()

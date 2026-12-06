@@ -57,6 +57,16 @@ def test_object_store_is_immutable_and_verified(tmp_path):
         remote.put_verified('../object', source, checksum)
 
 
+def test_lake_console_entrypoint_has_success_exit_code(monkeypatch):
+    import sys
+    from traffic_platform import cli, lake_cli
+    monkeypatch.setattr(sys, 'argv', ['traffic-platform', 'lake-status'])
+    monkeypatch.setattr(cli.Store, 'migrate', lambda self: None)
+    monkeypatch.setattr(lake_cli, 'dispatch', lambda *args: {'objects': 0})
+    # Installed console scripts call sys.exit(main()); returning a dict means exit code 1.
+    assert cli.main() is None
+
+
 @pytest.mark.integration
 def test_gold_inputs_retention_and_full_catalog_checkpoint(integration_store, tmp_path):
     store = integration_store
