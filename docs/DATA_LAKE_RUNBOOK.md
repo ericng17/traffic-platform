@@ -146,3 +146,20 @@ Hoặc `lake-restore --dataset counts --commit-id <head>` cho một dataset.
 Restore xác minh manifest chain và object checksums. Đây là phục hồi catalog đọc lịch sử,
 không phục hồi live outbox/receipts/seals, Kafka offsets, model bundles hoặc trạng thái forecaster.
 Khôi phục các thành phần đó từ operational PostgreSQL/checkpoint backup trước khi resume ingestion.
+
+## Nghiệm thu deployment có dữ liệu thật
+
+```bash
+"${dc[@]}" run --rm --no-deps \
+  -v "$PWD/scripts/verify_lake.py:/verification/verify_lake.py:ro" \
+  --entrypoint python lake /verification/verify_lake.py
+```
+
+Script yêu cầu quyền tạo database kiểm thử riêng. Nó khôi phục vào database/cache trống,
+download và xác minh objects từ HF, so sánh logical rows của bốn dataset Parquet, kiểm tra
+tensor inputs và API đang phục vụ. Database tạm bị xóa sau kiểm thử; operational DB giữ nguyên.
+Kết quả trong platform-data volume `/data/validation/lake.json`, có recovery checkpoint SHA.
+
+Hỗ trợ N camera là tính chất schema và cách chia batch; không đồng nghĩa VPS hiện tại đã đạt SLA
+cho mọi nhịp lấy ảnh. Ví dụ 144 camera/10 giây sinh khoảng 12.960 ảnh mỗi 15 phút; backlog, tốc độ
+upload và YOLO phải được đo trên workload thực tế. Tăng năng lực theo tải, không theo một con số camera duy nhất.

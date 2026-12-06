@@ -36,7 +36,7 @@ Bronze/Silver/Gold là bố trí dữ liệu, không cần thêm ba dịch vụ 
 - `lake_datasets`: dataset name, schema version, layer và schema contract.
 - `lake_commits`: snapshot bất biến, parent commit, lane, manifest URI/hash, trạng thái.
 - `lake_objects`: object URI/hash/size/rows/time range/schema, checksum xác minh từ remote.
-- `lake_commit_objects`: danh sách objects chính xác của snapshot.
+- `lake_commit_objects`: delta ADD/REMOVE; file list được dựng qua parent chain.
 - `lake_jobs`: lần chạy và lỗi đã rút gọn, hỗ trợ theo dõi timer.
 - `lake_sealed_minutes`: các bucket đã retire khỏi raw DB, bảo vệ khỏi re-ingest làm sai aggregate.
 
@@ -73,12 +73,14 @@ First release hỗ trợ compact Parquet có giới hạn và reader dedup/lates
 
 ## Truy vấn và phục hồi
 
-`lake-list`, `lake-files`, `lake-read` cho phép tìm snapshot và tải đúng các file cần thiết;
+`lake-status`, `lake-files`, `lake-read` cho phép tìm snapshot và tải đúng các file cần thiết;
 lọc ngày UTC trước khi tải, lọc camera sau khi đọc Parquet. Cùng file list có thể cấp cho Spark.
 Không load toàn bộ lake vào RAM; batch write/read giới hạn, compaction có cap số rows/bytes.
 
 Mỗi snapshot có manifest độc lập trên HF, gồm definitions và object checksums. `lake-restore`
 đọc manifest đã xác minh để khôi phục catalog vào PostgreSQL trống; không cần suy diễn từ tên folder.
+Mỗi cycle còn ghi checkpoint catalog gồm source registry và dataset heads lên HF.
+`lake-restore-catalog --sha256` khôi phục các dataset từ checkpoint này.
 Restore catalog không tự thay thế live counters, checkpoint hoặc forecast daemon.
 
 ## Retention
@@ -107,10 +109,10 @@ Catalog/seals cần backup cùng PG; source/outbox status không được coi l�
 ## Vận hành
 
 Một systemd oneshot/timer trên VPS chạy mỗi 15 phút: migrate (idempotent) → export/upload/verify/commit
-cho live lane → retention bounded → summary metrics. Timeout, MemoryMax và CPUQuota giới hạn.
+cho live lane → backup catalog → retention bounded → summary metrics. Timeout và Docker RAM/CPU giới hạn.
 Lỗi upload giữ pending state, lần timer sau retry; không đánh dấu success hoặc xóa dữ liệu.
 Token ở file root-only ngoài Git và mount chỉ vào job lake, không truyền write token tới GPU worker.
-Manual `--once` và status API/CLI dùng chung code với timer; không chạy daemon nặng thêm.
+Manual `lake-cycle` và status API/CLI dùng chung code với timer; không chạy daemon nặng thêm.
 
 ## Thứ tự triển khai
 

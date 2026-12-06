@@ -5,13 +5,14 @@ Repo độc lập, dùng lại các kiến trúc STGCN, DCRNN, Graph WaveNet c�
 
 Đã kiểm chứng trên VPS 2 vCPU / 4 GB: luồng fixture 144 camera và STGCN/DCRNN thật 28 camera.
 Xem [runbook VPS đang phục vụ](docs/VPS_RUNBOOK.md) và [kết quả kiểm chứng](docs/VALIDATION.md).
+Data lake: [thiết kế](docs/DATA_LAKE_DESIGN.md) và [triển khai/vận hành](docs/DATA_LAKE_RUNBOOK.md).
 Không phụ thuộc đường dẫn hoặc môi trường Python của repo huấn luyện.
 
 ```text
 HF Dataset / Bucket → manifest sẵn sàng → PostgreSQL outbox → Kafka images
     → YOLO GPU workers → outbox → Kafka counts → Spark Structured Streaming
     → PostgreSQL minute features → forecast CPU/GPU → PostgreSQL → API
-                                 ↘ Parquet lake + lưu tensor đầu vào dự báo
+                                 ↘ Bronze/Silver/Gold → HF Bucket + PostgreSQL catalog
 ```
 
 VPS CPU chạy Kafka, PostgreSQL, Spark và API. GPU server chạy YOLO, đọc ảnh trực tiếp từ HF.

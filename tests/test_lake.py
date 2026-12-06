@@ -211,6 +211,15 @@ def test_retention_requires_remote_receipts_and_seals_bucket(integration_store, 
         conn.execute("UPDATE count_events SET created_at=now()-interval '4 days'")
     assert retire(store, settings, apply=True)['raw_rows'] == 0
     Lake(store, settings).cycle()
+    with store.connect() as conn:
+        conn.execute("INSERT INTO dirty_minutes VALUES('live','camera-0','d',1800000060,3)")
+    assert retire(store, settings, apply=True)['raw_rows'] == 0
+    with store.connect() as conn:
+        conn.execute('DELETE FROM dirty_minutes')
+        conn.execute('UPDATE count_events SET created_at=now()')
+    assert retire(store, settings, apply=True)['raw_rows'] == 0
+    with store.connect() as conn:
+        conn.execute("UPDATE count_events SET created_at=now()-interval '4 days'")
     planned = retire(store, settings)
     assert planned['raw_rows'] == 2
     with store.connect() as conn:
