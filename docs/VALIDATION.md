@@ -39,3 +39,42 @@ hoặc model 144 node đã train. Xem [runbook VPS](VPS_RUNBOOK.md) để vận 
 Đợt đo counts kéo dài khoảng hai phút phát dữ liệu, tổng 146,38 giây đến khi drain xong.
 RAM host khoảng 2,2 GiB khi có thêm query benchmark; các container benchmark đã dừng.
 Đây là kiểm tra tầng metadata/counts, không đo download HF, YOLO GPU hoặc SLA dài hạn.
+
+## Data lake đã triển khai — 2026-12-06
+
+Tài liệu thiết kế được commit trước implementation (`f364fbf`).
+Derived bucket private: `hf://buckets/ericng17/traffic-lake`.
+Catalog và receipts ở PostgreSQL, Bronze/Silver/Gold ghi objects content-addressed trên HF.
+
+Nghiệm thu thật lúc `2026-12-06T07:08:22Z`:
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Bronze metadata ảnh thật, HF Dataset URI pin revision | 140 ảnh, 28 camera |
+| Silver counts đọc từ HF | 140 observations |
+| Silver minute features đọc từ HF | 56 camera-phút |
+| Gold forecasts và input tensors | 2 forecasts, input đã có remote receipt |
+| Catalog recovery vào PostgreSQL/cache trống riêng | 5 datasets; download/xác minh SHA256 của 5 physical objects |
+| So sánh logical data trước/sau recovery | Khớp cả bốn dataset Parquet |
+| API ready, lake datasets/jobs, latest forecast | Đạt sau cập nhật |
+| Timer systemd / retention | Active mỗi 15 phút, lần chạy đầu exit 0; retention apply đã bật |
+| Chạy lại sau upload | Job 2 SUCCEEDED, 0 rows mới, không thêm snapshot trùng |
+| Tài nguyên sau cập nhật | Host dùng ~1,6 GiB RAM, ~2,2 GiB khả dụng; SSD còn ~11 GiB |
+| Source 144 camera | Đã đăng ký bucket; không nhận là inventory đầy đủ hoặc dữ liệu đã inference |
+
+Hai forecast dùng chung một tensor archive có cùng bytes, nên 2 references chỉ cần 1 physical NPZ.
+Catalog checkpoint phục hồi:
+`catalog/live/de25be82cc314ccb56dd274594532a160483e86328bfdb5d96515e1b8f70d801.json`.
+
+Kiểm thử PostgreSQL/Kafka local đạt 29 passed / 1 skipped trước bản sửa CLI; sau sửa CLI,
+hai unit tests object-store/console exit đạt. Bộ lake integration bổ sung kiểm tra dirty/fresh retention đạt.
+Các case gồm 28/144 camera cùng schema, retry không duplicate, outage mất cache, checksum lỗi,
+manifest upload lỗi, revision/compaction, restore catalog, input retention và seal chặn late replay.
+Spark test được skip trên laptop; không khởi chạy Spark local.
+
+Bằng chứng: `data/validation/lake.json`, `lake-jobs.txt`, `lake-systemd.txt`, `lake-resources.txt`,
+`lake-host-memory.txt`, `lake-disk.txt` trên VPS. Chạy lại bằng `scripts/verify_lake.py` theo
+[runbook data lake](DATA_LAKE_RUNBOOK.md).
+
+Số liệu này vẫn là dữ liệu lịch sử thật ngày 2026-11-30. Nguồn crawl mới và GPU YOLO chưa nối vào
+deployment; kiểm chứng này không đại diện throughput end-to-end của 144 camera.

@@ -72,9 +72,13 @@ Archive chạy theo đợt, không chạy daemon trên profile tiết kiệm:
 docker compose --env-file .env -f infra/compose.yaml -f infra/compose.budget.yaml   --profile pipeline run --rm --no-deps archive archive --once
 ```
 
-Archive hiện là bản trên volume VPS, chưa sync sang HF Bucket. Không tự xóa dữ liệu DB.
-Disk 30 GB còn khoảng 13 GB sau build images; cần theo dõi trước khi ingest lịch sử lớn.
-Backups/Parquet phải được đưa ra khỏi VPS và chốt retention trước khi nạp hàng triệu counts.
+Từ 2026-12-06, `traffic-lake.timer` đồng bộ live lane vào private HF Bucket mỗi 15 phút,
+gồm metadata ảnh, counts, minute features, forecast và tensor inputs. Catalog recovery đã kiểm chứng.
+Retention apply đã bật: raw nóng tối thiểu 48 giờ, chỉ purge bucket đã remote-verified và seal;
+giữ minute history và forecast mới nhất. Xem [runbook data lake](DATA_LAKE_RUNBOOK.md).
+Lệnh `archive` trên chỉ xuất local kiểu cũ; production dùng `lake-cycle` với receipt độc lập.
+Disk 30 GB còn khoảng 11 GB sau cập nhật; cần theo dõi trước khi ingest lịch sử lớn.
+Backup operational PostgreSQL/Spark checkpoint vẫn cần lưu ngoài VPS; catalog backup HF không thay thế chúng.
 Không lưu ảnh gốc tại đây. Xem quy trình backup trong [DEPLOYMENT.md](DEPLOYMENT.md).
 
 Lệnh khởi động lại dịch vụ đang dùng, không dựng thêm daemon archive/backfill:

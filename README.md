@@ -32,7 +32,8 @@ Mục tiêu ban đầu là phát dự báo theo phút sau khoảng chờ dữ li
 - Preprocessing causal dùng seasonal profile/Kalman đã fit offline, không fit lại trên dữ liệu mới.
 - Bundle forecast chứa checkpoint, scaler, graph, node order, filter state và history bootstrap.
 - API có Bearer token, health endpoints, Prometheus metrics, chọn camera/horizon.
-- Lake Parquet có schema cố định; lưu tensor thật đã dùng cho mỗi dự báo để truy vết.
+- Data lake HF có Bronze/Silver/Gold, PostgreSQL catalog, verified receipts, snapshot recovery,
+  compaction và retention; lưu tensor thật dùng cho mỗi dự báo để truy vết.
 
 Pipeline có thể nhận counts của 144 camera trong khi bundle forecast chỉ phục vụ 28 camera.
 Những camera ngoài graph vẫn được aggregate/lưu lịch sử; model không tự mở rộng node.

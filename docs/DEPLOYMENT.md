@@ -184,25 +184,30 @@ API dùng header `Authorization: Bearer API_TOKEN`, các routes chính:
 - `/forecasts/latest?deployment_id=...&camera_id=...&horizon=15`.
 - `/metrics`: độ tuổi dữ liệu, forecast và backlog cho Prometheus.
 
-Để copy lake đã export sang HF Bucket, chạy trên VPS trong môi trường có token:
+Data lake có writer/catalog riêng; xem [thiết kế](DATA_LAKE_DESIGN.md) và
+[runbook triển khai](DATA_LAKE_RUNBOOK.md). Chạy một chu kỳ đã xác minh:
 
 ```bash
-LAKE_DIR=/path/to/exported/lake traffic-platform sync-lake --bucket hf://buckets/OWNER/DERIVED_DATA --dry-run
+docker compose --env-file .env -f infra/compose.yaml -f infra/compose.budget.yaml --profile lake run --rm --no-deps lake lake-cycle
 ```
 
-Trong Docker volume, dùng `docker compose ... exec api traffic-platform sync-lake ...`;
-chỉ bỏ `--dry-run` khi muốn thực sự upload. Không có lệnh sync nào tự chạy khi startup.
+Token write chỉ ở `.secrets/hf-lake.env`, riêng cho lake job. `traffic-lake.timer` trên VPS
+đã bật mỗi 15 phút. Lệnh legacy `sync-lake` chỉ copy files, không thay thế verified catalog publication.
 
-Để backup nhất quán, tạm dừng nguồn/worker và các tiến trình ghi, sau đó:
+Để backup nhất quán, tạm dừng timer lake nếu đã bật, nguồn/worker và các tiến trình ghi, sau đó:
 
 ```bash
+systemctl stop traffic-lake.timer traffic-lake.service
 docker compose --env-file .env -f infra/compose.yaml stop source dispatch spark forecast archive
 bash scripts/backup.sh
 ```
 
 Nếu đã bật backfill/demo, dừng writers tương ứng. API vẫn có POST `/images`, nên không gửi
-ingress trong thời gian backup. Copy backup ra khỏi VPS. Sau backup khởi động lại các service đã dùng.
+ingress trong thời gian backup. Copy backup ra khỏi VPS. Sau backup khởi động lại các service đã dùng
+và `systemctl start traffic-lake.timer` nếu timer đã bật trước đó.
 Khôi phục PostgreSQL bằng `pg_restore` vào DB trống và khôi phục volume từ cùng đợt backup;
 không restore đè DB đang phục vụ. Archive counts có thể queue lại bằng
 `replay-counts --parquet ... --replay-id RESTORE_ID`.
-Theo dõi disk vì retention DB chưa tự cleanup; Kafka có retention 7 ngày.
+Replay vào minute đã retire ở live lane sẽ bị chặn; dùng backfill riêng hoặc workflow rebuild cold history.
+Theo dõi disk: lake retention chỉ dọn dữ liệu đã xác minh theo chính sách; minute history,
+catalog, dead letters và operational backups vẫn tăng. Kafka có retention 7 ngày.
