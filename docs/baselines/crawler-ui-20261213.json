@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "scope": "Read-only crawler gallery, pending spool and upload/ACK state; not full pipeline acceptance",
+  "date": "2026-12-13",
+  "image": "sha256:f6816ad6e0fcdaa47b33c7f41ab4a723372f54349aa6e265b66bc43d8e8846e0",
+  "base_image": "sha256:f859afc62526d13fa5458e1bf6b1df1ea53244e43f98e0b21c0dba9d5ecb1ed7",
+  "build_method": "Source overlay on installed core image; normal Dockerfile remains available; first full build cancelled during slow dependency downloads",
+  "ui_url_on_vps": "http://127.0.0.1:28001",
+  "tests": {
+    "passed": 35,
+    "failures": 0,
+    "errors": 0
+  },
+  "browser": {
+    "unauthorized": 401,
+    "desktop": {
+      "cards": 28,
+      "loaded_images": 25,
+      "token_input_cleared": true,
+      "horizontal_overflow": false
+    },
+    "history": {
+      "open": true,
+      "items": 12,
+      "has_more": true
+    },
+    "search_cards": 1,
+    "mobile": {
+      "width": 390,
+      "horizontal_overflow": false,
+      "cards": 28
+    },
+    "logout": {
+      "login_visible": true,
+      "images_remaining": 0
+    },
+    "browser_errors": []
+  },
+  "vps": {
+    "reported_at": "2026-12-13T16:35:40.903532+00:00",
+    "camera_count": 28,
+    "cameras_with_images": 27,
+    "states_last_hour": [
+      {
+        "state": "captured",
+        "images": 5255
+      },
+      {
+        "state": "fetch_error",
+        "images": 913
+      },
+      {
+        "state": "missed",
+        "images": 220
+      },
+      {
+        "state": "planned",
+        "images": 27
+      },
+      {
+        "state": "unchanged",
+        "images": 361
+      }
+    ],
+    "pending": {
+      "images": 5255,
+      "bytes": 224852811,
+      "oldest_slot": 1797176602
+    },
+    "stale": false,
+    "sample_preview": {
+      "camera_id": "56df807bc062921100c143da",
+      "image_id": "4c74cf5adee5e32266761e41b03f4cc743f90008d08d29c59a51feb2ddfb202e",
+      "captured_at": "2026-12-13T16:35:28.443964+00:00",
+      "state": "captured",
+      "bytes": 40144,
+      "sha256_matches_ledger": true
+    },
+    "hf_token_valid": false,
+    "platform_api_auth_ok": false,
+    "image": "sha256:f6816ad6e0fcdaa47b33c7f41ab4a723372f54349aa6e265b66bc43d8e8846e0",
+    "ui_restart_count": 0,
+    "ui_spool_mount_readonly": true,
+    "ui_rootfs_readonly": true,
+    "ui_port_bindings": {
+      "8000/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "28001"
+        }
+      ]
+    },
+    "services": [
+      "traffic-camera-crawler-crawler-1|Up 10 minutes",
+      "traffic-camera-crawler-crawler-ui-1|Up 10 minutes",
+      "traffic-platform-spark-1|Up 5 hours",
+      "traffic-platform-api-1|Up 5 hours (healthy)",
+      "traffic-platform-forecast-1|Up 5 hours",
+      "traffic-platform-dispatch-1|Up 5 hours",
+      "traffic-platform-postgres-1|Up 8 days (healthy)",
+      "traffic-platform-kafka-1|Up 5 hours (healthy)"
+    ],
+    "platform_api_auth_status": 401
+  },
+  "source_sha256": {
+    "src/traffic_platform/crawler_ui.py": "4367fa6c9e8174a79ff9271b2afc1a9dc193a858114012099044bb41ce8c734f",
+    "src/traffic_platform/crawler_spool.py": "8e6bdee365631774a611972fda8b6549d4f1fde58ff2a59f39c235e426c8cf32",
+    "src/traffic_platform/cli.py": "804338a39311130c12ba35c524a43771da779bdb922d283beaf9b17901ece1a9",
+    "src/traffic_platform/crawler_web/index.html": "da61f98e9a2fef9685e959da84f37cab57971d73898e8044b671a506bd4a2810",
+    "src/traffic_platform/crawler_web/style.css": "37bfd319a60c749986c785fd9a7743a003ed13b8933134c747db0ec74fca10d0",
+    "src/traffic_platform/crawler_web/app.js": "8d03735acd69db60dcdeb273e714ebecb6c90b4611215d3cacc9daafc9dfa345",
+    "infra/compose.crawler.yaml": "b801f4acef62e4abd44300428383e9358ce1b23cf1e1bfb102836f135a9bdbb9",
+    "tests/test_crawler_ui.py": "115d9cc6f56b237021063e95262c6947217cfa81a07ef1039069c804b3f3e98c"
+  },
+  "evidence_sha256": {
+    "data/validation/crawler-ui/browser.json": "207911edc12da8e9790e5b21c3bdd789c6cbe60d2b1461b4a3dfdb8e7845db91",
+    "data/validation/crawler-ui/desktop.png": "2b15c8b22628514c57423fa52192fa2a71fd78ea5ccc26802e9716e911a00794",
+    "data/validation/crawler-ui/history.png": "4ae8032a78c9345bd0d08df29fa832b1438025d2ee6766c72c59fd2ec1ce4238",
+    "data/validation/crawler-ui/mobile.png": "cc60a3db58b718243364d18b90888fbca7eee86901bbc6d871e06d92b50e0756",
+    "data/validation/crawler-ui/tests.xml": "1ebcf3060064f21eb1a9f629681a81c1234c63a8506ddfbb84f8a882afdae1eb",
+    "data/validation/crawler-ui/vps.json": "9293de67eef15abb6f3320946690105184c80f3e1224a34521ad412b27e9d9ac"
+  },
+  "limits": [
+    "HF_TOKEN invalid and crawler platform API authorization returns 401; not corrected in this UI task",
+    "HF remote preview fallback tested with local object backend; no live accepted images available",
+    "No GPU/counts/Gold acceptance, 24-hour soak or 144-camera capacity claim",
+    "UI source not committed or pushed to GitHub"
+  ]
+}

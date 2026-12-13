@@ -105,6 +105,54 @@ Systemd là lựa chọn thay Docker: template `infra/systemd/traffic-crawler.se
 quyền 600 và spool `/var/lib/traffic-crawler/spool` do StateDirectory tạo. Tạo service user trước,
 cài unit, daemon-reload rồi enable/start. Chỉ chọn **một** supervisor cho cùng collector.
 
+## UI xem ảnh đã crawl
+
+Compose crawler có thêm service `crawler-ui`, mở **loopback VPS** `127.0.0.1:28001`.
+Service đọc cùng volume `crawler-data` ở chế độ read-only; không tạo job, upload, retry hay
+thay đổi ledger. UI xem được ảnh đang pending trong spool, kể cả khi HF_TOKEN hết hiệu lực.
+Ảnh `accepted` đã được dọn local được tải lại từ Bucket và kiểm SHA256 trước khi hiển thị.
+Không có ảnh mẫu hoặc ảnh gọi trực tiếp từ camera để giả làm kết quả crawler.
+
+Sau khi source mới đã có trên VPS:
+
+```bash
+cd /opt/traffic-platform
+docker compose -f infra/compose.crawler.yaml up -d --build
+```
+
+Từ máy local, giữ terminal SSH tunnel này chạy:
+
+```bash
+ssh -N -p 6418 -L 28001:127.0.0.1:28001 root@103.238.234.214
+```
+
+Mở **http://127.0.0.1:28001** trong trình duyệt local. Nhập giá trị `CRAWLER_API_TOKEN`
+từ `/opt/traffic-platform/.secrets/crawler.env` trên VPS. Token chỉ giữ trong bộ nhớ tab,
+không đưa vào URL, localStorage hoặc gửi đến Hugging Face từ trình duyệt. HF_TOKEN chỉ dùng server-side
+khi cần đọc ảnh đã upload. Không mở port 28001 ra Internet; truy cập từ xa dùng SSH tunnel hoặc
+reverse proxy HTTPS có cấu hình xác thực phù hợp.
+
+UI tự refresh 15 giây, lọc camera theo ID/trạng thái, mở lịch sử phân trang và hiển thị:
+
+- Ảnh gần nhất đã được ghi bền vững, thời điểm chụp theo `Asia/Ho_Chi_Minh`, trạng thái upload/ACK.
+- Lượt chụp mới nhất riêng biệt: lỗi mới không che ảnh cũ; tuổi ảnh luôn hiển thị.
+- Tổng đã lưu/đã ACK trong 60 phút ledger còn giữ; backlog pending toàn bộ lịch sử,
+  dung lượng pending và tuổi ảnh chờ lâu nhất. Số camera có ảnh không phải số camera online.
+- Cảnh báo lịch chụp không cập nhật, cooldown retry, camera chưa có ảnh; lỗi đọc hoặc checksum
+  được hiển thị rõ thay vì dùng ảnh khác thay thế.
+
+`accepted` chỉ xác nhận upload readback + index/outbox ACK, chưa nghiệm thu GPU/counts/Gold.
+Lịch sử UI giới hạn bởi retention ledger (mặc định 7 ngày), không phải giao diện toàn bộ lake.
+Preview cache chỉ nằm trong RAM, tối đa 64 ảnh/16 MiB; download Bucket đồng thời tối đa 2.
+
+Nếu chạy ngoài Docker, export hai biến trong env file rồi chạy:
+
+```bash
+uv run --frozen traffic-platform crawl-ui --spool data/crawler-28 --port 28001
+```
+
+UI dùng dependencies core đã có, không thêm Node, Streamlit hoặc cơ sở dữ liệu mới.
+
 ## Đối soát và sửa lỗi
 
 ```bash

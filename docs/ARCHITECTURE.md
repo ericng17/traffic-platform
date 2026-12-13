@@ -6,6 +6,9 @@ forecast service là các thành phần tính toán tạo ra dữ liệu giữa 
 
 [Ảnh SVG](diagrams/production-architecture.svg) · [Mã Mermaid](diagrams/production-architecture.mmd)
 
+[Sơ đồ tổng quan để trình bày (PNG)](diagrams/traffic-platform-overview.png) ·
+[Bản vector (SVG)](diagrams/traffic-platform-overview.svg)
+
 ```mermaid
 flowchart TB
     subgraph sourceLayer["Nguồn giao thông"]

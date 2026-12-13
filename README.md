@@ -171,6 +171,9 @@ upload có readback vào `ericng17/28node_hcm_traffic`, rồi gửi metadata qua
 PostgreSQL và outbox cùng transaction. Config hỗ trợ roster khác số node; xem
 [runbook crawler](docs/CRAWLER_RUNBOOK.md). Không chạy trùng với collector PostgreSQL bên dưới.
 
+[UI xem ảnh crawler](docs/CRAWLER_UI.md) hiển thị JPEG thật từ spool hoặc Bucket, thời điểm chụp,
+backlog và lịch sử từng camera; chạy cùng Compose crawler, truy cập qua SSH tunnel cổng 28001.
+
 Metadata ảnh lịch sử và lookup index PostgreSQL có [runbook riêng](docs/IMAGE_INVENTORY_RUNBOOK.md):
 đối soát source manifests/counts đã pin, xuất Bronze, tra camera/thời gian và nối về counts gốc.
 `lake_image_index` lưu từng ảnh trong PostgreSQL; chế độ `reference` khôi phục từ manifests

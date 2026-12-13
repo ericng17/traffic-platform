@@ -17,6 +17,8 @@ def main():
     sub.add_parser("api")
     from .crawler_runtime import arguments as crawler_arguments
     crawler_arguments(sub.add_parser('crawl', help='Standalone Bucket crawler; no database credentials'))
+    from .crawler_ui import arguments as crawler_ui_arguments
+    crawler_ui_arguments(sub.add_parser('crawl-ui', help='Read-only crawler image monitor'))
     from .backup_cli import arguments as backup_arguments
     backup_arguments(sub.add_parser('backup', help='Encrypted operational backup and restore'))
     p = sub.add_parser("collect")
@@ -83,6 +85,10 @@ def main():
     p.add_argument("--nodes", type=int, default=144)
     p.add_argument("--kind", choices=["stgcn", "dcrnn", "graphwavenet"], default="stgcn")
     args = parser.parse_args()
+    if args.command == 'crawl-ui':
+        from .crawler_ui import command
+        command(args)
+        return
     if args.command == 'backup':
         from .backup_cli import command
         command(args)

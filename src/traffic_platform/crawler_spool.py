@@ -25,6 +25,8 @@ CREATE TABLE IF NOT EXISTS slots(
  retry_at REAL NOT NULL DEFAULT 0,error TEXT,UNIQUE(camera_id,slot)
 );
 CREATE INDEX IF NOT EXISTS slots_pending ON slots(state,retry_at,slot);
+CREATE INDEX IF NOT EXISTS slots_recent ON slots(slot DESC);
+CREATE INDEX IF NOT EXISTS slots_camera_recent ON slots(camera_id,slot DESC);
 CREATE TABLE IF NOT EXISTS camera_state(camera_id TEXT PRIMARY KEY,sha256 TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS gaps(start_slot INTEGER NOT NULL,end_slot INTEGER NOT NULL,reason TEXT NOT NULL,
  PRIMARY KEY(start_slot,end_slot,reason));

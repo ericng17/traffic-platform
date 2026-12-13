@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-labelledby="title description" lang="vi">
+<title id="title">Kiến trúc hệ thống giao thông TP.HCM</title>
+<desc id="description">Sơ đồ sáu cột từ camera, crawler, Kafka, YOLO và Spark đến forecast, FastAPI. Phía dưới là Bucket ảnh, PostgreSQL, Bronze/Silver/Gold, DuckDB và backup mã hóa. Viền đứt đánh dấu crawler và YOLO còn chờ nghiệm thu live.</desc>
+<defs><marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M2 2l8 4-8 4z" fill="#4c637f"/></marker></defs>
+<rect x="0" y="0" width="1920" height="1080" rx="0" fill="#f7f9fc" stroke="none" stroke-width="1.5"/>
+<rect x="48" y="41" width="48" height="5" rx="2" fill="#3569a5" stroke="none" stroke-width="1.5"/>
+<text x="48" y="101" fill="#18263c" font-size="49" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">Kiến trúc hệ thống giao thông TP.HCM</text>
+<text x="49" y="144" fill="#40536c" font-size="22" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Traffic Platform  /  Thu thập ảnh, data lake và dự báo theo phút</text>
+<rect x="1457" y="128" width="36" height="18" rx="5" fill="#ffffff" stroke="#a48345" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="1505" y="143" fill="#40536c" font-size="16" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Chờ triển khai hoặc nghiệm thu live</text>
+<rect x="48" y="192" width="294" height="417" rx="18" fill="#e9effa" stroke="#c8d4e1" stroke-width="1.5"/>
+<rect x="67" y="210" width="37" height="37" rx="9" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<g transform="translate(74,217) scale(.96)">
+<path d="M4 8h4l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z M16 14a4 4 0 1 1-8 0 4 4 0 0 1 8 0z" fill="none" stroke="#31588e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="117" y="235" fill="#18263c" font-size="20" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">Nguồn dữ liệu</text>
+<rect x="354" y="192" width="294" height="417" rx="18" fill="#e4f3fa" stroke="#c8d4e1" stroke-width="1.5"/>
+<rect x="373" y="210" width="37" height="37" rx="9" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<g transform="translate(380,217) scale(.96)">
+<path d="M12 17V4m-5 5 5-5 5 5M4 15v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5" fill="none" stroke="#17657e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="423" y="235" fill="#18263c" font-size="20" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">Thu nhận</text>
+<rect x="660" y="192" width="294" height="417" rx="18" fill="#f6f1df" stroke="#c8d4e1" stroke-width="1.5"/>
+<rect x="679" y="210" width="37" height="37" rx="9" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<g transform="translate(686,217) scale(.96)">
+<path d="M4 6h16M4 12h16M4 18h16 M7 4v4m5 2v4m5 2v4" fill="none" stroke="#795f1b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="729" y="235" fill="#18263c" font-size="20" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">Truyền sự kiện</text>
+<rect x="966" y="192" width="294" height="417" rx="18" fill="#eeeafa" stroke="#c8d4e1" stroke-width="1.5"/>
+<rect x="985" y="210" width="37" height="37" rx="9" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<g transform="translate(992,217) scale(.96)">
+<path d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z M9 9h6v6H9z M9 2v2m6-2v2m-6 16v2m6-2v2M2 9h2m-2 6h2m16-6h2m-2 6h2" fill="none" stroke="#674ca1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="1035" y="235" fill="#18263c" font-size="20" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">Xử lý</text>
+<rect x="1272" y="192" width="294" height="417" rx="18" fill="#e9f4ed" stroke="#c8d4e1" stroke-width="1.5"/>
+<rect x="1291" y="210" width="37" height="37" rx="9" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<g transform="translate(1298,217) scale(.96)">
+<path d="M4 4v16h16M7 15l4-4 3 2 6-6m-4 0h4v4" fill="none" stroke="#236348" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="1341" y="235" fill="#18263c" font-size="20" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">Dự báo</text>
+<rect x="1578" y="192" width="294" height="417" rx="18" fill="#f6edf2" stroke="#c8d4e1" stroke-width="1.5"/>
+<rect x="1597" y="210" width="37" height="37" rx="9" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<g transform="translate(1604,217) scale(.96)">
+<path d="M3 4h18v13H3z M9 21h6m-3-4v4M6 13l4-3 3 2 5-4" fill="none" stroke="#8b476a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="1647" y="235" fill="#18263c" font-size="20" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">Phục vụ</text>
+<rect x="68" y="273" width="254" height="107" rx="13" fill="#ffffff" stroke="#b7c8d9" stroke-width="1.5"/>
+<text x="83" y="304" fill="#31588e" font-size="20" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">Camera giao thông</text>
+<text x="83" y="330" fill="#40536c" font-size="14.5" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Cohort 28 camera</text>
+<text x="83" y="351" fill="#40536c" font-size="14.5" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Chu kỳ chụp 13 giây</text>
+<rect x="68" y="460" width="254" height="107" rx="13" fill="#ffffff" stroke="#b7c8d9" stroke-width="1.5"/>
+<text x="83" y="491" fill="#31588e" font-size="20" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">HF Dataset lịch sử</text>
+<text x="83" y="517" fill="#40536c" font-size="14.5" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Ảnh tại revision đã pin</text>
+<text x="83" y="538" fill="#40536c" font-size="14.5" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Tham chiếu từ Bronze</text>
+<rect x="374" y="273" width="254" height="107" rx="13" fill="#ffffff" stroke="#a48345" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="389" y="304" fill="#17657e" font-size="20" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">Crawler</text>
+<text x="389" y="330" fill="#40536c" font-size="14.5" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Spool SQLite + file ảnh</text>
+<text x="389" y="351" fill="#40536c" font-size="14.5" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Upload, readback SHA256</text>
+<rect x="374" y="460" width="254" height="107" rx="13" fill="#ffffff" stroke="#b7c8d9" stroke-width="1.5"/>
+<text x="389" y="491" fill="#17657e" font-size="20" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">API nhận ảnh</text>
+<text x="389" y="517" fill="#40536c" font-size="14.5" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">POST /images · index + outbox</text>
+<text x="389" y="538" fill="#40536c" font-size="14.5" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Cùng một giao dịch PostgreSQL</text>
+<rect x="680" y="273" width="254" height="107" rx="13" fill="#ffffff" stroke="#b7c8d9" stroke-width="1.5"/>
+<text x="695" y="304" fill="#795f1b" font-size="20" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">Kafka · images</text>
+<text x="695" y="330" fill="#40536c" font-size="14.5" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Metadata ảnh, URI và SHA256</text>
+<text x="695" y="351" fill="#40536c" font-size="14.5" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Nhận từ dispatcher</text>
+<rect x="680" y="460" width="254" height="107" rx="13" fill="#ffffff" stroke="#b7c8d9" stroke-width="1.5"/>
+<text x="695" y="491" fill="#795f1b" font-size="20" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">Kafka · counts</text>
+<text x="695" y="517" fill="#40536c" font-size="14.5" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Counts hoặc trạng thái lỗi</text>
+<text x="695" y="538" fill="#40536c" font-size="14.5" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Nhận từ dispatcher</text>
+<rect x="986" y="273" width="254" height="107" rx="13" fill="#ffffff" stroke="#a48345" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1001" y="304" fill="#674ca1" font-size="20" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">YOLO worker · GPU</text>
+<text x="1001" y="330" fill="#40536c" font-size="14.5" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Đọc ảnh theo URI</text>
+<text x="1001" y="351" fill="#40536c" font-size="14.5" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Đếm xe trong ROI</text>
+<rect x="986" y="460" width="254" height="107" rx="13" fill="#ffffff" stroke="#b7c8d9" stroke-width="1.5"/>
+<text x="1001" y="491" fill="#674ca1" font-size="20" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">Spark Streaming</text>
+<text x="1001" y="517" fill="#40536c" font-size="14.5" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Nhận counts, chống trùng</text>
+<text x="1001" y="538" fill="#40536c" font-size="14.5" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Tổng hợp cửa sổ phút UTC</text>
+<rect x="1292" y="273" width="254" height="107" rx="13" fill="#ffffff" stroke="#b7c8d9" stroke-width="1.5"/>
+<text x="1307" y="304" fill="#236348" font-size="20" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">Model bundles</text>
+<text x="1307" y="330" fill="#40536c" font-size="13.5" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">STGCN, DCRNN, Graph WaveNet</text>
+<text x="1307" y="351" fill="#40536c" font-size="13.5" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Checkpoint, graph và scaler</text>
+<rect x="1292" y="460" width="254" height="107" rx="13" fill="#ffffff" stroke="#b7c8d9" stroke-width="1.5"/>
+<text x="1307" y="491" fill="#236348" font-size="20" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">Forecast worker</text>
+<text x="1307" y="517" fill="#40536c" font-size="14.5" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Đọc chuỗi phút từ PostgreSQL</text>
+<text x="1307" y="538" fill="#40536c" font-size="14.5" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Suy luận bằng checkpoint</text>
+<rect x="1598" y="273" width="254" height="107" rx="13" fill="#ffffff" stroke="#b7c8d9" stroke-width="1.5"/>
+<text x="1613" y="304" fill="#8b476a" font-size="20" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">Ứng dụng / client</text>
+<text x="1613" y="330" fill="#40536c" font-size="14.5" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Đọc dữ liệu và kết quả dự báo</text>
+<rect x="1598" y="460" width="254" height="107" rx="13" fill="#ffffff" stroke="#b7c8d9" stroke-width="1.5"/>
+<text x="1613" y="491" fill="#8b476a" font-size="20" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">FastAPI · đọc</text>
+<text x="1613" y="517" fill="#40536c" font-size="14.5" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Tra ảnh, counts và forecast</text>
+<text x="1613" y="538" fill="#40536c" font-size="14.5" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Trả chất lượng và độ mới</text>
+<path d="M322 327H374" fill="none" stroke="#4c637f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M501 380V460" fill="none" stroke="#4c637f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="515" y="427" fill="#4c637f" font-size="13" font-weight="600" font-family="DejaVu Sans, sans-serif" text-anchor="start">sau readback</text>
+<path d="M628 513H650V327H680" fill="none" stroke="#4c637f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M934 327H986" fill="none" stroke="#4c637f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1095 380V415H804V460" fill="none" stroke="#4c637f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="946" y="405" fill="#4c637f" font-size="13" font-weight="600" font-family="DejaVu Sans, sans-serif" text-anchor="middle">counts qua outbox + dispatcher</text>
+<path d="M934 513H986" fill="none" stroke="#4c637f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1240 513H1292" fill="none" stroke="#4c637f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1266" y="446" fill="#4c637f" font-size="13" font-weight="600" font-family="DejaVu Sans, sans-serif" text-anchor="middle">phút qua PostgreSQL</text>
+<path d="M1419 380V460" fill="none" stroke="#4c637f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1546 513H1598" fill="none" stroke="#4c637f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1572" y="446" fill="#4c637f" font-size="13" font-weight="600" font-family="DejaVu Sans, sans-serif" text-anchor="middle">dự báo qua PostgreSQL</text>
+<path d="M1725 460V380" fill="none" stroke="#4c637f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="48" y="675" width="1824" height="330" rx="20" fill="#edf2f6" stroke="#bdcbd8" stroke-width="1.5"/>
+<text x="748" y="713" fill="#18263c" font-size="24" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">Lưu trữ, truy vấn và khôi phục</text>
+<rect x="72" y="738" width="300" height="234" rx="14" fill="#ffffff" stroke="#aebfcf" stroke-width="1.5"/>
+<rect x="89" y="755" width="37" height="37" rx="9" fill="#e4f3fa" stroke="none" stroke-width="1.5"/>
+<g transform="translate(96,762) scale(.96)">
+<path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4m-9 4v10" fill="none" stroke="#17657e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="138" y="781" fill="#18263c" font-size="22" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">HF Bucket ảnh</text>
+<text x="91" y="827" fill="#17657e" font-size="17" font-weight="700" font-family="DejaVu Sans Mono, monospace" text-anchor="start">28node_hcm_traffic</text>
+<text x="91" y="861" fill="#40536c" font-size="15" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">JPEG, object key riêng, SHA256</text>
+<text x="91" y="888" fill="#40536c" font-size="15" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">YOLO tải JPEG theo URI</text>
+<rect x="393" y="738" width="332" height="234" rx="14" fill="#ffffff" stroke="#aebfcf" stroke-width="1.5"/>
+<rect x="410" y="755" width="37" height="37" rx="9" fill="#e9f4ed" stroke="none" stroke-width="1.5"/>
+<g transform="translate(417,762) scale(.96)">
+<path d="M20 6c0 2-3.6 4-8 4s-8-2-8-4 3.6-4 8-4 8 2 8 4z M4 6v12c0 2 3.6 4 8 4s8-2 8-4V6 M4 12c0 2 3.6 4 8 4s8-2 8-4" fill="none" stroke="#236348" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="459" y="781" fill="#18263c" font-size="22" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">PostgreSQL</text>
+<text x="412" y="827" fill="#236348" font-size="16" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">Index ảnh · outbox · counts</text>
+<text x="412" y="855" fill="#40536c" font-size="15" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Chuỗi phút nóng &amp; dự báo</text>
+<text x="412" y="880" fill="#40536c" font-size="15" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Catalog snapshots &amp; receipts</text>
+<text x="412" y="920" fill="#40536c" font-size="14.5" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">2.544.857 ảnh lịch sử đã index</text>
+<rect x="748" y="738" width="783" height="234" rx="14" fill="#ffffff" stroke="#aebfcf" stroke-width="1.5"/>
+<rect x="765" y="755" width="37" height="37" rx="9" fill="#e9effa" stroke="none" stroke-width="1.5"/>
+<g transform="translate(772,762) scale(.96)">
+<path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4m-9 4v10" fill="none" stroke="#31588e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="814" y="781" fill="#18263c" font-size="22" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">Data lake · Hugging Face</text>
+<text x="1511" y="779" fill="#40536c" font-size="13.5" font-weight="600" font-family="DejaVu Sans, sans-serif" text-anchor="end">Lake writer · 15 phút/lượt</text>
+<rect x="768" y="806" width="241" height="87" rx="10" fill="#fff0e4" stroke="#e0b69c" stroke-width="1.5"/>
+<text x="780" y="829" fill="#813e20" font-size="14" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">BRONZE</text>
+<text x="780" y="854" fill="#18263c" font-size="16" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">Manifest ảnh</text>
+<text x="780" y="874" fill="#40536c" font-size="13" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">URI, checksum, camera, UTC</text>
+<rect x="1019" y="806" width="241" height="87" rx="10" fill="#edf2f7" stroke="#b8c8d9" stroke-width="1.5"/>
+<text x="1031" y="829" fill="#37546f" font-size="14" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">SILVER</text>
+<text x="1031" y="854" fill="#18263c" font-size="16" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">Counts từng ảnh</text>
+<text x="1031" y="874" fill="#40536c" font-size="13" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Detector, ROI và provenance</text>
+<rect x="1270" y="806" width="241" height="87" rx="10" fill="#fbf0c9" stroke="#d8bd66" stroke-width="1.5"/>
+<text x="1282" y="829" fill="#73560a" font-size="14" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">GOLD</text>
+<text x="1282" y="854" fill="#18263c" font-size="16" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">minute_series_v1</text>
+<text x="1282" y="874" fill="#40536c" font-size="13" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Dự báo và tensor đầu vào</text>
+<rect x="768" y="908" width="743" height="44" rx="10" fill="#e8f1ee" stroke="#b9cec4" stroke-width="1.5"/>
+<text x="782" y="935" fill="#236348" font-size="16" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">DuckDB CLI</text>
+<text x="900" y="935" fill="#40536c" font-size="14" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">SQL trên Silver/Gold · snapshot COMMITTED từ catalog</text>
+<rect x="1391" y="917" width="108" height="25" rx="12" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="1445.0" y="934.5" fill="#236348" font-size="12" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="middle">Đã thử local</text>
+<rect x="1553" y="738" width="295" height="234" rx="14" fill="#ffffff" stroke="#aebfcf" stroke-width="1.5"/>
+<rect x="1570" y="755" width="37" height="37" rx="9" fill="#eeeafa" stroke="none" stroke-width="1.5"/>
+<g transform="translate(1577,762) scale(.96)">
+<path d="M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z M8 10V7a4 4 0 0 1 8 0v3m-4 4v3" fill="none" stroke="#674ca1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="1619" y="781" fill="#18263c" font-size="20" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">Backup ngoài VPS</text>
+<text x="1572" y="827" fill="#674ca1" font-size="16" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">HF Bucket · mã hóa age</text>
+<text x="1572" y="855" fill="#40536c" font-size="14" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">PostgreSQL, Kafka, checkpoints</text>
+<text x="1572" y="882" fill="#40536c" font-size="15" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">03:30 giờ Việt Nam</text>
+<text x="1572" y="921" fill="#40536c" font-size="14.5" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="start">Đã thử restore DB và Kafka</text>
+<path d="M374 351H343V627H215V738" fill="none" stroke="#4c637f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+<text x="240" y="647" fill="#4c637f" font-size="13" font-weight="600" font-family="DejaVu Sans, sans-serif" text-anchor="middle">JPEG + SHA256</text>
+<path d="M501 567V738" fill="none" stroke="#4c637f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+<text x="514" y="649" fill="#4c637f" font-size="13" font-weight="600" font-family="DejaVu Sans, sans-serif" text-anchor="start">index + outbox</text>
+<path d="M1110 567V648H683V738" fill="none" stroke="#4c637f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+<text x="906" y="637" fill="#4c637f" font-size="13" font-weight="600" font-family="DejaVu Sans, sans-serif" text-anchor="middle">counts và chuỗi phút</text>
+<path d="M725 842H748" fill="none" stroke="#4c637f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+<path d="M1150 893V908" fill="none" stroke="#4c637f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+<path d="M1390 893V908" fill="none" stroke="#4c637f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+<path d="M560 972V987H1700V972" fill="none" stroke="#4c637f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+<rect x="920" y="976" width="360" height="22" rx="5" fill="#edf2f6" stroke="none" stroke-width="1.5"/>
+<text x="1100" y="992" fill="#4c637f" font-size="13" font-weight="600" font-family="DejaVu Sans, sans-serif" text-anchor="middle">snapshot vận hành · mã hóa trước khi tải lên</text>
+<text x="49" y="1049" fill="#40536c" font-size="16" font-weight="700" font-family="DejaVu Sans, sans-serif" text-anchor="start">VPS · Docker Compose + systemd</text>
+<text x="1871" y="1049" fill="#40536c" font-size="16" font-weight="400" font-family="DejaVu Sans, sans-serif" text-anchor="end">Forecast production: STGCN CPU  ·  144 camera: phạm vi benchmark mở rộng</text>
+</svg>

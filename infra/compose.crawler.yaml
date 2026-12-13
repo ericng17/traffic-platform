@@ -1,7 +1,7 @@
 name: traffic-camera-crawler
 services:
   crawler:
-    image: traffic-platform-core:0.1.0
+    image: traffic-platform-crawler:0.1.0
     build:
       context: ..
       dockerfile: infra/Dockerfile
@@ -19,6 +19,32 @@ services:
     stop_grace_period: 120s
     mem_limit: 1g
     cpus: 2.0
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+  crawler-ui:
+    image: traffic-platform-crawler:0.1.0
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+      target: core
+    env_file: ../.secrets/crawler.env
+    environment:
+      HF_HOME: /tmp/hf
+      HF_HUB_DISABLE_PROGRESS_BARS: "1"
+      HF_HUB_DOWNLOAD_TIMEOUT: "15"
+    command: [crawl-ui, --spool, /data/spool, --host, "0.0.0.0", --port, "8000"]
+    ports: ["127.0.0.1:28001:8000"]
+    volumes:
+      - crawler-data:/data:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.5
     logging:
       driver: json-file
       options: {max-size: 10m, max-file: "3"}
