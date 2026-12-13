@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-08T16:35:08.959777+00:00",
+  "status": "IMPLEMENTED_AND_VERIFIED_LOCALLY",
+  "dataset": "minute_series_v1",
+  "layer": "gold",
+  "pg_schema_version": 3,
+  "scope": {
+    "capture_interval_seconds": 13,
+    "aggregation_window_seconds": 60,
+    "aggregation": "mean_valid_image_counts",
+    "values": "observed_no_gap_filling",
+    "missing_distinct_from_zero": true
+  },
+  "compatibility": {
+    "legacy_minute_features_definition_unchanged": true,
+    "legacy_snapshot_reader_and_restore_preserved": true,
+    "reader_default": "minute_features",
+    "gold_reader_config": "LAKE_MINUTE_DATASET=minute_series_v1",
+    "rollback_config": "LAKE_MINUTE_DATASET=minute_features",
+    "writer_mode": "dual_silver_gold"
+  },
+  "receipts": {
+    "table": "lake_receipts",
+    "identity": [
+      "bucket_uri",
+      "dataset",
+      "lane",
+      "source_key",
+      "revision"
+    ],
+    "legacy_columns_imply_gold_receipt": false,
+    "correction": "Old revision receipts remain audit only; current revision must be verified independently",
+    "catalog_restore_creates_operational_receipts": false,
+    "retired_immutable_source_receipts_pruned_with_hot_rows": true
+  },
+  "retention": {
+    "requires": [
+      "committed counts Silver receipt",
+      "current minute Silver receipt",
+      "current minute Gold receipt",
+      "matching destination/lane/revision",
+      "no dirty minute",
+      "whole bucket older than retention window",
+      "feature revision equals raw cardinality"
+    ],
+    "seal_reference": "Gold commit"
+  },
+  "commands": [
+    "lake-cycle",
+    "lake-backfill-minutes --commit-id <pinned Silver head>",
+    "lake-verify-minutes",
+    "lake-read-minutes --output <path>"
+  ],
+  "validation": {
+    "postgres": "17.4-bookworm isolated container",
+    "kafka": "3.9.0 isolated container",
+    "object_store": "file:// isolated durable test backend, real Parquet/NPZ and checksum I/O",
+    "total_cases": 57,
+    "passed": 56,
+    "skipped": [
+      "test_real_spark_minute_aggregation"
+    ],
+    "ruff": "PASS",
+    "compose_base_budget_config": "PASS",
+    "ci_yaml": "PARSED",
+    "git_diff_check": "PASS",
+    "gold_cases": [
+      "test_gold_definition_preserves_legacy_contract_and_reader_default",
+      "test_legacy_receipts_shadow_readback_and_reader_rollback",
+      "test_gold_manifest_outage_preserves_raw_and_retries",
+      "test_correction_during_gold_upload_keeps_new_revision_pending",
+      "test_receipts_are_independent_by_destination_and_lane",
+      "test_retention_rejects_mismatched_receipts[wrong_commit_dataset]",
+      "test_retention_rejects_mismatched_receipts[wrong_destination]",
+      "test_retention_rejects_mismatched_receipts[wrong_revision]",
+      "test_backfill_from_cold_snapshot_and_restore_old_new_catalogs",
+      "test_gold_keeps_missing_distinct_from_zero",
+      "test_gold_compaction_and_equal_revision_conflict",
+      "test_cli_shadow_gate_backfill_and_reader_switch"
+    ]
+  },
+  "verified_scenarios": [
+    "legacy-only pointers are not Gold acknowledgements",
+    "shadow readback/idempotent retry/reader rollback",
+    "Gold manifest outage plus lost staging cache",
+    "late correction during Gold upload leaves new revision pending",
+    "receipts isolated by destination and lane",
+    "retention rejects wrong commit dataset, destination or revision",
+    "cold Silver snapshot backfill with empty hot minute table and cache",
+    "restore both pre-Gold and Gold catalog checkpoints into empty catalog/cache",
+    "missing observations remain different from observed zero",
+    "latest-revision compaction and equal-revision conflict rejection",
+    "CLI backfill/shadow gate/configured reader switch",
+    "28/144 camera schemas through existing integration cases"
+  ],
+  "deployment": {
+    "vps_changed": false,
+    "hf_gold_publication_verified": false,
+    "reader_cutover_performed": false,
+    "remaining": [
+      "Backup operational PG/catalog and deploy code with retention apply disabled",
+      "Run shadow publish/backfill and verify intended history range on HF",
+      "Run verify_lake readback and disposable catalog restore on HF",
+      "Promote reader config after acceptance; enable retention apply after checks"
+    ]
+  },
+  "source_sha256": {
+    "src/traffic_platform/lake_receipts.py": "8572948f72cdfaae7a7b598dd0cfdd9675d518de0fa8c0ea871ee8cf76d6a7c1",
+    "src/traffic_platform/lake_catalog.py": "284aacc750ec1db8b9f0f699bd0ca828ddcadbbbccac43ea27cbfe0e94bd465f",
+    "src/traffic_platform/lake_service.py": "e550c72ba788900824a098b52a1e2e015615d7e01dd3e9608a3a26fffbff0e9c",
+    "src/traffic_platform/lake_retention.py": "14983a018a2cf304e48af1f99722512c12ec5a43edc635e1d725ae211f532ca4",
+    "src/traffic_platform/lake_cli.py": "1cde14e5cae431ad93aecf94f7d8a2ab0a0c889edcf0e0f43f3cbedb8d9d3f55",
+    "src/traffic_platform/settings.py": "2b718f7ad213c705b9b366f8f96ea1c2f648027dafc973b699fbc9d0078f41c1",
+    "scripts/verify_lake.py": "2972b23e021652c2dd712f225db694ab0d6d03e7451fa09bc5e8a8db1b2562b0",
+    "tests/test_lake.py": "600fe7c1b9e1856d57059a8cce5f3b9982fb0ef8455379d240fd98f693ef64cb",
+    "tests/test_lake_gold.py": "525ef05f73e56a02f1ca576c7a589f4b80075cb62553642c4843e7611e3351d7",
+    "tests/conftest.py": "5c18f1deb656dcf6550fc594176950c352c7ec6566a9e251b2e84f3ad190b66b",
+    ".github/workflows/validate.yml": "63f07376b134a0fdc2a7f2c14ddb57ec8d72542d9a98ba893ddc5489c9f5b44d",
+    ".env.example": "bb848a9406fd1d89a90e2a1c10063b4fb9eb7281f40e5be73b8f2e8e90dc9c84",
+    "infra/compose.yaml": "77a6cc92fe229aabf149a634aaf09b5c94cef215660d7260c1a395ead365c62a"
+  },
+  "junit_evidence": {
+    "path": "data/validation/gold-minute-series-20261208/tests.xml",
+    "sha256": "6c1fbd0c2ca8b653e5c073b523d922b2f9f3b7972732ad35a6c24cda0e7bb3fe"
+  }
+}

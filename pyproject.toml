@@ -19,6 +19,7 @@ forecast = ["torch==2.6.0"]
 gpu = ["torch==2.6.0", "torchvision==0.21.0", "ultralytics==8.3.253", "opencv-python-headless==4.11.0.86"]
 gpu-blackwell = ["torch==2.7.1", "torchvision==0.22.1", "ultralytics==8.3.253", "opencv-python-headless==4.11.0.86"]
 spark = ["pyspark==3.5.5"]
+query = ["duckdb==2.0.1"]
 dev = ["pytest==8.3.5", "httpx==0.28.1", "ruff==0.11.0"]
 
 [project.scripts]

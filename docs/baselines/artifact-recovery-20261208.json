@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "status": "DONE",
+  "checked_at": "2026-12-08T06:34:28.468045+00:00",
+  "scope": "Pinned artifact recovery from a fresh clone of the candidate working-tree snapshot",
+  "source_checkout": {
+    "base_commit": "452b6fb93047ac9362388b23c8bf2748f7cbc016",
+    "snapshot_commit": "149539a844810a9478b76b62abc8ba8ca0999a23",
+    "snapshot_tree": "d50b03859bd369a0e2403cda63144cefdbf49ba4",
+    "snapshot_is_unpublished": true,
+    "fresh_clone_clean_after_verification": true,
+    "independent_python_environment": true,
+    "editable_package_loaded_from_fresh_clone": true
+  },
+  "cold_conditions": {
+    "artifacts_initially_empty": true,
+    "explicit_hub_download_cache_initially_absent": true,
+    "legacy_repository_files_or_paths_used_for_recovery": false,
+    "credentials": "Existing HF login with Read access; no secrets copied into clone or evidence",
+    "dependency_install": "uv sync --frozen --extra dev --extra forecast; wheel cache may be reused"
+  },
+  "result": {
+    "passed": true,
+    "restored_files": 13,
+    "pinned_hf_sources": 10,
+    "verified_source_bytes": 149923733,
+    "models": [
+      {
+        "kind": "stgcn",
+        "full_checkpoint_loaded": true,
+        "best_epoch_one_based": 66
+      },
+      {
+        "kind": "dcrnn",
+        "full_checkpoint_loaded": true,
+        "best_epoch_one_based": 44
+      },
+      {
+        "kind": "graphwavenet",
+        "full_checkpoint_loaded": true,
+        "best_epoch_one_based": 52
+      }
+    ],
+    "graphwavenet_bundle": {
+      "kind": "graphwavenet",
+      "model_id": "9875f18a9f6853d669aa84858ff40154d9c7d460817779163db4e00be382c157",
+      "shape": [
+        60,
+        28,
+        4
+      ],
+      "input_sha256": "0c6741624717d6bf05e4f7abd26eb223858acc1e07eca937fc800ffe23b42fe5"
+    },
+    "offline_repeat_verified_files": 13,
+    "offline_repeat_restored_files": 0,
+    "incorrect_checksum_rejected_with_python_optimized": true
+  },
+  "private_support_publication": {
+    "repo_id": "ericng17/traffic-inference-backup",
+    "repo_type": "dataset",
+    "revision": "48edc48fb040bc42df47311bfa55e7e6db5fed29",
+    "prefix": "platform-artifacts/28cam/c2a272e187f9980348a6c6240fbedf061556eff168dbae3e734b1490fde25f02",
+    "files": 6,
+    "artifact_payload_bytes": 108829,
+    "existing_yolo_weights_reused": true
+  },
+  "validation": {
+    "pytest_passed": 30,
+    "pytest_skipped": 15,
+    "skips": "DB/Kafka integration and Spark require their isolated environments",
+    "ruff": "PASS",
+    "git_diff_check": "PASS"
+  },
+  "file_sha256": {
+    "src/traffic_platform/artifact_recovery.py": "aceec220d342ab815c9bab4ff5d8b7d578cc4dacb408b5eea6f0741f66e1a7c2",
+    "src/traffic_platform/cli.py": "28ffef33b1789c703cda3a16c10790e885b3c286ea3a6b171a53831b984f6205",
+    "scripts/acceptance/verify_baseline.py": "efbad7cdc7654ac9fff62fed2d0af3cad0643a3ff6d261d546f8731d279ffade",
+    "config/artifacts-28.json": "b12a54c910bdabe0a5b63433632b71e3fa68ebaad2c98bd27d9ea74a9054d8b0",
+    "config/detector-28.json": "1e8004071437b1e36c854e4c13c9721d5bf88dbefa001ae9b78e8d1626f77ae1",
+    "config/cameras/cohort-28.json": "106e5ff431831ec06945c809c0b6284760dc1f04a81417b28856127e76b794ff",
+    "tests/test_artifact_recovery.py": "d5fb7949650763257f58eabaf2e7996e9399d91cbcb88583b92f44918d6a6a15"
+  },
+  "raw_evidence": {
+    "data/validation/artifact-recovery-20261208/optimized-negative.json": "cf7c6a4894fc9eff663e03e3e55de4c5d973aa1a5f7595ac7d853023800e2b9c",
+    "data/validation/artifact-recovery-20261208/verification.json": "b7a0c320c1b9dc908804524817af168783ee7e5140bbb54b5abfe9fd122b3f2e",
+    "data/validation/artifact-recovery-20261208/verification-cpu.json": "fea64e78a69eb17b015e2a9c50555e08ed1c567fbd7613eaef5320918cbecf3d",
+    "data/validation/artifact-recovery-20261208/recovery-offline-repeat.json": "fbba4b3ada0fc96e1fb8a2187db019e8947452a0c91cdacc6331d822c8c693f4",
+    "data/validation/artifact-recovery-20261208/recovery.json": "40cb9291d47ce9f9bfeb1937aff3561f6354ca4e5f3dc6f9735392d382b5d5ee"
+  },
+  "limitations": [
+    "Requires HF access to private detector/ROI/graph source repository",
+    "GPU inference, detector parity, live E2E and VPS deployment remain separate acceptance steps"
+  ]
+}

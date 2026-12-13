@@ -1,0 +1,81 @@
+flowchart TB
+    subgraph sourceLayer["Nguồn giao thông"]
+        cameras["`28 / 144 / N camera`"]
+        crawler["`Crawler: thu thập ảnh và metadata`"]
+    end
+
+    subgraph lakeStorage["Data lake trên Hugging Face"]
+        bronzeData[("`BRONZE: ảnh gốc và manifest ảnh`")]
+        silverData[("`SILVER: counts từng ảnh, detector identity và quality`")]
+        goldData[("`GOLD: chuỗi phút, forecast và tensor đầu vào`")]
+    end
+
+    subgraph ingestionLayer["Ingestion và message broker"]
+        imageIngress["`Image API / ready manifest watcher`"]
+        imageTopic["`Kafka images: metadata và URI ảnh`"]
+        countTopic["`Kafka counts: kết quả từng ảnh`"]
+    end
+
+    subgraph gpuLayer["GPU workers"]
+        yoloWorkers["`Validate ảnh, YOLO và đếm trong ROI`"]
+    end
+
+    subgraph processingLayer["Xử lý và phục vụ gần realtime"]
+        sparkStreaming["`Spark Streaming: deduplicate, quality và aggregate theo phút`"]
+        postgres[("`PostgreSQL: dữ liệu nóng, outbox và lake catalog`")]
+        forecastService["`Forecast service: STGCN / DCRNN / Graph WaveNet`"]
+        persistentFiles[("`Persistent storage: checkpoint, staging và tensor NPZ`")]
+        lakeWriter["`Lake writer: upload, verify và commit snapshot`"]
+        forecastApi["`API: forecast, quality và freshness`"]
+    end
+
+    subgraph offlineLayer["Lịch sử và vòng đời model"]
+        backfillJob["`Spark Batch: replay và tính lại lịch sử`"]
+        trainingJob["`Tạo dataset theo snapshot và train offline`"]
+        artifacts[("`Artifacts có phiên bản: weights, ROI, graph, scaler và preprocessing`")]
+    end
+
+    subgraph applicationLayer["Ứng dụng"]
+        dashboard["`Dashboard / client`"]
+    end
+
+    cameras --> crawler
+    crawler -->|"Upload ảnh và manifest"| bronzeData
+    crawler -->|"Thông báo sau upload"| imageIngress
+    imageIngress -->|"Outbox và dispatcher"| imageTopic
+    imageTopic -->|"Consumer group"| yoloWorkers
+    bronzeData -->|"Đọc ảnh theo URI và checksum"| yoloWorkers
+    artifacts -->|"Weights và ROI"| yoloWorkers
+    yoloWorkers -->|"Outbox và dispatcher"| countTopic
+    countTopic --> sparkStreaming
+    sparkStreaming -->|"Counts và minute features"| postgres
+    postgres <-->|"Features và forecast"| forecastService
+    artifacts -->|"Bundle đúng graph"| forecastService
+    forecastService -->|"Tensor đã dùng"| persistentFiles
+    sparkStreaming -->|"Checkpoint"| persistentFiles
+    postgres -->|"Forecast mới nhất"| forecastApi
+    forecastApi --> dashboard
+
+    postgres <-->|"Records và catalog"| lakeWriter
+    persistentFiles -->|"Staging và tensor NPZ"| lakeWriter
+    lakeWriter -->|"Metadata ảnh"| bronzeData
+    lakeWriter -->|"Counts chi tiết"| silverData
+    lakeWriter -->|"Chuỗi phút và sản phẩm model"| goldData
+
+    silverData -->|"Snapshot lịch sử"| backfillJob
+    backfillJob -->|"Lane backfill"| postgres
+    goldData -->|"Chuỗi thời gian đã công bố"| trainingJob
+    trainingJob -->|"Export bundle có phiên bản"| artifacts
+
+    classDef bronze fill:#fff3e0,stroke:#a86b28,color:#4d3217;
+    classDef silver fill:#edf1f5,stroke:#64748b,color:#1e293b;
+    classDef gold fill:#fff8c5,stroke:#a57900,color:#493600;
+    classDef compute fill:#e8f2ff,stroke:#3268aa,color:#193c66;
+    classDef messaging fill:#f3e8ff,stroke:#8051ad,color:#46256a;
+    classDef storage fill:#e8f5e9,stroke:#2e7d32,color:#173c1d;
+    class bronzeData bronze;
+    class silverData silver;
+    class goldData gold;
+    class cameras,crawler,imageIngress,yoloWorkers,sparkStreaming,forecastService,lakeWriter,forecastApi,backfillJob,trainingJob,dashboard compute;
+    class imageTopic,countTopic messaging;
+    class postgres,persistentFiles,artifacts storage;

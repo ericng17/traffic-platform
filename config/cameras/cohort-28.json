@@ -1,0 +1,331 @@
+{
+  "schema_version": 1,
+  "name": "yolov8-28cam-1min-v1",
+  "camera_count": 28,
+  "selection": "User selected existing 28-camera dataset on 2026-12-08",
+  "live_camera_availability": "not_yet_verified",
+  "node_ids": [
+    "56df807bc062921100c143da",
+    "586e1d4ef9fab7001111b0a2",
+    "586e1f18f9fab7001111b0a5",
+    "586e25e1f9fab7001111b0ae",
+    "5874769eb807da0011e33cec",
+    "587476e3b807da0011e33cee",
+    "58747923b807da0011e33cf5",
+    "587c8183b807da0011e33d3f",
+    "587c8661b807da0011e33d43",
+    "58ad6214bd82540010390be2",
+    "59414c883dcfc400106f260b",
+    "5d8cdb0a766c880017188964",
+    "5d8cdbdc766c88001718896a",
+    "5d8cdc57766c88001718896e",
+    "5deb576d1dc17d7c5515ad08",
+    "5deb576d1dc17d7c5515ad09",
+    "5deb576d1dc17d7c5515ad0a",
+    "662b57471afb9c00172d9095",
+    "662b57711afb9c00172d90a7",
+    "662b58401afb9c00172d90f5",
+    "662b58791afb9c00172d9107",
+    "662b5a401afb9c00172d91fc",
+    "662b5a9c1afb9c00172d9240",
+    "662b5b271afb9c00172d9296",
+    "662b5b481afb9c00172d92a8",
+    "66b1c4a2779f74001867418c",
+    "66b1c4e7779f7400186741e4",
+    "5d8cdb4b766c880017188966"
+  ],
+  "dataset_id": "3ff01b6a916b9243ece0cff19eb44fac5b47626fa442a846bc3e8bf23cd0a081",
+  "graph_id": "f673bb1b47cea4d870599cb0239cfdefde19ddaa6445d21507004b838b00204f",
+  "class_order": [
+    "2-wheel vehicles",
+    "bus",
+    "car",
+    "truck"
+  ],
+  "node_order_sha256": "22d8a5d5a33912032d8db96402283434cacf936f67b69ab4890616767946c728",
+  "roi_sha256": "63e87011b7c098151c7799f91ac67dfaeadb9ece7035550848345d17fdd7b5e9",
+  "sources_manifest": "config/cameras/historical-28-sources.json",
+  "cameras": [
+    {
+      "node_index": 0,
+      "camera_id": "56df807bc062921100c143da",
+      "display_name": "Trường Chinh - Âu Cơ",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 1,
+      "camera_id": "586e1d4ef9fab7001111b0a2",
+      "display_name": "Cộng Hòa - Đường C 18",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 2,
+      "camera_id": "586e1f18f9fab7001111b0a5",
+      "display_name": "Cộng Hòa - Trường Chinh",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 3,
+      "camera_id": "586e25e1f9fab7001111b0ae",
+      "display_name": "Trường Chinh - Tân Kỳ Tân Quý",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 4,
+      "camera_id": "5874769eb807da0011e33cec",
+      "display_name": "Cộng Hòa - Út Tịch 2",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 5,
+      "camera_id": "587476e3b807da0011e33cee",
+      "display_name": "Cộng Hòa - Út Tịch 1",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 6,
+      "camera_id": "58747923b807da0011e33cf5",
+      "display_name": "Nút giao Bảy Hiền 2 (Hoàng Văn Thụ)",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 7,
+      "camera_id": "587c8183b807da0011e33d3f",
+      "display_name": "Hoàng Văn Thụ - Trần Quốc Hoàn",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 8,
+      "camera_id": "587c8661b807da0011e33d43",
+      "display_name": "Lê Văn Sỹ - Hoàng Văn Thụ",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 9,
+      "camera_id": "58ad6214bd82540010390be2",
+      "display_name": "Cộng Hòa - Hoàng Hoa Thám",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 10,
+      "camera_id": "59414c883dcfc400106f260b",
+      "display_name": "Cộng Hòa - Bình Giã",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 11,
+      "camera_id": "5d8cdb0a766c880017188964",
+      "display_name": "Trường Chinh - Xuân Hồng",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 12,
+      "camera_id": "5d8cdbdc766c88001718896a",
+      "display_name": "Hoàng Văn Thụ - Cộng Hòa",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 13,
+      "camera_id": "5d8cdc57766c88001718896e",
+      "display_name": "Lý Thường Kiệt - Lạc Long Quân",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 14,
+      "camera_id": "5deb576d1dc17d7c5515ad08",
+      "display_name": "Cộng Hòa - Tân Kỳ Tân Quý",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 15,
+      "camera_id": "5deb576d1dc17d7c5515ad09",
+      "display_name": "Trường Chinh - Hoàng Hoa Thám",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 16,
+      "camera_id": "5deb576d1dc17d7c5515ad0a",
+      "display_name": "Hoàng Văn Thụ - Xuân Diệu",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 17,
+      "camera_id": "662b57471afb9c00172d9095",
+      "display_name": "Cộng Hòa - Ấp Bắc",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 18,
+      "camera_id": "662b57711afb9c00172d90a7",
+      "display_name": "Cộng Hòa - Đường A4",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 19,
+      "camera_id": "662b58401afb9c00172d90f5",
+      "display_name": "Hoàng Văn Thụ - Bùi Thị Xuân",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 20,
+      "camera_id": "662b58791afb9c00172d9107",
+      "display_name": "255 Hoàng Văn Thụ",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 21,
+      "camera_id": "662b5a401afb9c00172d91fc",
+      "display_name": "Trường Chinh - Nguyễn Hồng Đào",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 22,
+      "camera_id": "662b5a9c1afb9c00172d9240",
+      "display_name": "Trường Chinh - Nguyễn Thái Bình",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 23,
+      "camera_id": "662b5b271afb9c00172d9296",
+      "display_name": "Trường Chinh - Tân Hải",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 24,
+      "camera_id": "662b5b481afb9c00172d92a8",
+      "display_name": "Trường Chinh - Trương Công Định",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 25,
+      "camera_id": "66b1c4a2779f74001867418c",
+      "display_name": "Lê Văn Sỹ - Phạm Văn Hai",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 26,
+      "camera_id": "66b1c4e7779f7400186741e4",
+      "display_name": "Hoàng Văn Thụ - Phạm Văn Hai",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    },
+    {
+      "node_index": 27,
+      "camera_id": "5d8cdb4b766c880017188966",
+      "display_name": "Hoàng Văn Thụ - Út Tịch",
+      "roi_review_status": "approved",
+      "roi_reference_size": [
+        512,
+        288
+      ]
+    }
+  ],
+  "cohort_id": "3b200c833863f1681d12940e69c49fd5b0f66b8b98dd3ebeda0577f0357c3936"
+}

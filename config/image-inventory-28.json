@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "cohort_manifest": "config/cameras/cohort-28.json",
+  "historical_sources_manifest": "config/cameras/historical-28-sources.json",
+  "repo_id": "ericng17/traffic-yolov8-inference-backup",
+  "revision": "bc492befe28377b283fd4528f10d22efb502e8fa",
+  "campaign_sha256": "0557f114504120d0690f57bdf6f92fd7d0772ee582800e5fe46ae9abbdb8f4bb",
+  "detector_id": "yolov8-counting-097a040c-roi63e87011-v1",
+  "weights_sha256": "097a040cb0a61f0d5e6836a890640b63c15b833b43d756261b5a6ad7745c4412",
+  "roi_sha256": "63e87011b7c098151c7799f91ac67dfaeadb9ece7035550848345d17fdd7b5e9",
+  "chunk_rows": 50000
+}

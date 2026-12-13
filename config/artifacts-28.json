@@ -1,0 +1,316 @@
+{
+  "schema_version": 1,
+  "dataset": {
+    "dataset_id": "3ff01b6a916b9243ece0cff19eb44fac5b47626fa442a846bc3e8bf23cd0a081",
+    "shape": [
+      39650,
+      28,
+      4
+    ],
+    "first_minute_end": "2026-11-02T16:02:00+00:00",
+    "last_minute_end": "2026-11-30T04:51:00+00:00",
+    "files": [
+      {
+        "path": "artifacts/datasets/yolov8-28cam-1min-v1/metadata.json",
+        "sha256": "6bdc8f5a06d588480716d92c908da247b0386d63e254d787ab8aca09faa107c8",
+        "bytes": 4537,
+        "recovery": {
+          "source_id": "dataset",
+          "member": "dataset/metadata.json"
+        }
+      },
+      {
+        "path": "artifacts/datasets/yolov8-28cam-1min-v1/dataset.npz",
+        "sha256": "b18a64c6106ed6cc7123bbd3e1f3d2cb83aa1d2f199adc83828e3e076ffb101b",
+        "bytes": 14359754,
+        "recovery": {
+          "source_id": "dataset",
+          "member": "dataset/dataset.npz"
+        }
+      },
+      {
+        "path": "artifacts/datasets/yolov8-28cam-1min-v1/node_order.json",
+        "sha256": "22d8a5d5a33912032d8db96402283434cacf936f67b69ab4890616767946c728",
+        "bytes": 4092,
+        "recovery": {
+          "source_id": "dataset",
+          "member": "dataset/node_order.json"
+        }
+      },
+      {
+        "path": "artifacts/datasets/yolov8-28cam-1min-v1/preprocessing_parameters.json",
+        "sha256": "9fc4421cbd3a087f37e3d24796c68f595b6f9be3347b89ae33ed8c62f93d43a9",
+        "bytes": 513035,
+        "recovery": {
+          "source_id": "dataset",
+          "member": "dataset/preprocessing_parameters.json"
+        }
+      }
+    ],
+    "source_archive": {
+      "repo_id": "ericng17/traffic-stgcn-28cam",
+      "repo_type": "model",
+      "revision": "e3c7ac2a54da420e08366f91ab2e70589eaa6ccf",
+      "path": "prepared/stgcn-yolov8-28cam-1min-v2.zip",
+      "sha256": "cf09317c8763d2d190ac67ccab7e83f991b4279e36025ffa6c5dda53277bc891"
+    }
+  },
+  "graph": {
+    "graph_id": "f673bb1b47cea4d870599cb0239cfdefde19ddaa6445d21507004b838b00204f",
+    "name": "walking_gaussian_knn4",
+    "provisional": true,
+    "files": [
+      {
+        "path": "artifacts/graphs/walking-28/metadata.json",
+        "sha256": "30f45aa004374e0563123d61fc01f4e1e4be9657e23c4e400c2b0d57ba701bea",
+        "bytes": 4927,
+        "recovery": {
+          "source_id": "graph_metadata"
+        }
+      },
+      {
+        "path": "artifacts/graphs/walking-28/node_order.json",
+        "sha256": "22d8a5d5a33912032d8db96402283434cacf936f67b69ab4890616767946c728",
+        "bytes": 4092,
+        "recovery": {
+          "source_id": "graph_node_order"
+        }
+      },
+      {
+        "path": "artifacts/graphs/walking-28/weights_gaussian_knn4.npy",
+        "sha256": "ab3bf7c08f16645c69bcf8863e15d8519af5cfc7538ca9812dabc4f0e1bc167c",
+        "bytes": 6400,
+        "recovery": {
+          "source_id": "graph_weights_gaussian_knn4"
+        }
+      }
+    ]
+  },
+  "detector": {
+    "historical_detector_id": "yolov8-counting-097a040c-roi63e87011-v1",
+    "files": [
+      {
+        "path": "artifacts/yolo/roi_approved.json",
+        "sha256": "63e87011b7c098151c7799f91ac67dfaeadb9ece7035550848345d17fdd7b5e9",
+        "bytes": 92870,
+        "recovery": {
+          "source_id": "detector_roi_approved"
+        }
+      },
+      {
+        "path": "artifacts/yolo/best_counting.pt",
+        "sha256": "097a040cb0a61f0d5e6836a890640b63c15b833b43d756261b5a6ad7745c4412",
+        "bytes": 111777191,
+        "recovery": {
+          "source_id": "yolo_weights"
+        }
+      },
+      {
+        "path": "artifacts/yolo/inference_policy.json",
+        "sha256": "5c78d666dd12082ad2043351b16f6d22a44ffc1831382c6f1b9602e58ece5cc7",
+        "bytes": 540,
+        "recovery": {
+          "source_id": "detector_inference_policy"
+        }
+      }
+    ],
+    "gpu_worker_detector_identity_parity": "pending; do not relabel new counts with historical ID",
+    "config": "config/detector-28.json"
+  },
+  "models": [
+    {
+      "kind": "stgcn",
+      "checkpoint": {
+        "path": "artifacts/checkpoints/stgcn-28/best.pt",
+        "sha256": "0bb2ac9e1a11f912c5e183676e5b4fd5de325e561fc3653268e8f38b2bf1065e",
+        "bytes": 3751670,
+        "recovery": {
+          "source_id": "stgcn",
+          "member": "run/best.pt"
+        }
+      },
+      "checkpoint_epoch_zero_based": 65,
+      "best_epoch_one_based": 66,
+      "dataset_id": "3ff01b6a916b9243ece0cff19eb44fac5b47626fa442a846bc3e8bf23cd0a081",
+      "source_archive": {
+        "repo_id": "ericng17/traffic-stgcn-28cam",
+        "repo_type": "model",
+        "revision": "f72f9f1c80dd5ee2cdcaa3a42ab5f3ea8d46cce1",
+        "path": "runs/stgcn-knn4-seed42-20261202-v2/final/final-results.tar.gz",
+        "sha256": "2fae4a31287cf5437ddeac0b267bd2a8ea8ff0a251f5fdb8e0f8173631772c63"
+      },
+      "vps_bundle": {
+        "model_id": "817fa31423302add117bd407d6160a600b69387c83f24ba86b1cb72d478e9b72",
+        "graph_id": "f673bb1b47cea4d870599cb0239cfdefde19ddaa6445d21507004b838b00204f",
+        "path": "/opt/traffic-platform/artifacts/stgcn-28/bundle.json",
+        "files_verified": true,
+        "fixture": false
+      },
+      "status": "VPS historical-counts parity verified; baseline readback passed"
+    },
+    {
+      "kind": "dcrnn",
+      "checkpoint": {
+        "path": "artifacts/checkpoints/dcrnn-28/best.pt",
+        "sha256": "847bc7f022ee2cfd1e9aef85ec41fbe5674032a39daa933e5156d49c0b890111",
+        "bytes": 4580226,
+        "recovery": {
+          "source_id": "dcrnn",
+          "member": "run/best.pt"
+        }
+      },
+      "checkpoint_epoch_zero_based": 43,
+      "best_epoch_one_based": 44,
+      "dataset_id": "3ff01b6a916b9243ece0cff19eb44fac5b47626fa442a846bc3e8bf23cd0a081",
+      "source_archive": {
+        "repo_id": "ericng17/traffic-dcrnn-28cam",
+        "repo_type": "model",
+        "revision": "026202b5869d68c6f75039cb98d570ef27e0260c",
+        "path": "runs/dcrnn-knn4-seed42-v1/final/final-results.tar.gz",
+        "sha256": "d2cc2773854672f636723727f31b13407fdad8ce23faf3ae9eaa96a8f9c9ca0e"
+      },
+      "vps_bundle": {
+        "model_id": "4b43a91f7f0623f626ec9b3ac6bd418bb7222109b26b8134e0c6d7df3da3dfe5",
+        "graph_id": "f673bb1b47cea4d870599cb0239cfdefde19ddaa6445d21507004b838b00204f",
+        "path": "/opt/traffic-platform/artifacts/dcrnn-28/bundle.json",
+        "files_verified": true,
+        "fixture": false
+      },
+      "status": "VPS historical-counts parity verified; baseline readback passed"
+    },
+    {
+      "kind": "graphwavenet",
+      "checkpoint": {
+        "path": "artifacts/checkpoints/graphwavenet-28/best.pt",
+        "sha256": "ed9119ef7ceb06ec6c01cca0a69a823e7e8ea0b12c579fdc9f765ebcf3d99635",
+        "bytes": 7025087,
+        "recovery": {
+          "source_id": "graphwavenet",
+          "member": "run/best.pt"
+        }
+      },
+      "checkpoint_epoch_zero_based": 51,
+      "best_epoch_one_based": 52,
+      "completed_epoch": 67,
+      "test_evaluated_as_reported": true,
+      "dataset_id": "3ff01b6a916b9243ece0cff19eb44fac5b47626fa442a846bc3e8bf23cd0a081",
+      "source_archive": {
+        "repo_id": "ericng17/traffic-graphwavenet-28cam",
+        "repo_type": "model",
+        "revision": "fa889511726436032c3d338acecfa2893ceefc7f",
+        "path": "runs/graphwavenet-knn4-seed42-v1/final/final-results.tar.gz",
+        "sha256": "f2232168eac35794dd5ec89a531acf04a1ed73123e35b36958ab1429a02ca978"
+      },
+      "vps_bundle": null,
+      "status": "Final full checkpoint and local CPU bundle verified; VPS deployment pending",
+      "local_bundle": {
+        "path": "artifacts/graphwavenet-28/bundle.json",
+        "model_id": "9875f18a9f6853d669aa84858ff40154d9c7d460817779163db4e00be382c157",
+        "fixture": false,
+        "bootstrap_clock": 1796014140,
+        "validation": "data/validation/p0-20261208T044632Z/verification.json"
+      }
+    }
+  ],
+  "legacy_source_commit": "1cc0f34be2998c21f07abeaaff850537ae73af74",
+  "cohort_manifest": "config/cameras/cohort-28.json",
+  "recovery_sources": {
+    "dataset": {
+      "repo_id": "ericng17/traffic-stgcn-28cam",
+      "repo_type": "model",
+      "revision": "e3c7ac2a54da420e08366f91ab2e70589eaa6ccf",
+      "path": "prepared/stgcn-yolov8-28cam-1min-v2.zip",
+      "sha256": "cf09317c8763d2d190ac67ccab7e83f991b4279e36025ffa6c5dda53277bc891",
+      "bytes": 14077731,
+      "format": "zip"
+    },
+    "stgcn": {
+      "repo_id": "ericng17/traffic-stgcn-28cam",
+      "repo_type": "model",
+      "revision": "f72f9f1c80dd5ee2cdcaa3a42ab5f3ea8d46cce1",
+      "path": "runs/stgcn-knn4-seed42-20261202-v2/final/final-results.tar.gz",
+      "sha256": "2fae4a31287cf5437ddeac0b267bd2a8ea8ff0a251f5fdb8e0f8173631772c63",
+      "bytes": 6921945,
+      "format": "tar.gz"
+    },
+    "dcrnn": {
+      "repo_id": "ericng17/traffic-dcrnn-28cam",
+      "repo_type": "model",
+      "revision": "026202b5869d68c6f75039cb98d570ef27e0260c",
+      "path": "runs/dcrnn-knn4-seed42-v1/final/final-results.tar.gz",
+      "sha256": "d2cc2773854672f636723727f31b13407fdad8ce23faf3ae9eaa96a8f9c9ca0e",
+      "bytes": 6241597,
+      "format": "tar.gz"
+    },
+    "graphwavenet": {
+      "repo_id": "ericng17/traffic-graphwavenet-28cam",
+      "repo_type": "model",
+      "revision": "fa889511726436032c3d338acecfa2893ceefc7f",
+      "path": "runs/graphwavenet-knn4-seed42-v1/final/final-results.tar.gz",
+      "sha256": "f2232168eac35794dd5ec89a531acf04a1ed73123e35b36958ab1429a02ca978",
+      "bytes": 10796440,
+      "format": "tar.gz"
+    },
+    "yolo_weights": {
+      "repo_id": "ericng17/traffic-inference-backup",
+      "repo_type": "dataset",
+      "revision": "99f0d5c6bca1c88c1f6c04058b9a7caf49d849b1",
+      "path": "artifacts/models/097a040cb0a61f0d5e6836a890640b63c15b833b43d756261b5a6ad7745c4412/best_counting.pt",
+      "sha256": "097a040cb0a61f0d5e6836a890640b63c15b833b43d756261b5a6ad7745c4412",
+      "bytes": 111777191,
+      "format": "file"
+    },
+    "graph_metadata": {
+      "repo_id": "ericng17/traffic-inference-backup",
+      "repo_type": "dataset",
+      "revision": "48edc48fb040bc42df47311bfa55e7e6db5fed29",
+      "path": "platform-artifacts/28cam/c2a272e187f9980348a6c6240fbedf061556eff168dbae3e734b1490fde25f02/graph/metadata.json",
+      "sha256": "30f45aa004374e0563123d61fc01f4e1e4be9657e23c4e400c2b0d57ba701bea",
+      "bytes": 4927,
+      "format": "file"
+    },
+    "graph_node_order": {
+      "repo_id": "ericng17/traffic-inference-backup",
+      "repo_type": "dataset",
+      "revision": "48edc48fb040bc42df47311bfa55e7e6db5fed29",
+      "path": "platform-artifacts/28cam/c2a272e187f9980348a6c6240fbedf061556eff168dbae3e734b1490fde25f02/graph/node_order.json",
+      "sha256": "22d8a5d5a33912032d8db96402283434cacf936f67b69ab4890616767946c728",
+      "bytes": 4092,
+      "format": "file"
+    },
+    "graph_weights_gaussian_knn4": {
+      "repo_id": "ericng17/traffic-inference-backup",
+      "repo_type": "dataset",
+      "revision": "48edc48fb040bc42df47311bfa55e7e6db5fed29",
+      "path": "platform-artifacts/28cam/c2a272e187f9980348a6c6240fbedf061556eff168dbae3e734b1490fde25f02/graph/weights_gaussian_knn4.npy",
+      "sha256": "ab3bf7c08f16645c69bcf8863e15d8519af5cfc7538ca9812dabc4f0e1bc167c",
+      "bytes": 6400,
+      "format": "file"
+    },
+    "detector_roi_approved": {
+      "repo_id": "ericng17/traffic-inference-backup",
+      "repo_type": "dataset",
+      "revision": "48edc48fb040bc42df47311bfa55e7e6db5fed29",
+      "path": "platform-artifacts/28cam/c2a272e187f9980348a6c6240fbedf061556eff168dbae3e734b1490fde25f02/detector/roi_approved.json",
+      "sha256": "63e87011b7c098151c7799f91ac67dfaeadb9ece7035550848345d17fdd7b5e9",
+      "bytes": 92870,
+      "format": "file"
+    },
+    "detector_inference_policy": {
+      "repo_id": "ericng17/traffic-inference-backup",
+      "repo_type": "dataset",
+      "revision": "48edc48fb040bc42df47311bfa55e7e6db5fed29",
+      "path": "platform-artifacts/28cam/c2a272e187f9980348a6c6240fbedf061556eff168dbae3e734b1490fde25f02/detector/inference_policy.json",
+      "sha256": "5c78d666dd12082ad2043351b16f6d22a44ffc1831382c6f1b9602e58ece5cc7",
+      "bytes": 540,
+      "format": "file"
+    }
+  },
+  "recovery_support_manifest": {
+    "repo_id": "ericng17/traffic-inference-backup",
+    "repo_type": "dataset",
+    "revision": "48edc48fb040bc42df47311bfa55e7e6db5fed29",
+    "path": "platform-artifacts/28cam/c2a272e187f9980348a6c6240fbedf061556eff168dbae3e734b1490fde25f02/manifest.json",
+    "sha256": "8063d9e9bb792a7b37b55c1b95b656a52ca4af19021398d5c1754eccabbc5412"
+  }
+}

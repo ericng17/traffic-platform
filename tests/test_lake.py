@@ -96,9 +96,11 @@ def test_gold_inputs_retention_and_full_catalog_checkpoint(integration_store, tm
     assert not paths[0].exists() and paths[1].exists()
     checkpoint = backup(lake)
     with store.connect() as conn:
-        conn.execute('TRUNCATE lake_commit_objects,lake_commits,lake_objects,lake_datasets,lake_local_inputs,lake_sources')
+        conn.execute('TRUNCATE lake_history_parts,lake_history_runs,lake_image_index,lake_image_inventory_parts,lake_image_inventories,'
+                     'lake_receipts,lake_commit_objects,lake_commits,lake_objects,lake_datasets,'
+                     'lake_local_inputs,lake_sources')
     restored = restore(lake, checkpoint['sha256'])
-    assert restored['sources'] == 1 and len(restored['datasets']) == 4
+    assert restored['sources'] == 1 and len(restored['datasets']) == 5
     assert len(lake.read('forecasts')) == 2
 
 
@@ -129,15 +131,16 @@ def test_snapshots_scale_and_retry_without_duplicates(integration_store, tmp_pat
     settings = settings_for(store, tmp_path)
     lake = Lake(store, settings)
     report = lake.cycle()
-    assert report['rows'] == nodes * 3
+    assert report['rows'] == nodes * 4
     assert len(lake.read('counts')) == nodes * 2
     assert len(lake.read('minute_features')) == nodes
+    assert len(lake.read('minute_series_v1')) == nodes
     assert lake.cycle()['rows'] == 0
     store.ingest_counts('live', events)
     assert lake.cycle()['rows'] == 0
     source = lake.select_files('counts')[0]
     with store.connect() as conn:
-        assert conn.execute("SELECT count(*) AS n FROM lake_objects WHERE verified_at IS NOT NULL").fetchone()['n'] == 2
+        assert conn.execute("SELECT count(*) AS n FROM lake_objects WHERE verified_at IS NOT NULL").fetchone()['n'] == 3
         assert conn.execute('SELECT count(*) AS n FROM count_events WHERE lake_commit_id IS NULL').fetchone()['n'] == 0
     (Path(settings.lake_dir) / '_managed/staging' / (source['sha256'] + '.parquet')).unlink()
     assert len(lake.read('counts', cameras=['camera-0'])) == 2
@@ -205,7 +208,8 @@ def test_late_revisions_compaction_and_remote_catalog_restore(integration_store,
     latest = result['commit_id']
     expected = lake.read('minute_features', latest)
     with store.connect() as conn:
-        conn.execute('TRUNCATE lake_commit_objects,lake_commits,lake_objects,lake_datasets,lake_local_inputs')
+        conn.execute('TRUNCATE lake_history_parts,lake_history_runs,lake_image_index,lake_image_inventory_parts,lake_image_inventories,'
+                     'lake_receipts,lake_commit_objects,lake_commits,lake_objects,lake_datasets,lake_local_inputs')
     restored = lake.restore('minute_features', latest)
     assert restored['restored_commits'] == 3
     assert lake.read('minute_features') == expected

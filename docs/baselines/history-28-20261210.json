@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-09T19:19:14.596533+00:00",
+  "local_date": "2026-12-10",
+  "status": "DEPLOYED_PUBLISHED_RESTORED_AND_LAKE_READER_CUT_OVER",
+  "bucket_uri": "hf://buckets/ericng17/traffic-lake-28-public",
+  "visibility": "public",
+  "history_id": "6adb468913e3d293602b65b5339ecdacdb080552b8d5fc4c9a6f8e824084739d",
+  "inventory_id": "fdadbf42e33507822e9ba52f49094122dd451e13e0d0f056ddda424ce0dc1c5a",
+  "input_inventory_manifest_sha256": "e2e3f3c38e6a555ecbe830086af7d2a77183b1fd4ed985bee9a063fd1657e09a",
+  "history_manifest_sha256": "734e4e62a358c50d7a9d59fb662c7f6d0dddc22a7c72f51be98c04a85c45fd08",
+  "source": {
+    "schema_version": 1,
+    "cohort_manifest": "config/cameras/cohort-28.json",
+    "historical_sources_manifest": "config/cameras/historical-28-sources.json",
+    "repo_id": "ericng17/traffic-yolov8-inference-backup",
+    "revision": "bc492befe28377b283fd4528f10d22efb502e8fa",
+    "campaign_sha256": "0557f114504120d0690f57bdf6f92fd7d0772ee582800e5fe46ae9abbdb8f4bb",
+    "detector_id": "yolov8-counting-097a040c-roi63e87011-v1",
+    "weights_sha256": "097a040cb0a61f0d5e6836a890640b63c15b833b43d756261b5a6ad7745c4412",
+    "roi_sha256": "63e87011b7c098151c7799f91ac67dfaeadb9ece7035550848345d17fdd7b5e9",
+    "chunk_rows": 50000
+  },
+  "lane": "backfill",
+  "images": 2544857,
+  "errors": 1,
+  "cameras": 28,
+  "camera_minutes": 729716,
+  "parts": {
+    "image_manifests": 69,
+    "counts": 69,
+    "minute_features": 29,
+    "minute_series_v1": 29
+  },
+  "provenance_parts": 69,
+  "artifact_bytes": 1061747451,
+  "publication": {
+    "state": "COMMITTED",
+    "history_id": "6adb468913e3d293602b65b5339ecdacdb080552b8d5fc4c9a6f8e824084739d",
+    "images": 2544857,
+    "minutes": 729716,
+    "recovery_key": "history/6adb468913e3d293602b65b5339ecdacdb080552b8d5fc4c9a6f8e824084739d/659d3219538482306c332968da71f094f6f61de3a2a5026eb7979b4868e30aa1.json",
+    "recovery_sha256": "659d3219538482306c332968da71f094f6f61de3a2a5026eb7979b4868e30aa1",
+    "heads": {
+      "minute_features": "43edba262b0a50f71881f0f450ca0351df9edbb93537655c955551e643f046d1",
+      "minute_series_v1": "8e0c383763bbd2546306a104fa32c25c6b8e250261e0d0d38ccb92434ee31269",
+      "image_manifests": "f8b3cac8860e9a07ef4f501652d05ff19693ac7cad7c06226e6c6c3c82f5adea",
+      "counts": "f7f79a1374c3eb01d81d37b088958e780100b962b9321772e5023d7c959cb4b9"
+    }
+  },
+  "quality": {
+    "camera_minutes": 729716,
+    "valid_observations": 2544856,
+    "error_observations": 1,
+    "eligible_minutes": 695359,
+    "missing_minutes": 0,
+    "minutes_with_errors": 1,
+    "explicit_gap_filling": false
+  },
+  "recovery": {
+    "passed": true,
+    "history_id": "6adb468913e3d293602b65b5339ecdacdb080552b8d5fc4c9a6f8e824084739d",
+    "images": 2544857,
+    "errors": 1,
+    "cameras": 28,
+    "minutes": 729716,
+    "remote_objects": 196,
+    "heads": {
+      "counts": "f7f79a1374c3eb01d81d37b088958e780100b962b9321772e5023d7c959cb4b9",
+      "minute_features": "43edba262b0a50f71881f0f450ca0351df9edbb93537655c955551e643f046d1",
+      "minute_series_v1": "8e0c383763bbd2546306a104fa32c25c6b8e250261e0d0d38ccb92434ee31269",
+      "image_manifests": "f8b3cac8860e9a07ef4f501652d05ff19693ac7cad7c06226e6c6c3c82f5adea"
+    },
+    "provenance_checked_every_count": true,
+    "gold_verified_from_downloaded_silver": true,
+    "elapsed_seconds": 3022.629663016007,
+    "empty_database": true,
+    "empty_cache": true,
+    "operational_rows_restored": false,
+    "recovery_sha256": "659d3219538482306c332968da71f094f6f61de3a2a5026eb7979b4868e30aa1"
+  },
+  "production": {
+    "passed": true,
+    "lake_bucket_uri": "hf://buckets/ericng17/traffic-lake-28-public",
+    "minute_reader": "minute_series_v1",
+    "live_reader_rows": 56,
+    "historical_reader_sample_rows": 2207,
+    "image_api_rows": 2,
+    "index_scope_preserved": true,
+    "retention_apply": 0,
+    "core_rows_unchanged": {
+      "counts": 1728,
+      "minutes": 488,
+      "forecasts": 2,
+      "image_index": 2544857
+    },
+    "latest_lake_job_state": "SUCCEEDED"
+  },
+  "live_lane_recovery": {
+    "passed": true,
+    "verified_at": "2026-12-09T18:25:55Z",
+    "bucket_uri": "hf://buckets/ericng17/traffic-lake-28-public",
+    "lane": "live",
+    "catalog_checkpoint": {
+      "key": "catalog/live/bf9171ef2ca61be236994ac2ac6e710389ae990c124087adba25689c76702098.json",
+      "sha256": "bf9171ef2ca61be236994ac2ac6e710389ae990c124087adba25689c76702098",
+      "datasets": 5
+    },
+    "rows": {
+      "image_manifests": 0,
+      "counts": 140,
+      "minute_features": 56,
+      "minute_series_v1": 56,
+      "forecasts": 2
+    },
+    "camera_count": 28,
+    "remote_objects_downloaded_and_verified": 6,
+    "restored_datasets": 5,
+    "api_checked": true,
+    "minute_series_shadow": {
+      "passed": true,
+      "rows": 56,
+      "logical_sha256": "8dc4d3b0a3a3581efbbfd1a06f2beff850305823d3dd3c17aefd0c67cbd08615",
+      "heads": {
+        "minute_features": "dfe09f2e9cad02c2c0b8558dd71dd7f9b6a9c978938154a086d1577df1548aba",
+        "minute_series_v1": "8618de67ef55e314088fc95cef30f0821c36d685ac2b2c8d439b4ecc1cad7268"
+      },
+      "bucket_uri": "hf://buckets/ericng17/traffic-lake-28-public",
+      "lane": "live"
+    },
+    "recovery_database_disposable": true
+  },
+  "tests": {
+    "tests": 119,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "passed": 118
+  },
+  "code_sha256": {
+    "src/traffic_platform/historical_lake.py": "46317b3491f94eaa12757726c5b0b59f3de78c1429d39cb7bb464b611f1e578f",
+    "src/traffic_platform/lake_migration.py": "64bf11c6860424e3623e2447df703d21f2a496bb6ca764cfbf8569759f9477f4",
+    "src/traffic_platform/settings.py": "4c2833ec8e1fe9fd3cdd737357384fd28c215a6be727dc136d535811a2420ed6",
+    "src/traffic_platform/image_index.py": "b94f46d8f961b4c4e8187eb9e9338ac11973b98674c56db3c2d35d2b77768748"
+  },
+  "evidence": {
+    "data/validation/history-28-20261210/publication.json": "03f6c260fb06a37baf5adaf41f8a2101af2d7f6af1457b90af188672c5e5e86c",
+    "data/validation/history-28-20261210/restore-readback.json": "a7392032a89ca1c7de18544142a73cd5c0efb25f75f02f516749f804182018e2",
+    "data/validation/history-28-20261210/postflight.json": "a433a9c1d942eda52a18f8a9635bd44e02c839f51fcd95729598579476494c0f",
+    "data/validation/history-28-20261210/live-shadow.json": "c5abc028ead65f5b4825404194ed0aff040576551cf0c297442624b9f2df20d1",
+    "data/validation/history-28-20261210/live-lake-readback.json": "ac55e85cb9ed0a54b9807fedd5972b3b3b5ec23dac6ef9cdfd8b07b2fdc5bcec",
+    "data/validation/history-28-20261210/anonymous-readback.json": "9104b339ae11c499cb3d61e2159ebfc176249f5e5ef078c0cb39a9c4a2b9e460",
+    "data/validation/history-28-20261210/gold-quality.json": "dc3530305613827b14b52ba49813d83b8957154d04d3d29b44b3027dab261724",
+    "data/validation/history-28-20261210/tests-final.xml": "3462b4679a752f0995e8028dde54d387edf3e8f89bb9ad66afb749fd8412950f",
+    "data/validation/history-28-20261210/runtime-status.json": "f7d24a024c607c62da4d5c7bd9e9a5e85acf8fa2ed79684cddb1c2b151a2fc41",
+    "data/validation/history-28-20261210/public-evidence.json": "d67eb680bdcacdfdda80a3e5cb975dc9693f3f38d731d40588aee5cd53445d5d"
+  },
+  "limits": [
+    "Frozen historical counts import; no YOLO re-inference or GPU/live E2E acceptance",
+    "Sparse observed minute buckets; missing=0 does not imply continuous camera coverage",
+    "Cold catalog/dataset recovery does not restore operational inbox/outbox, Spark checkpoints, or the 2.54M-row PostgreSQL image index",
+    "Retention remains dry-run; forecast serves hot PostgreSQL while lake/export readers select Gold",
+    "Historical backfill namespace belongs to this frozen import; do not mix benchmark/backfill-cycle outputs into it"
+  ],
+  "runtime": {
+    "spark": {
+      "image_id": "sha256:8cffb3bd054884d0a8ad8bd7ce494c2f255cc391c986472c8a863c08f406de7e",
+      "status": "running",
+      "restart_count": 0,
+      "health": null,
+      "recent_traceback_or_error": false
+    },
+    "forecast": {
+      "image_id": "sha256:51d16af4fe524975f4c086858199795973ee0b5c4fcee9494e5361378918ae56",
+      "status": "running",
+      "restart_count": 0,
+      "health": null,
+      "recent_traceback_or_error": false
+    },
+    "api": {
+      "image_id": "sha256:4541ca893209e487d5e6ff2fc9d2eed01b349763de4279806e092c5f4fbb693b",
+      "status": "running",
+      "restart_count": 0,
+      "health": "healthy",
+      "recent_traceback_or_error": false
+    },
+    "dispatch": {
+      "image_id": "sha256:4541ca893209e487d5e6ff2fc9d2eed01b349763de4279806e092c5f4fbb693b",
+      "status": "running",
+      "restart_count": 0,
+      "health": null,
+      "recent_traceback_or_error": false
+    },
+    "postgres": {
+      "image_id": "sha256:304ab813518754228f9f792f79d6da36359b82d8ecf418096c636725f8c930ad",
+      "status": "running",
+      "restart_count": 0,
+      "health": "healthy",
+      "recent_traceback_or_error": false
+    },
+    "kafka": {
+      "image_id": "sha256:fbc7d7c428e3755cf36518d4976596002477e4c052d1f80b5b9eafd06d0fff2f",
+      "status": "running",
+      "restart_count": 0,
+      "health": "healthy",
+      "recent_traceback_or_error": false
+    }
+  },
+  "public_evidence": {
+    "uri": "hf://buckets/ericng17/traffic-lake-28-public/validation/history/6adb468913e3d293602b65b5339ecdacdb080552b8d5fc4c9a6f8e824084739d/b05eaa2fdea9614e9c38d1571d382bd3523beb04277a061a03887b1a0133b851.json",
+    "key": "validation/history/6adb468913e3d293602b65b5339ecdacdb080552b8d5fc4c9a6f8e824084739d/b05eaa2fdea9614e9c38d1571d382bd3523beb04277a061a03887b1a0133b851.json",
+    "sha256": "b05eaa2fdea9614e9c38d1571d382bd3523beb04277a061a03887b1a0133b851",
+    "reports": 5
+  }
+}

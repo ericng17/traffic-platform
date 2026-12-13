@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "cohort_manifest": "config/cameras/cohort-28.json",
+  "artifact_manifest": "config/artifacts-28.json",
+  "report_due_date": "2027-01-05",
+  "defense_date": "2027-01-17",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "runtime_host": {
+    "address": "103.238.234.214",
+    "ssh_port": 6418
+  },
+  "gpu": {
+    "status": "awaiting_user_provided_host"
+  },
+  "capture_interval_seconds": 13,
+  "capture_interval_status": "confirmed_by_user",
+  "aggregation_window_seconds": 60,
+  "aggregation_window_type": "tumbling",
+  "aggregation_timestamp_semantics": "UTC minute end; images in [minute_end-60, minute_end)",
+  "aggregation_method": "mean_counts_per_valid_image",
+  "forecast_interval_seconds": 60,
+  "finalize_delay_seconds": 90,
+  "live_readiness": "not_yet_verified",
+  "scope_144": "separate_scale_milestone_not_part_of_selected_cohort",
+  "stage_trace_design": {
+    "status": "partially_instrumented_collector_and_benchmark_replay",
+    "storage": "separate trace records; do not add fields to v1 extra-forbid events",
+    "timestamps": [
+      "captured_at",
+      "crawler_received_at",
+      "object_ready_at",
+      "image_kafka_ack_at",
+      "download_finished_at",
+      "decode_finished_at",
+      "inference_finished_at",
+      "count_durable_at",
+      "count_kafka_ack_at",
+      "count_accepted_at",
+      "feature_committed_at",
+      "forecast_issued_at",
+      "api_observed_at",
+      "lake_committed_at"
+    ],
+    "join_keys": [
+      "run_id",
+      "lane",
+      "image_id",
+      "camera_id",
+      "detector_id",
+      "minute_revision",
+      "deployment_id"
+    ],
+    "clock_policy": "UTC synchronized clocks; report skew; retain historical captured_at on replay",
+    "collector_fields": {
+      "captured_at": "collector_slots.captured_at (HTTP receipt UTC; no exposure time)",
+      "crawler_received_at": "collector_slots.received_at",
+      "object_ready_at": "collector_slots.object_ready_at",
+      "image_kafka_ack_at": "collector_slots.kafka_ack_at (PG receipt commit after broker ack)"
+    },
+    "benchmark_trace": {
+      "table": "acceptance_events",
+      "scope": "benchmark replay only; production GPU worker is unchanged",
+      "fields": [
+        "processing_started_at",
+        "enqueued_at",
+        "download_seconds",
+        "decode_seconds",
+        "inference_seconds"
+      ],
+      "joined_timestamps": [
+        "outbox.sent_at",
+        "count_events.created_at",
+        "minute_features.updated_at"
+      ]
+    }
+  },
+  "collector": {
+    "config": "config/collector-28.json",
+    "status": "implemented_verified_locally_not_deployed",
+    "baseline": "docs/baselines/collector-20261208.json",
+    "source_probe_valid_jpeg": 21,
+    "source_probe_expected_cameras": 28,
+    "source_probe_started_at": "2026-12-08T16:57:21.841897+00:00",
+    "g2_runtime_acceptance": "pending_vps_hf_continuous_coverage_and_restart"
+  },
+  "benchmark_harness": {
+    "config": "config/benchmark-28.json",
+    "entrypoint": "scripts/acceptance/benchmark.py",
+    "modes": [
+      "counts",
+      "images-gpu"
+    ],
+    "status": "implemented_verified_locally_gpu_and_vps_spark_not_run",
+    "baseline": "docs/baselines/acceptance-harness-20261209.json",
+    "thresholds_status": "proposed_not_confirmed"
+  }
+}

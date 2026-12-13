@@ -78,10 +78,18 @@ class Store:
 
     def migrate(self):
         from .lake_catalog import SCHEMA as LAKE_SCHEMA
+        from .collector import SCHEMA as COLLECTOR_SCHEMA
+        from .image_index import SCHEMA as IMAGE_INDEX_SCHEMA
+        from .historical_lake import SCHEMA as HISTORY_SCHEMA
+        from .live_image_index import SCHEMA as LIVE_IMAGE_SCHEMA
         with self.connect() as conn:
             conn.execute("SELECT pg_advisory_xact_lock(911202601)")
             conn.execute(SCHEMA)
             conn.execute(LAKE_SCHEMA)
+            conn.execute(COLLECTOR_SCHEMA)
+            conn.execute(IMAGE_INDEX_SCHEMA)
+            conn.execute(HISTORY_SCHEMA)
+            conn.execute(LIVE_IMAGE_SCHEMA)
 
     @staticmethod
     def enqueue(conn, lane, event_id, topic, key, payload):
@@ -99,19 +107,28 @@ class Store:
         return bool(inserted)
 
     def publish_image(self, settings, image, replay_id=None):
+        with self.connect() as conn:
+            return self.enqueue_image(conn, settings, image, replay_id)
+
+    def enqueue_image(self, conn, settings, image, replay_id=None):
+        """Allow ingress adapters to commit their progress with the outbox atomically."""
+        from .live_image_index import record_image
+        registered = record_image(conn, settings.lane, image)
+        if not registered and replay_id is None:
+            return False
         payload = image.model_dump(mode="json")
         key = "image:" + (digest([replay_id, image.image_id]) if replay_id else image.image_id)
-        with self.connect() as conn:
-            if replay_id is None and conn.execute(
-                "SELECT 1 FROM lake_sealed_minutes WHERE lane=%s AND camera_id=%s AND minute_end=%s LIMIT 1",
-                (settings.lane, image.camera_id, minute_end(image.captured_at)),
-            ).fetchone():
-                raise ValueError("IMAGE_MINUTE_RETIRED_USE_EXPLICIT_REPLAY_OR_COLD_REBUILD")
-            return self.enqueue(conn, settings.lane, key,
-                                settings.topic("images"), image.camera_id, payload)
+        if replay_id is None and conn.execute(
+            "SELECT 1 FROM lake_sealed_minutes WHERE lane=%s AND camera_id=%s AND minute_end=%s LIMIT 1",
+            (settings.lane, image.camera_id, minute_end(image.captured_at)),
+        ).fetchone():
+            raise ValueError("IMAGE_MINUTE_RETIRED_USE_EXPLICIT_REPLAY_OR_COLD_REBUILD")
+        return self.enqueue(conn, settings.lane, key,
+                            settings.topic("images"), image.camera_id, payload)
 
     @staticmethod
     def insert_count(conn, lane, event):
+        from .live_image_index import record_count
         payload = event.model_dump(mode="json")
         bucket = (lane, event.camera_id, event.detector_id, minute_end(event.captured_at))
         conn.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", ("minute:" + canonical(bucket),))
@@ -119,6 +136,8 @@ class Store:
                         "AND detector_id=%s AND minute_end=%s", bucket).fetchone():
             Store.dead_letter(conn, lane, "RETIRED_MINUTE", payload,
                               "Raw working set retired; rebuild this minute from the committed lake snapshot")
+            return False
+        if not record_count(conn, lane, event):
             return False
         inserted = conn.execute(
             "INSERT INTO count_events(lane,event_id,image_id,camera_id,detector_id,captured_at,"

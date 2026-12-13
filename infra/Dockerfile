@@ -8,6 +8,7 @@ COPY pyproject.toml uv.lock ./
 COPY src ./src
 RUN uv sync --frozen --no-dev
 COPY scripts ./scripts
+COPY config ./config
 RUN mkdir -p /data /artifacts
 ENTRYPOINT ["traffic-platform"]
 

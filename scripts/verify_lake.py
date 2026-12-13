@@ -27,8 +27,9 @@ def verify():
     settings = Settings.env()
     source = Store(settings.database_url)
     lake = Lake(source, settings)
+    minute_shadow = lake.verify_minutes()
     checkpoint = backup(lake)
-    datasets = ['image_manifests', 'counts', 'minute_features', 'forecasts']
+    datasets = ['image_manifests', 'counts', 'minute_features', 'minute_series_v1', 'forecasts']
     expected = {name: lake.read(name) for name in datasets}
     assert expected['counts'] and expected['forecasts'], 'Need an actual populated deployment to verify'
     with source.connect() as conn:
@@ -66,6 +67,7 @@ def verify():
                   'camera_count': len({r['camera_id'] for r in expected['counts']}),
                   'remote_objects_downloaded_and_verified': object_count,
                   'restored_datasets': len(restored['datasets']), 'api_checked': True,
+                  'minute_series_shadow': minute_shadow,
                   'recovery_database_disposable': True}
         output = Path('/data/validation/lake.json')
         output.parent.mkdir(parents=True, exist_ok=True)

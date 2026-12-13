@@ -49,6 +49,10 @@ def dispatch_once(store, settings, producer=None):
         for row in rows:
             conn.execute("UPDATE outbox SET sent_at=now() WHERE lane=%s AND event_id=%s",
                          (settings.lane, row["event_id"]))
+            # Keep the collector receipt even after hot outbox rows are retired.
+            conn.execute("UPDATE collector_slots SET kafka_ack_at=now() "
+                         "WHERE lane=%s AND outbox_event_id=%s AND kafka_ack_at IS NULL",
+                         (settings.lane, row["event_id"]))
     return len(rows)
 
 

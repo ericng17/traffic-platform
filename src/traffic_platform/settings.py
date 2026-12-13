@@ -18,11 +18,13 @@ class Settings:
     lake_dir: str = "/data/lake"
     api_token: str = ""
     lake_bucket_uri: str = ""
+    image_index_bucket_uri: str = ""
     lake_batch_rows: int = 5000
     lake_max_batches: int = 8
     lake_hot_hours: int = 48
     lake_cache_hours: int = 24
     lake_retention_apply: int = 0
+    lake_minute_dataset: str = "minute_features"
 
     @classmethod
     def env(cls):
@@ -34,6 +36,8 @@ class Settings:
         result = cls(**values)
         if result.lane not in ("live", "backfill"):
             raise ValueError("LANE must be live or backfill")
+        if result.lake_minute_dataset not in ('minute_features', 'minute_series_v1'):
+            raise ValueError('LAKE_MINUTE_DATASET must be minute_features or minute_series_v1')
         if min(result.partitions, result.spark_partitions, result.max_offsets_per_trigger,
                result.trigger_seconds, result.forecast_threads) < 1:
             raise ValueError("partition and batch limits must be positive")

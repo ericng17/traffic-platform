@@ -1,0 +1,329 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-09",
+  "inventory_id": "fdadbf42e33507822e9ba52f49094122dd451e13e0d0f056ddda424ce0dc1c5a",
+  "scope": "complete frozen campaign inventory; not current mutable source heads",
+  "storage_mode": "reference",
+  "postgres_state": "COMMITTED",
+  "postgres_tables": [
+    "lake_image_inventories",
+    "lake_image_inventory_parts",
+    "lake_image_index"
+  ],
+  "manifest_sha256": "e2e3f3c38e6a555ecbe830086af7d2a77183b1fd4ed985bee9a063fd1657e09a",
+  "source_config": "config/image-inventory-28.json",
+  "report": {
+    "images": 2544857,
+    "ok": 2544856,
+    "errors": 1,
+    "duplicates": 0,
+    "missing_counts": 0,
+    "cameras": [
+      {
+        "camera_id": "56df807bc062921100c143da",
+        "images": 89633,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      },
+      {
+        "camera_id": "586e1d4ef9fab7001111b0a2",
+        "images": 93013,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      },
+      {
+        "camera_id": "586e1f18f9fab7001111b0a5",
+        "images": 89704,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      },
+      {
+        "camera_id": "586e25e1f9fab7001111b0ae",
+        "images": 89933,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      },
+      {
+        "camera_id": "5874769eb807da0011e33cec",
+        "images": 92669,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      },
+      {
+        "camera_id": "587476e3b807da0011e33cee",
+        "images": 92909,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      },
+      {
+        "camera_id": "58747923b807da0011e33cf5",
+        "images": 89902,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      },
+      {
+        "camera_id": "587c8183b807da0011e33d3f",
+        "images": 89657,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      },
+      {
+        "camera_id": "587c8661b807da0011e33d43",
+        "images": 92237,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      },
+      {
+        "camera_id": "58ad6214bd82540010390be2",
+        "images": 93129,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      },
+      {
+        "camera_id": "59414c883dcfc400106f260b",
+        "images": 91199,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      },
+      {
+        "camera_id": "5d8cdb0a766c880017188964",
+        "images": 91753,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      },
+      {
+        "camera_id": "5d8cdb4b766c880017188966",
+        "images": 90121,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      },
+      {
+        "camera_id": "5d8cdbdc766c88001718896a",
+        "images": 89522,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      },
+      {
+        "camera_id": "5d8cdc57766c88001718896e",
+        "images": 89671,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      },
+      {
+        "camera_id": "5deb576d1dc17d7c5515ad08",
+        "images": 93574,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      },
+      {
+        "camera_id": "5deb576d1dc17d7c5515ad09",
+        "images": 89404,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 1
+      },
+      {
+        "camera_id": "5deb576d1dc17d7c5515ad0a",
+        "images": 90727,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      },
+      {
+        "camera_id": "662b57471afb9c00172d9095",
+        "images": 93267,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      },
+      {
+        "camera_id": "662b57711afb9c00172d90a7",
+        "images": 92892,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      },
+      {
+        "camera_id": "662b58401afb9c00172d90f5",
+        "images": 89795,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      },
+      {
+        "camera_id": "662b58791afb9c00172d9107",
+        "images": 89830,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      },
+      {
+        "camera_id": "662b5a401afb9c00172d91fc",
+        "images": 90454,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      },
+      {
+        "camera_id": "662b5a9c1afb9c00172d9240",
+        "images": 90909,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      },
+      {
+        "camera_id": "662b5b271afb9c00172d9296",
+        "images": 90337,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      },
+      {
+        "camera_id": "662b5b481afb9c00172d92a8",
+        "images": 89765,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      },
+      {
+        "camera_id": "66b1c4a2779f74001867418c",
+        "images": 88990,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      },
+      {
+        "camera_id": "66b1c4e7779f7400186741e4",
+        "images": 89861,
+        "first_at": "2026-11-02T16:01:50+00:00",
+        "last_at": "2026-11-30T04:50:00+00:00",
+        "errors": 0
+      }
+    ],
+    "sources": [
+      {
+        "repo": "ericng17/hcm_traffic_snapshots",
+        "revision": "5496d3700be17aea3bce11ffd5d9ab54b9f9097a",
+        "images": 270943
+      },
+      {
+        "repo": "ericng17/hcm_traffic_snapshots10",
+        "revision": "055904bf88b418fca17c12fd6244764e102f162d",
+        "images": 269726
+      },
+      {
+        "repo": "ericng17/hcm_traffic_snapshots2",
+        "revision": "d7ba6fc69cb50aee6143972458c20b7e8ce9eb0f",
+        "images": 270705
+      },
+      {
+        "repo": "ericng17/hcm_traffic_snapshots3",
+        "revision": "61fbd6408bc9d3f9d2e7d9db34b1d0f32ac85ae1",
+        "images": 250527
+      },
+      {
+        "repo": "ericng17/hcm_traffic_snapshots4",
+        "revision": "8bc5f43c4ebf9e0dc284b42b54d0d4851774dbee",
+        "images": 271628
+      },
+      {
+        "repo": "ericng17/hcm_traffic_snapshots5",
+        "revision": "31f7c4fa007ffa4626fa2cec307433b4d4faa1fe",
+        "images": 270690
+      },
+      {
+        "repo": "ericng17/hcm_traffic_snapshots6",
+        "revision": "2ab8e9a4c248322452b5524a39fe52fad0fa667b",
+        "images": 271422
+      },
+      {
+        "repo": "ericng17/hcm_traffic_snapshots7",
+        "revision": "587a971ccb3bf1d6eec51fe40871a565986a77f5",
+        "images": 270084
+      },
+      {
+        "repo": "ericng17/hcm_traffic_snapshots8",
+        "revision": "218286a14e12c627951b2454613f321f8130c4a7",
+        "images": 272962
+      },
+      {
+        "repo": "ericng17/hcm_traffic_snapshots9",
+        "revision": "28631dc7e198e9c9c6d00bdd7ecfd052df326a0d",
+        "images": 126170
+      }
+    ],
+    "missing_checksum": 0
+  },
+  "parts": 69,
+  "postgres_full_readback": {
+    "rows": 2544857,
+    "every_scalar_and_record_hash": true,
+    "camera_queries": 28,
+    "query_p50_ms": 23.565108014736325,
+    "query_p95_ms": 40.134217008017,
+    "measurement": "28 sequential application queries, first hour per camera, limit 20; not concurrent SLA"
+  },
+  "postgres_size": {
+    "index_table_bytes": 3195764736,
+    "database_bytes": 3211283603
+  },
+  "core_rows_unchanged": {
+    "counts": 1728,
+    "minutes": 488,
+    "forecasts": 2
+  },
+  "managed_parts": 6,
+  "private_normalized_bronze_complete": false,
+  "quota": "HF private quota stopped additional normalized Bronze publication; no new public bucket created",
+  "recovery": "download frozen source/count manifests, build, reference-publish into empty PostgreSQL; tested using fixtures",
+  "production_http_endpoint_deployed": false,
+  "tests": {
+    "tests": 107,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 1,
+    "passed": 106
+  },
+  "verification_script": "scripts/acceptance/verify_image_index.py",
+  "evidence": {
+    "data/validation/image-inventory-20261209/postflight.json": "59cdb0a652ede28e66b4561049923e612e30156fc66b2a9055e17ae709479f1b",
+    "data/validation/image-inventory-20261209/pg-readback.json": "43ab2a6a0206d9284e481451ea052a0971d3273740115764325b96c594abbb48",
+    "data/validation/image-inventory-20261209/source-image-readback.json": "a6c00a29ae8e3ceaea974c799def85ebf4ec468443470f2ac7e40ec31c1ec414",
+    "data/validation/image-inventory-20261209/duplicate-audit.json": "2e7512baa5415519b08efe6befdddd3aff8dde34d67abf7b19921630099d5df8",
+    "data/validation/image-inventory-20261209/inference-errors.json": "c5971d99ead77b5e32e04ce21b269c960e246032d7de4aa008b1e29f07b2261c",
+    "data/validation/image-inventory-20261209/tests-final.xml": "a9ee2fab7a0d4d1f2dc4167f09717fbac6df7ab6a2bbf8b926d3c1c708a95f53",
+    "data/validation/image-inventory-20261209/cleanup.json": "e8c435f09f3ee1fe87cd3ea37c4e77112c86bc5956da2fc3decba5a67d0e0e0f"
+  },
+  "cleanup_audit": "abandoned-own-pending-publication.json; only never-committed own metadata staging, preserving committed snapshots",
+  "limits": [
+    "Historical frozen campaign; no live collector indexing enabled",
+    "Full managed normalized Bronze copy incomplete due HF private quota",
+    "No re-inference or new GPU acceptance",
+    "No full-scale empty-DB recovery drill; fixture recovery and full-scale PG readback verified",
+    "Existing private-bucket lake timer remains quota-blocked on HF writes; timer enabled, image index itself fully committed"
+  ],
+  "cleanup": {
+    "transport_archives_removed_bytes": 1332549726,
+    "free_after_bytes": 6229884928,
+    "committed_data_preserved": true
+  },
+  "inference_error_codes": {
+    "IMAGE_DECODE_ERROR": 1
+  }
+}

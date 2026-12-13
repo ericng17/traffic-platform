@@ -1,0 +1,11 @@
+[Unit]
+Description=Nightly encrypted traffic-platform backup
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 Asia/Ho_Chi_Minh
+RandomizedDelaySec=5min
+Persistent=true
+Unit=traffic-backup.service
+
+[Install]
+WantedBy=timers.target

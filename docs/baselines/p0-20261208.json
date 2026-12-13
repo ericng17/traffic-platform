@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "run_id": "p0-20261208T044632Z",
+  "updated_at": "2026-12-08T06:34:28.468045+00:00",
+  "phase": "P0",
+  "status": "IN PROGRESS",
+  "gate_G0": "NOT YET PASSED",
+  "scope": {
+    "camera_count": 28,
+    "dataset_id": "3ff01b6a916b9243ece0cff19eb44fac5b47626fa442a846bc3e8bf23cd0a081",
+    "cohort_id": "3b200c833863f1681d12940e69c49fd5b0f66b8b98dd3ebeda0577f0357c3936",
+    "report_due_date": "2027-01-05",
+    "defense_date": "2027-01-17",
+    "gpu": "user_will_provide",
+    "capture_interval_seconds": 13,
+    "slo_thresholds": "proposed_in_plan_not_confirmed",
+    "aggregation_window_seconds": 60,
+    "aggregation_window_type": "tumbling",
+    "aggregation_method": "mean_counts_per_valid_image"
+  },
+  "baseline": {
+    "local_commit": "452b6fb93047ac9362388b23c8bf2748f7cbc016",
+    "vps_commit": "da60d44f41fd478225cacf50765c0124401bfbb8",
+    "vps_worktree_clean": true,
+    "local_vs_vps_commit_difference": "documentation only before this P0 work",
+    "running_services": 6,
+    "api_ready": true,
+    "api_stale": true,
+    "forecast_origin_utc": "2026-11-30T04:51:00+00:00",
+    "live_pending_events": 0,
+    "live_pending_minutes": 0,
+    "live_dead_letters": 0,
+    "latest_lake_job": 175,
+    "latest_lake_job_state": "SUCCEEDED",
+    "lake_dataset_count": 5,
+    "sealed_minutes": 56
+  },
+  "completed": [
+    "Read live services/API/schema/catalog/heads and resource baseline over SSH",
+    "Pin 28 camera IDs, node order, dataset, graph and approved ROI; validate all match",
+    "Verify local adopted dataset plus pinned HF archive and all four enclosed dataset files",
+    "Adopt YOLO weights, approved ROI and policy with verified SHA256 into repository artifacts",
+    "Load full STGCN, DCRNN and Graph WaveNet checkpoints with matching dataset identity",
+    "Verify existing STGCN/DCRNN VPS bundle file checksums and graph/node order",
+    "Download and verify final Graph WaveNet archive; export production local bundle and run CPU smoke",
+    "Download/decode one checksum-pinned historical image and validate ROI camera/aspect ratio",
+    "Record confirmed deadlines and proposed trace timestamps; provide standalone local verification entrypoint",
+    "User confirmed capture every 13 seconds per camera and UTC tumbling aggregation window of 60 seconds",
+    "Pin full HF revisions/checksums for all 13 artifacts and provide restore-artifacts CLI",
+    "Fresh clone restored all artifacts with empty Hub cache; verifier loaded three real checkpoints",
+    "Fresh clone exported Graph WaveNet bundle with identical model ID and passed CPU smoke; offline retry required no downloads"
+  ],
+  "pending": [
+    {
+      "task": "Confirm remaining workload/SLO thresholds for 13-second capture and 60-second aggregation",
+      "dependency": "latency/coverage targets still require confirmation; cadence and aggregation window confirmed"
+    },
+    {
+      "task": "Test HF/Kafka/PostgreSQL from actual GPU worker and run detector identity/parity smoke",
+      "dependency": "user-provided GPU host"
+    },
+    {
+      "task": "Validate current live camera/source coverage and collector ready protocol",
+      "dependency": "live source/collector integration"
+    },
+    {
+      "task": "Validate live/GPU production entrypoints and remaining capacity assumptions",
+      "dependency": "GPU/source checks; artifact recovery from clean clone is verified"
+    }
+  ],
+  "scope_notes": [
+    "144-source/138-graph reconciliation is deferred outside the selected 28-camera cohort; no claim of completion",
+    "VPS services, DB, timer and model deployment were inspected only; no deploy/restart/migration was performed",
+    "GPU inference, live E2E and independent Graph WaveNet deployment parity are not tested in this run",
+    "Graph is the existing provisional walking Gaussian kNN4; ROI day/night/viewpoint limitations remain"
+  ],
+  "validation": {
+    "local_files_verified": 13,
+    "full_checkpoints_loaded": 3,
+    "graphwavenet_cpu_output_shape": [
+      60,
+      28,
+      4
+    ],
+    "pytest": {
+      "passed": 16,
+      "skipped": 15
+    },
+    "ruff": "PASS",
+    "git_diff_check": "PASS"
+  },
+  "artifacts": {
+    "config/cameras/cohort-28.json": "106e5ff431831ec06945c809c0b6284760dc1f04a81417b28856127e76b794ff",
+    "config/cameras/historical-28-sources.json": "1e01d401461c944a432d078874f0f36d3897df9f514ef06423dbd11f0bc586e0",
+    "config/artifacts-28.json": "b12a54c910bdabe0a5b63433632b71e3fa68ebaad2c98bd27d9ea74a9054d8b0",
+    "config/acceptance-28.json": "4113ae45dea2b87617a0757b88ff809276a55cfe9d90abc1c9c0b0b88336939c",
+    "config/detector-28.json": "1e8004071437b1e36c854e4c13c9721d5bf88dbefa001ae9b78e8d1626f77ae1",
+    "scripts/acceptance/verify_baseline.py": "efbad7cdc7654ac9fff62fed2d0af3cad0643a3ff6d261d546f8731d279ffade",
+    "src/traffic_platform/artifact_recovery.py": "aceec220d342ab815c9bab4ff5d8b7d578cc4dacb408b5eea6f0741f66e1a7c2",
+    "src/traffic_platform/cli.py": "28ffef33b1789c703cda3a16c10790e885b3c286ea3a6b171a53831b984f6205",
+    "tests/test_artifact_recovery.py": "d5fb7949650763257f58eabaf2e7996e9399d91cbcb88583b92f44918d6a6a15"
+  },
+  "evidence_files": [
+    "remote-baseline.json",
+    "local-artifact-checks.json",
+    "verification.json",
+    "image-smoke.json",
+    "dataset-recovery.json",
+    "graphwavenet-repository.json"
+  ],
+  "models": [
+    {
+      "kind": "stgcn",
+      "best_epoch_one_based": 66,
+      "checkpoint_sha256": "0bb2ac9e1a11f912c5e183676e5b4fd5de325e561fc3653268e8f38b2bf1065e",
+      "vps_deployed": true
+    },
+    {
+      "kind": "dcrnn",
+      "best_epoch_one_based": 44,
+      "checkpoint_sha256": "847bc7f022ee2cfd1e9aef85ec41fbe5674032a39daa933e5156d49c0b890111",
+      "vps_deployed": true
+    },
+    {
+      "kind": "graphwavenet",
+      "best_epoch_one_based": 52,
+      "checkpoint_sha256": "ed9119ef7ceb06ec6c01cca0a69a823e7e8ea0b12c579fdc9f765ebcf3d99635",
+      "vps_deployed": false
+    }
+  ],
+  "artifact_reproducibility": {
+    "status": "DONE",
+    "report": "docs/baselines/artifact-recovery-20261208.json"
+  }
+}

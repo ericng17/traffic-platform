@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "collector_id": "hcm-28-bucket-13s-v1",
+  "cohort_manifest": "cameras/cohort-28.json",
+  "cohort_id": "3b200c833863f1681d12940e69c49fd5b0f66b8b98dd3ebeda0577f0357c3936",
+  "capture_interval_seconds": 13,
+  "aggregation_window_seconds": 60,
+  "bucket_uri": "hf://buckets/ericng17/28node_hcm_traffic",
+  "object_prefix": "traffic-platform/images/v1",
+  "endpoint": "https://giaothong.hochiminhcity.gov.vn/render/ImageHandler.ashx",
+  "api_url": "http://127.0.0.1:28000",
+  "workers": 16,
+  "upload_workers": 4,
+  "request_timeout_seconds": 8,
+  "api_timeout_seconds": 10,
+  "max_image_bytes": 5242880,
+  "max_pending_images": 10000,
+  "max_pending_bytes": 1073741824,
+  "min_free_bytes": 536870912,
+  "retry_base_seconds": 5,
+  "retry_max_seconds": 300,
+  "history_days": 7
+}

@@ -15,6 +15,25 @@ def main():
     sub.add_parser("init")
     sub.add_parser("status")
     sub.add_parser("api")
+    from .crawler_runtime import arguments as crawler_arguments
+    crawler_arguments(sub.add_parser('crawl', help='Standalone Bucket crawler; no database credentials'))
+    from .backup_cli import arguments as backup_arguments
+    backup_arguments(sub.add_parser('backup', help='Encrypted operational backup and restore'))
+    p = sub.add_parser("collect")
+    p.add_argument("--config", default="config/collector-28.json")
+    p.add_argument("--once", action="store_true")
+    p = sub.add_parser("collector-status")
+    p.add_argument("--config", default="config/collector-28.json")
+    p.add_argument("--start", required=True, help="UTC timestamp, inclusive scheduled slot")
+    p.add_argument("--end", required=True, help="UTC timestamp, exclusive scheduled slot")
+    p = sub.add_parser("collector-probe")
+    p.add_argument("--config", default="config/collector-28.json")
+    p.add_argument("--output")
+    p = sub.add_parser("restore-artifacts")
+    p.add_argument("--manifest", default="config/artifacts-28.json")
+    p.add_argument("--cache-dir", default="artifacts/_recovery_cache")
+    p.add_argument("--plan", action="store_true")
+    p.add_argument("--output")
     p = sub.add_parser("dispatch")
     p.add_argument("--once", action="store_true")
     p = sub.add_parser("publish")
@@ -64,11 +83,35 @@ def main():
     p.add_argument("--nodes", type=int, default=144)
     p.add_argument("--kind", choices=["stgcn", "dcrnn", "graphwavenet"], default="stgcn")
     args = parser.parse_args()
+    if args.command == 'backup':
+        from .backup_cli import command
+        command(args)
+        return
+    if args.command == 'crawl':
+        from .crawler_runtime import command
+        command(args)
+        return
+    if args.command == "restore-artifacts":
+        from .artifact_recovery import restore_command
+        restore_command(args)
+        return
+    if args.command == "collector-probe":
+        from pathlib import Path
+        from .collector import load_config, probe
+        config, nodes = load_config(args.config)
+        result = probe(config, nodes)
+        if args.output:
+            output = Path(args.output)
+            output.parent.mkdir(parents=True, exist_ok=True)
+            output.write_text(json.dumps(result, indent=2) + '\n')
+        print(json.dumps(result))
+        return
     settings = Settings.env()
     store = Store(settings.database_url)
     if args.command.startswith('lake-'):
         from .lake_cli import dispatch
-        store.migrate()
+        if args.command != 'lake-query':
+            store.migrate()
         dispatch(args, store, settings)
         return
     if args.command == "init":
@@ -86,6 +129,15 @@ def main():
     elif args.command == "dispatch":
         from .bus import dispatch
         dispatch(store, settings, args.once)
+    elif args.command in ("collect", "collector-status"):
+        from .collector import Collector, load_config
+        config, nodes = load_config(args.config)
+        store.migrate()
+        collector = Collector(store, settings, config, nodes)
+        if args.command == "collect":
+            collector.run(args.once)
+        else:
+            print(json.dumps(collector.report(args.start, args.end)))
     elif args.command == "publish":
         from .sources import publish_manifest
         print(json.dumps({"images": publish_manifest(store, settings, args.manifest, args.sha256,

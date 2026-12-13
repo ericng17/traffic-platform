@@ -101,6 +101,17 @@ services:
     depends_on:
       init: {condition: service_completed_successfully}
     mem_limit: 512m
+  collector:
+    <<: *runtime
+    profiles: [collector]
+    env_file:
+      - ../.env
+      - ../.secrets/hf-collector.env
+    command: [collect, --config, /app/config/collector-28.json]
+    depends_on:
+      init: {condition: service_completed_successfully}
+    mem_limit: 512m
+    cpus: 1.0
   spark:
     <<: *runtime
     profiles: [pipeline]
@@ -145,6 +156,7 @@ services:
       LAKE_HOT_HOURS: ${LAKE_HOT_HOURS:-48}
       LAKE_CACHE_HOURS: ${LAKE_CACHE_HOURS:-24}
       LAKE_RETENTION_APPLY: ${LAKE_RETENTION_APPLY:-0}
+      LAKE_MINUTE_DATASET: ${LAKE_MINUTE_DATASET:-minute_features}
     command: [lake-cycle]
     restart: "no"
     mem_limit: 512m

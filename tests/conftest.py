@@ -22,7 +22,11 @@ def integration_store():
     store = Store(uri)
     store.migrate()
     with store.connect() as conn:
-        conn.execute("TRUNCATE outbox,count_events,dirty_minutes,minute_features,forecasts,"
+        if conn.execute("SELECT to_regclass('public.acceptance_runs') AS name").fetchone()['name']:
+            conn.execute('TRUNCATE acceptance_events,acceptance_runs')
+        conn.execute("TRUNCATE image_records,image_count_records,outbox,count_events,dirty_minutes,minute_features,forecasts,"
                      "forecast_state,dead_letters,source_parts,lake_commit_objects,lake_objects,"
-                     "lake_commits,lake_datasets,lake_sources,lake_jobs,lake_sealed_minutes,lake_local_inputs")
+                     "lake_commits,lake_datasets,lake_sources,lake_jobs,lake_sealed_minutes,lake_local_inputs,"
+                     "lake_receipts,collector_slots,collector_runs,lake_image_index,"
+                     "lake_image_inventory_parts,lake_image_inventories,lake_history_parts,lake_history_runs")
     return store

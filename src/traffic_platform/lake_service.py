@@ -12,7 +12,8 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from . import lake_catalog as catalog
-from .contracts import ImageEvent, canonical, digest, from_legacy
+from . import lake_receipts as receipts
+from .contracts import CLASSES, ImageEvent, canonical, digest, from_legacy
 from .lake import SCHEMAS, atomic_parquet
 from .lake_storage import ObjectStore, safe_key
 from .sources import SourceCache, manifest_rows, sha256_file
@@ -23,20 +24,31 @@ IMAGE_SCHEMA = pa.schema([
     ('image_uri', pa.string()), ('image_sha256', pa.string()), ('row_index', pa.int64()),
     ('image_column', pa.string()), ('payload', pa.string()),
 ])
+MINUTE_SERIES_SCHEMA = pa.schema([
+    field for field in SCHEMAS['minute_features'] if field.name != 'archived'
+] + [pa.field('missing', pa.bool_())])
+MINUTE_REVISION_FIELDS = ('counts', 'valid_images', 'error_images', 'span_seconds', 'eligible')
 DEFINITIONS = {
     name: {'layer': layer, 'schema_version': 1, 'format': 'parquet',
            'keys': catalog.KEYS[name], 'schema': schema.to_string()}
     for name, layer, schema in [
         ('counts', 'silver', SCHEMAS['count_events']),
         ('minute_features', 'silver', SCHEMAS['minute_features']),
+        ('minute_series_v1', 'gold', MINUTE_SERIES_SCHEMA),
         ('forecasts', 'gold', SCHEMAS['forecasts']),
         ('image_manifests', 'bronze', IMAGE_SCHEMA),
     ]
 }
+DEFINITIONS['minute_series_v1']['aggregation'] = {
+    'window_seconds': 60, 'window': '[minute_end-60,minute_end)',
+    'method': 'mean_valid_image_counts', 'class_order': CLASSES, 'values': 'observed_no_gap_filling',
+}
 DEFINITIONS['forecast_inputs'] = {'layer': 'gold', 'schema_version': 1, 'format': 'npz',
                                  'keys': ['sha256'], 'tensor': 'inputs[B,C,history,N]'}
-TABLES = {'counts': 'count_events', 'minute_features': 'minute_features', 'forecasts': 'forecasts'}
+TABLES = {'counts': 'count_events', 'minute_features': 'minute_features',
+          'minute_series_v1': 'minute_features', 'forecasts': 'forecasts'}
 SCHEMAS_BY_DATASET = {'counts': SCHEMAS['count_events'], 'minute_features': SCHEMAS['minute_features'],
+                      'minute_series_v1': MINUTE_SERIES_SCHEMA,
                       'forecasts': SCHEMAS['forecasts'], 'image_manifests': IMAGE_SCHEMA}
 
 
@@ -89,6 +101,8 @@ class Lake:
                     if isinstance(exported.get(field), str):
                         exported[field] = datetime.fromisoformat(exported[field].replace('Z', '+00:00'))
                 exported['archived'] = False
+                if dataset == 'minute_series_v1':
+                    exported['missing'] = row['counts'] is None
                 rows.append(exported)
             with tempfile.TemporaryDirectory(dir=self.root) as directory:
                 path = Path(directory) / 'data.parquet'
@@ -99,21 +113,27 @@ class Lake:
     def _select(self, conn, dataset):
         lane, limit = self.settings.lane, self.settings.lake_batch_rows
         if dataset in TABLES:
-            extra = " AND lake_input_commit_id IS NOT NULL" if dataset == 'forecasts' else ''
+            extra = ' AND ' + receipts.exists_sql('forecast_inputs') if dataset == 'forecasts' else ''
             limit = min(limit, 32) if dataset == 'forecasts' else limit
-            rows = conn.execute(f"SELECT * FROM {TABLES[dataset]} WHERE lane=%s AND lake_commit_id IS NULL"
+            params = [lane, self.backend.uri]
+            if dataset == 'forecasts':
+                params.append(self.backend.uri)
+            rows = conn.execute(f"SELECT s.* FROM {TABLES[dataset]} s WHERE lane=%s AND NOT "
+                                + receipts.exists_sql(dataset) +
                                 f"{extra} ORDER BY " + ('origin' if dataset == 'forecasts' else
-                                'minute_end' if dataset == 'minute_features' else 'created_at') + " LIMIT %s",
-                                (lane, limit)).fetchall()
+                                'minute_end' if dataset in receipts.MINUTE_DATASETS else 'created_at') + " LIMIT %s",
+                                (*params, limit)).fetchall()
             for row in rows:
                 if dataset == 'forecasts':
-                    row['result'] = {**row['result'], 'lake_input_object_id': row['lake_input_object_id'],
+                    ref = receipts.get(conn, self.backend.uri, 'forecast_inputs', lane, row)
+                    row['result'] = {**row['result'], 'lake_input_object_id': ref['object_id'],
                                      'lake_bucket_uri': self.backend.uri}
             return rows, self._parquet(dataset, rows)
         if dataset == 'image_manifests':
-            rows = conn.execute("SELECT event_id,payload FROM outbox WHERE lane=%s AND lake_commit_id IS NULL "
-                                "AND topic LIKE %s ORDER BY created_at LIMIT %s",
-                                (lane, '%.images.v1', limit)).fetchall()
+            rows = conn.execute("SELECT event_id,payload FROM outbox s WHERE lane=%s AND NOT "
+                                + receipts.exists_sql(dataset) +
+                                " AND topic LIKE %s ORDER BY created_at LIMIT %s",
+                                (lane, self.backend.uri, '%.images.v1', limit)).fetchall()
             records = []
             for row in rows:
                 image = ImageEvent.model_validate(row['payload'])
@@ -121,9 +141,9 @@ class Lake:
                     exclude={'schema_version'}), 'payload': canonical(row['payload'])})
             return records, self._parquet(dataset, records)
         if dataset == 'forecast_inputs':
-            rows = conn.execute("SELECT deployment_id,origin,result FROM forecasts WHERE lane=%s "
-                                "AND lake_input_commit_id IS NULL ORDER BY origin LIMIT %s",
-                                (lane, min(limit, 32))).fetchall()
+            rows = conn.execute("SELECT deployment_id,origin,result FROM forecasts s WHERE lane=%s AND NOT "
+                                + receipts.exists_sql(dataset) + " ORDER BY origin LIMIT %s",
+                                (lane, self.backend.uri, min(limit, 32))).fetchall()
             objects, refs = [], []
             for row in rows:
                 path = Path(row['result']['input_archive']).resolve()
@@ -196,7 +216,7 @@ class Lake:
         conn.commit()
         return self._finish(conn, manifest, records)
 
-    def cycle(self):
+    def cycle(self, datasets=None):
         if self.settings.lake_batch_rows < 1 or self.settings.lake_max_batches < 1:
             raise ValueError('LAKE_BATCH_LIMITS_MUST_BE_POSITIVE')
         report = {'bucket_uri': self.backend.uri, 'lane': self.settings.lane, 'commits': [], 'rows': 0}
@@ -208,7 +228,9 @@ class Lake:
                                    (self.backend.uri, self.settings.lane)).fetchall()
             for row in pending:
                 report['commits'].append(self._finish(conn, row['manifest'], row['receipts']))
-            for dataset in ('image_manifests', 'counts', 'minute_features', 'forecast_inputs', 'forecasts'):
+            for dataset in (datasets if datasets is not None else (
+                'image_manifests', 'counts', 'minute_features', 'minute_series_v1', 'forecast_inputs', 'forecasts'
+            )):
                 for _ in range(self.settings.lake_max_batches):
                     records, objects = self._select(conn, dataset)
                     if not records:
@@ -219,6 +241,10 @@ class Lake:
         return report
 
     def select_files(self, dataset, commit_id=None, start=None, stop=None):
+        return self.select_snapshot(dataset, commit_id, start, stop)[1]
+
+    def select_snapshot(self, dataset, commit_id=None, start=None, stop=None):
+        """Resolve the head and its file membership together so readers can report the exact commit."""
         with self.store.connect() as conn:
             if commit_id is None:
                 row = catalog.latest(conn, self.backend.uri, dataset, self.settings.lane)
@@ -227,8 +253,8 @@ class Lake:
                                    "AND bucket_uri=%s AND lane=%s AND state='COMMITTED'",
                                    (commit_id, dataset, self.backend.uri, self.settings.lane)).fetchone()
             if not row:
-                return []
-            return [o for o in catalog.files(conn, row['commit_id'])
+                return None, []
+            return row['commit_id'], [o for o in catalog.files(conn, row['commit_id'])
                     if (start is None or o['metadata']['time_max'] >= start)
                     and (stop is None or o['metadata']['time_min'] < stop)]
 
@@ -239,7 +265,7 @@ class Lake:
     def _read_files(self, dataset, objects, start=None, stop=None, cameras=None, max_rows=200000):
         if dataset not in SCHEMAS_BY_DATASET:
             raise ValueError('USE_LAKE_FILES_OR_FETCH_FOR_NON_PARQUET_DATASET')
-        records, total, size = {}, 0, 0
+        records, revisions, total, size = {}, {}, 0, 0
         for obj in objects:
             for batch in pq.ParquetFile(self._local(obj)).iter_batches(batch_size=256):
                 for row in batch.to_pylist():
@@ -257,7 +283,15 @@ class Lake:
                     size += len(canonical(catalog.json_safe(row)))
                     if size > 64 * 1024 * 1024:
                         raise ValueError('LAKE_READ_BYTE_CAP_EXCEEDED_NARROW_TIME_RANGE')
-                    if previous is not None and dataset != 'minute_features':
+                    if dataset in receipts.MINUTE_DATASETS:
+                        version_key = (*key, row['revision'])
+                        fingerprint = digest([row[k] for k in MINUTE_REVISION_FIELDS])
+                        if version_key in revisions and revisions[version_key] != fingerprint:
+                            raise ValueError('CONFLICTING_MINUTE_REVISION')
+                        revisions[version_key] = fingerprint
+                        if dataset == 'minute_series_v1' and row['missing'] != (row['counts'] is None):
+                            raise ValueError('GOLD_MISSING_FLAG_MISMATCH')
+                    if previous is not None and dataset not in receipts.MINUTE_DATASETS:
                         ignored = {'delivery_id'} if dataset == 'image_manifests' else set()
                         if catalog.json_safe({k: v for k, v in previous.items() if k not in ignored}) != catalog.json_safe(
                             {k: v for k, v in row.items() if k not in ignored}
@@ -266,6 +300,67 @@ class Lake:
                     if previous is None or row.get('revision', 0) > previous.get('revision', 0):
                         records[key] = row
         return list(records.values())
+
+    def read_minutes(self, commit_id=None, start=None, stop=None, cameras=None):
+        return self.read(self.settings.lake_minute_dataset, commit_id, start, stop, cameras)
+
+    def backfill_minutes(self, commit_id, start=None, stop=None, cameras=None):
+        """Publish bounded, verified legacy snapshot rows into Gold without changing live features."""
+        if self.settings.lake_batch_rows < 1:
+            raise ValueError('LAKE_BATCH_LIMITS_MUST_BE_POSITIVE')
+        with self.store.connect() as conn:
+            conn.execute('SELECT pg_advisory_lock(hashtext(%s))',
+                         ('lake:' + self.backend.uri + ':' + self.settings.lane,))
+            if conn.execute("SELECT 1 FROM lake_commits WHERE bucket_uri=%s AND lane=%s AND state='PENDING'",
+                            (self.backend.uri, self.settings.lane)).fetchone():
+                raise ValueError('FINISH_PENDING_COMMITS_BEFORE_BACKFILL')
+            objects = self.select_files('minute_features', commit_id, start, stop)
+            if not objects:
+                raise ValueError('LEGACY_MINUTE_SNAPSHOT_NOT_FOUND_IN_SCOPE')
+            rows = self._read_files('minute_features', objects, start, stop, cameras)
+            commits = []
+            for index in range(0, len(rows), self.settings.lake_batch_rows):
+                batch = rows[index:index + self.settings.lake_batch_rows]
+                commits.append(self._publish(conn, 'minute_series_v1', batch,
+                                             self._parquet('minute_series_v1', batch)))
+            return {'source_commit_id': commit_id, 'dataset': 'minute_series_v1',
+                    'rows': len(rows), 'commits': commits}
+
+    def verify_minutes(self, start=None, stop=None, cameras=None):
+        """Shadow gate: compare pinned snapshot values and reject unpublished current revisions."""
+        with self.store.connect() as conn:
+            conn.execute('SELECT pg_advisory_lock(hashtext(%s))',
+                         ('lake:' + self.backend.uri + ':' + self.settings.lane,))
+            heads = {name: catalog.latest(conn, self.backend.uri, name, self.settings.lane)
+                     for name in receipts.MINUTE_DATASETS}
+            if not all(heads.values()):
+                raise ValueError('BOTH_MINUTE_DATASET_HEADS_REQUIRED')
+            logical = {}
+            for name, head in heads.items():
+                rows = self.read(name, head['commit_id'], start, stop, cameras)
+                logical[name] = {canonical([row[k] for k in catalog.KEYS[name]]):
+                                 [row[k] for k in ('revision', 'counts', 'valid_images', 'error_images',
+                                                  'span_seconds', 'eligible')] for row in rows}
+            if not logical['minute_features']:
+                raise ValueError('NO_MINUTE_ROWS_TO_VERIFY')
+            if logical['minute_features'] != logical['minute_series_v1']:
+                raise ValueError('SILVER_GOLD_MINUTE_MISMATCH')
+            where = "s.lane=%s AND (%s::bigint IS NULL OR s.minute_end>=%s) "
+            where += "AND (%s::bigint IS NULL OR s.minute_end<%s) "
+            where += "AND (%s::text[] IS NULL OR s.camera_id=ANY(%s))"
+            params = (self.settings.lane, start, start, stop, stop, cameras, cameras)
+            pending = conn.execute("SELECT count(*) AS n FROM minute_features s WHERE " + where +
+                                   " AND (NOT " + receipts.exists_sql('minute_features') + " OR NOT " +
+                                   receipts.exists_sql('minute_series_v1') + ")",
+                                   (*params, self.backend.uri, self.backend.uri)).fetchone()['n']
+            dirty = conn.execute("SELECT count(*) AS n FROM dirty_minutes s WHERE " + where,
+                                 params).fetchone()['n']
+            if pending or dirty:
+                raise ValueError('UNPUBLISHED_OR_DIRTY_MINUTE_REVISIONS')
+            return {'passed': True, 'rows': len(logical['minute_series_v1']),
+                    'logical_sha256': digest(logical['minute_series_v1']),
+                    'heads': {name: head['commit_id'] for name, head in heads.items()},
+                    'bucket_uri': self.backend.uri, 'lane': self.settings.lane}
 
     def restore(self, dataset, commit_id):
         # Read the immutable, self-addressed chain before inserting any catalog state.

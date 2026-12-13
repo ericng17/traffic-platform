@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "status": "DEPLOYED_AND_ACCEPTED_ON_VPS",
+  "checked_at": "2026-12-10T13:36:57.445368+00:00",
+  "scope": "Incremental PostgreSQL image/count index and API/writers deployment; crawler capture not enabled",
+  "release_sha256": "47c13a9fd5b2f675bc99423b963f0af514e969328eb25bfeae0a27ca3aa7ac91",
+  "schema_versions": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "tables": [
+    "image_records",
+    "image_count_records"
+  ],
+  "routes": [
+    "POST /images",
+    "GET /images"
+  ],
+  "production_http": {
+    "ready": true,
+    "image_query": true,
+    "auth_401": true,
+    "legacy_image_query": true,
+    "model_registry": true,
+    "legacy_image_id": "1ba407b1e8fe58822c8e674014d8f8554503d94f0a6b794309560c59e1d8f276"
+  },
+  "isolated_database_acceptance": {
+    "source": "existing verified historical image and original counts",
+    "post_indexed_ack": true,
+    "concurrent_retry_dedup": true,
+    "conflict_409": true,
+    "image_count_join": true,
+    "hot_cleanup_preserves_index_and_counts": true,
+    "index_outbox_atomic_rollback": true,
+    "migration_idempotent": true
+  },
+  "runtime": {
+    "api": {
+      "status": "running",
+      "health": "healthy",
+      "restarts": 0,
+      "image_id": "sha256:34916b16fd06fc3f9d9677f6cf1a36c49ad0c2faae5a63560e3730f437669637",
+      "fatal_startup_error": false
+    },
+    "dispatch": {
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "image_id": "sha256:34916b16fd06fc3f9d9677f6cf1a36c49ad0c2faae5a63560e3730f437669637",
+      "fatal_startup_error": false
+    },
+    "spark": {
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "image_id": "sha256:f025b543e10c6cc26097ba3fc681e7b4bb4a492cbc4c37a4fd1271dfea676560",
+      "fatal_startup_error": false
+    },
+    "forecast": {
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "image_id": "sha256:1f0da7a0ce46a61bc85a557562b64b514fee88d4d7df11c5125c64166950c7dd",
+      "fatal_startup_error": false
+    },
+    "postgres": {
+      "status": "running",
+      "health": "healthy",
+      "restarts": 0,
+      "image_id": "sha256:304ab813518754228f9f792f79d6da36359b82d8ecf418096c636725f8c930ad",
+      "fatal_startup_error": false
+    },
+    "kafka": {
+      "status": "running",
+      "health": "healthy",
+      "restarts": 0,
+      "image_id": "sha256:fbc7d7c428e3755cf36518d4976596002477e4c052d1f80b5b9eafd06d0fff2f",
+      "fatal_startup_error": false
+    }
+  },
+  "production_rows": {
+    "lake_image_index": 2544857,
+    "image_records": 0,
+    "image_count_records": 0,
+    "outbox": 1728,
+    "count_events": 1728,
+    "minute_features": 488,
+    "forecasts": 2
+  },
+  "settings": {
+    "lane": "live",
+    "lake_bucket_uri": "hf://buckets/ericng17/traffic-lake-28-public",
+    "image_index_bucket_uri": "hf://buckets/ericng17/traffic-lake",
+    "lake_minute_dataset": "minute_series_v1",
+    "lake_retention_apply": 0
+  },
+  "full_predeployment_backup": {
+    "database": {
+      "file": "/opt/traffic-platform-deploy/image-index-20261210/postgres-before.dump",
+      "bytes": 369799277,
+      "sha256": "d7424bb75aeaf0c15f8811b01ffb743478e4987a51de5bfa3d9e5be555e99533",
+      "includes_full_historical_image_index": true,
+      "pg_restore_list_valid": true
+    },
+    "checkpoints": {
+      "file": "/opt/traffic-platform-deploy/image-index-20261210/checkpoints-before.tar.gz",
+      "bytes": 2918,
+      "sha256": "4760a0c6d7c8d9a9d9d0310dc2085e6dd58b8dd879ec49f1f49a5e7eff0bf22e"
+    },
+    "created_at": "2026-12-10T13:32:38.185007+00:00"
+  },
+  "rollback": {
+    "directory": "/opt/traffic-platform-deploy/image-index-20261210",
+    "image_tag": "pre-index-20261210",
+    "source_archive": "source-before.tar.gz"
+  },
+  "lake_timer_active": true,
+  "latest_lake_job_state": "SUCCEEDED",
+  "production_fixture_rows_written": 0,
+  "scratch_database_removed": true,
+  "crawler_enabled": false,
+  "evidence": {
+    "path": "data/validation/image-index-vps-20261210/reports.json",
+    "sha256": "70d3c1307ae6d02702f25b1a0403b4060314a31cbf2394097d6a8fc47b0e8605"
+  },
+  "limits": [
+    "Incremental production tables are empty until an ingress producer submits new metadata",
+    "POST/retry/count-join writes were tested against an isolated database on the VPS using the deployed image",
+    "No real crawler/HF upload or continuous 13-second coverage acceptance in this deployment",
+    "Full database dump includes historical image rows; pg_restore list was checked, full dump restore not drilled",
+    "No GPU worker or forecast architecture/model changes; existing model daemon preserved",
+    "Retention stays dry-run; frozen historical inventory remains in its existing scope"
+  ]
+}

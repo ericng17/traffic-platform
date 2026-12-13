@@ -1,8 +1,33 @@
 # VPS đã triển khai
 
+Ngày 2026-12-13: đã có operational backup **mã hóa age** lên public
+`ericng17/traffic-platform-backups`, nightly 03:30 giờ Việt Nam (jitter tối đa 5 phút).
+Backup đầu 392.988.241 bytes COMMITTED, anonymous download/decrypt và checksum 607 files đạt.
+Restore globals/toàn DB PostgreSQL 17 vào cluster cô lập: 27 bảng, 2.544.857 image index rows,
+14 lake heads và image API đạt; broker Kafka cô lập giữ cluster ID và 48 partition end offsets.
+Khóa giải mã chỉ ở máy operator, VPS chỉ giữ public recipient. Xem
+[runbook backup](BACKUP_RUNBOOK.md) và [baseline](baselines/backup-hf-20261213.json).
+Đây là cold snapshot có khoảng dừng writers/Kafka; chưa chạy Spark query resume/GPU trong drill.
+
 Repo trên VPS: `/opt/traffic-platform`. Ubuntu 24.04, 2 vCPU, 3,8 GiB RAM, disk 30 GB.
 Docker 29.1.3, Compose 2.40.3. Dùng `infra/compose.budget.yaml`.
 Mật khẩu SSH không nằm trong repo hoặc file cấu hình ứng dụng.
+
+Ngày 2026-12-10: primary lake chuyển sang public `ericng17/traffic-lake-28-public`, lake reader
+chọn Gold `minute_series_v1`. Frozen lane `backfill` có đủ 2.544.857 counts/729.716 camera-phút,
+đã restore/readback vào môi trường trống. Index ảnh PG giữ scope private cũ qua
+`IMAGE_INDEX_BUCKET_URI`; `/lake/images` đã deploy. Core/Spark/forecast dùng code mới, giữ
+volumes/checkpoints và giữ `LAKE_RETENTION_APPLY=0`. Biên bản:
+[history-28-20261210](baselines/history-28-20261210.json).
+
+Ngày 2026-12-10 20:36 UTC+7: đã deploy incremental image index, schema v5 gồm
+`image_records`/`image_count_records`, POST `/images` có ACK `indexed:true` và GET `/images`
+tra camera/thời gian, kèm counts khi có. Core/Spark/forecast cùng source mới; PostgreSQL,
+Kafka, volumes, active bundle, lake destination/reader và retention config giữ nguyên.
+Hai bảng mới đang rỗng vì crawler chưa bật. Hậu kiểm sáu service running, API/PG/Kafka
+healthy, không restart hoặc fatal startup error; timer active, lake job SUCCEEDED.
+HTTP production và transaction/retry/count-join trong database cô lập trên VPS đạt,
+không ghi fixture vào live. Xem [baseline deploy index](baselines/image-index-vps-20261210.json).
 
 ## Dịch vụ
 
@@ -57,9 +82,16 @@ vẫn được Spark aggregate/lưu, nhưng không tự trở thành output củ
 Khi có bundle đã train 144 node, thay bundle; không phải viết lại đường dữ liệu.
 
 Deployment chưa bật GPU worker, chưa trỏ source watcher tới ready index thật.
+Repo đã có collector 28 camera/13 giây với ledger và verified upload → outbox;
+triển khai profile mới theo [runbook collector](COLLECTOR_RUNBOOK.md). Bản collector này
+chưa được bật trên VPS tại lần cập nhật tài liệu, nên chưa thay đổi trạng thái deployment trên.
 Nối crawler sau upload qua POST `/images` hoặc ready manifest; nối GPU qua SSH tunnel theo
 [DEPLOYMENT.md](DEPLOYMENT.md). Bundle phải bind đúng detector/policy; không tùy ý gán
 detector ID lịch sử cho một backend mới nếu chưa kiểm chứng parity.
+
+Crawler độc lập mới dùng `config/crawler-28.json`, bucket `ericng17/28node_hcm_traffic`,
+spool SQLite và API ingress đã sẵn sàng. Chưa chạy service này trên VPS; triển khai theo
+[runbook crawler](CRAWLER_RUNBOOK.md), không chạy trùng với profile collector.
 
 Không khởi chạy lại các job GPU cũ đang được quản lý ở repo khác chỉ để thử kết nối VPS.
 
@@ -72,14 +104,22 @@ Archive chạy theo đợt, không chạy daemon trên profile tiết kiệm:
 docker compose --env-file .env -f infra/compose.yaml -f infra/compose.budget.yaml   --profile pipeline run --rm --no-deps archive archive --once
 ```
 
-Từ 2026-12-06, `traffic-lake.timer` đồng bộ live lane vào private HF Bucket mỗi 15 phút,
-gồm metadata ảnh, counts, minute features, forecast và tensor inputs. Catalog recovery đã kiểm chứng.
-Retention apply đã bật: raw nóng tối thiểu 48 giờ, chỉ purge bucket đã remote-verified và seal;
-giữ minute history và forecast mới nhất. Xem [runbook data lake](DATA_LAKE_RUNBOOK.md).
+`traffic-lake.timer` đồng bộ live lane mỗi 15 phút, gồm metadata ảnh, counts, minute features,
+forecast và tensor inputs. Destination hiện tại là public `traffic-lake-28-public`, lake reader
+dùng Gold; catalog recovery đã kiểm chứng. Retention hiện **dry-run** (`LAKE_RETENTION_APPLY=0`),
+chưa xóa raw nóng tự động trong deployment mới. Xem [runbook data lake](DATA_LAKE_RUNBOOK.md).
 Lệnh `archive` trên chỉ xuất local kiểu cũ; production dùng `lake-cycle` với receipt độc lập.
-Disk 30 GB còn khoảng 11 GB sau cập nhật; cần theo dõi trước khi ingest lịch sử lớn.
-Backup operational PostgreSQL/Spark checkpoint vẫn cần lưu ngoài VPS; catalog backup HF không thay thế chúng.
+Disk 30 GB còn khoảng 3,6 GiB sau deploy index và backup đầy đủ ngày 2026-12-10;
+cần theo dõi trước khi bật crawler hoặc tăng workload.
+Operational backup PostgreSQL/checkpoints/Kafka/config hiện có bản mã hóa ngoài VPS trên HF;
+catalog backup HF không thay thế operational backup. Key và receipt cần giữ thêm ngoài VPS.
 Không lưu ảnh gốc tại đây. Xem quy trình backup trong [DEPLOYMENT.md](DEPLOYMENT.md).
+
+Backup trước deploy index nằm trong `/opt/traffic-platform-deploy/image-index-20261210`:
+`postgres-before.dump` khoảng 370 MB, gồm toàn bộ index lịch sử; đã kiểm `pg_restore --list`.
+Có `checkpoints-before.tar.gz`, `source-before.tar.gz` và cấu hình trước deploy quyền hạn chế.
+Image rollback giữ tag `pre-index-20261210`. Kiểm tra danh mục dump không thay cho diễn tập
+restore đầy đủ vào môi trường trống. Không xóa backup để giải phóng disk khi chưa có bản ngoài VPS.
 
 Lệnh khởi động lại dịch vụ đang dùng, không dựng thêm daemon archive/backfill:
 

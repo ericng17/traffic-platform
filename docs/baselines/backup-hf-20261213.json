@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "status": "DEPLOYED_PUBLIC_ENCRYPTED_BACKUP_AND_RESTORE_VERIFIED",
+  "checked_at": "2026-12-13T13:33:40.693910+00:00",
+  "bucket_uri": "hf://buckets/ericng17/traffic-platform-backups",
+  "public": true,
+  "encryption": "age v1.4.0 native post-quantum hybrid recipient",
+  "receipt": {
+    "backup_id": "77104a3962ed462a9df1181edd9c731d",
+    "bucket_uri": "hf://buckets/ericng17/traffic-platform-backups",
+    "bytes": 392988241,
+    "ciphertext_sha256": "90c7f934b68ec5857007f6535a3cb9f8511ab8ee13d8539d8362fbdf084c1bb5",
+    "descriptor_key": "operational/v1/77104a3962ed462a9df1181edd9c731d/f036ea39977e743aa0eb64a8b5fd08ef9a7553602473afd78ba93273cfc660d7.json",
+    "descriptor_sha256": "f036ea39977e743aa0eb64a8b5fd08ef9a7553602473afd78ba93273cfc660d7",
+    "schema_version": 1,
+    "state": "COMMITTED"
+  },
+  "private_identity_location": "operator machine, .secrets/backup-age/identity.txt (0600)",
+  "private_identity_transferred_to_vps": false,
+  "public_plaintext_secret_uploads": 0,
+  "backup_image": "sha256:6f533c0bea82ee1fa8b1bbd9e748db018846727c935cc0903912a09ae7bb5e87",
+  "snapshot_file_count": 607,
+  "restored_postgres_tables": 27,
+  "restored_historical_image_rows": 2544857,
+  "restored_lake_heads": 14,
+  "restored_kafka_partitions": 48,
+  "globals_and_full_database_dump_restored": true,
+  "anonymous_download_verified": true,
+  "all_archive_file_checksums_verified": true,
+  "backup_timer": "NextElapseUSecRealtime=Mon 2026-12-14 03:33:37 +07\nLastTriggerUSec=Sun 2026-12-13 20:33:40 +07\nActiveState=active",
+  "local_encrypted_cache_keep_committed": 2,
+  "remote_automatic_prune": false,
+  "runtime": {
+    "api": {
+      "state": "running",
+      "health": "healthy",
+      "restarts": 0
+    },
+    "dispatch": {
+      "state": "running",
+      "health": null,
+      "restarts": 0
+    },
+    "spark": {
+      "state": "running",
+      "health": null,
+      "restarts": 0
+    },
+    "forecast": {
+      "state": "running",
+      "health": null,
+      "restarts": 0
+    },
+    "postgres": {
+      "state": "running",
+      "health": "healthy",
+      "restarts": 0
+    },
+    "kafka": {
+      "state": "running",
+      "health": "healthy",
+      "restarts": 0
+    }
+  },
+  "lake_timer_active": true,
+  "tests": {
+    "backup_unit": {
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 23
+    },
+    "unit_regression": {
+      "tests": 143,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 42,
+      "passed": 101
+    }
+  },
+  "evidence": {
+    "data/validation/backup-hf-20261213/kafka-restore.json": "66eac2017c20bbe3e2e59f7b0c80b60319685e604f54b928b9c52b19bd9049f9",
+    "data/validation/backup-hf-20261213/receipt.json": "784d9a7f30b105f0f619cad50f7f69ae532f4fb7026aedc7834445e5282409ca",
+    "data/validation/backup-hf-20261213/postflight.json": "306aef8f6224e2b5298a6d1c4ffbfac361c8d623db74b1aa706a74c4ed13d2ce",
+    "data/validation/backup-hf-20261213/candidate.json": "91bd1f7f4e2b92a56f8df73e0b60894efec975621a26cdfb8314d1a1a37b7f16",
+    "data/validation/backup-hf-20261213/anonymous-decrypt-restore.json": "a1682af3d3061dd51ad506378fb9615cdfe288c3d9f7033d5989fe54a5197669",
+    "data/validation/backup-hf-20261213/public-descriptor.json": "f036ea39977e743aa0eb64a8b5fd08ef9a7553602473afd78ba93273cfc660d7",
+    "data/validation/backup-hf-20261213/postgres-restore.json": "9333f054dae411c3ad13682668d9487f6c9b8f5bc04d91130bdd5c491c85c8e8"
+  },
+  "test_report_sha256": {
+    "data/validation/backup-hf-20261213/unit-tests.xml": "d450a9a941028563e635ad6ed24acbcf4d7067e62fa3f726be38d5206b4562a7",
+    "data/validation/backup-hf-20261213/unit-regression.xml": "b047d54d56bb6c5fbc996aa728dc365d178a5d9ba96570807bf9b8432b5dff80"
+  },
+  "code_sha256": {
+    "src/traffic_platform/backup_bundle.py": "b7653246edbbdfa21460449c8c02ed72e7227d89b1991a0f9ad38dacf7c7e15b",
+    "src/traffic_platform/backup_capture.py": "d693e88c4f90ba366ad6e559f81221559b06291bb72238b636aeb75815f6ea4f",
+    "src/traffic_platform/backup_cli.py": "bafcba75053fe2c736d7371a3b13a35561f7194786191b60edc2d1890a2af60a",
+    "src/traffic_platform/backup_state.py": "9d6fca419068a241ee6a055852ca1fa6829d51628fd319671c147baffcf148f9",
+    "src/traffic_platform/backup_verify.py": "fd97464aea78ebac98f0860d53e5b61391b5fc45904edda4d355992fc882e3ad",
+    "config/backup-hf.json": "c8af99e20534a14930cff3022d335d404a115ebfa2309c1fd0c9e71a4d681f6a",
+    "config/backup-tools.json": "a86fadb51ff56669ed74670671a422ed99c084dcd0e52290d1ea86aeabada1d4",
+    "scripts/backup.sh": "0ee3998b37bc3fc4d83a68c70202ceb9e9628d4de7c57f413c846b5c6ea97c43",
+    "scripts/install_backup_tools.py": "432d9dfb1b9457728df1c55cf0de174e9b72fcf0c251250428ebc07b8691528a",
+    "infra/Dockerfile.backup": "ad6642d0bd6953bd6d2a2f2935c89ef51d83648d33ea9dcc8bc8e424ade6d969",
+    "infra/systemd/traffic-backup.service": "ee524cd4e767e91a663f5652e51e6b8f16ffbff1ee05ad5409f9addd43eaf210",
+    "infra/systemd/traffic-backup.timer": "bc9f468709f88a78751674a2bff20c33f9955c75e50aca11adb6589166d5a08d",
+    "tests/test_backup.py": "930a777eca38d88ca90457d0dae73e49807eb01a5783564a5f407bf62fd4cf4f"
+  },
+  "limits": [
+    "No live Spark query resumption or GPU inference in this restore drill",
+    "Remote automatic delete/prune not enabled; local encrypted cache keeps two committed copies",
+    "Crawler spool on a different host requires its own coordinated backup",
+    "Cold snapshot briefly stops local writers and Kafka; do not count that downtime as live coverage",
+    "Nightly backup does not provide PostgreSQL point-in-time recovery or RPO=0",
+    "Remote HF data objects are not duplicated inside the operational archive; the catalog references them",
+    "Full Spark checkpoint-driven query resumption and forecast inference were not executed in the local drill",
+    "HF remains the same provider/account as the primary lake; operator retains a verified ciphertext locally"
+  ]
+}

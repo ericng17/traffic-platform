@@ -14,6 +14,8 @@ def arguments(sub):
     sub.add_parser('lake-cycle')
     sub.add_parser('lake-status')
     sub.add_parser('lake-backup-catalog')
+    p = sub.add_parser('lake-copy-legacy')
+    p.add_argument('--source-bucket', required=True)
     p = sub.add_parser('lake-restore-catalog')
     p.add_argument('--sha256', required=True)
     p = sub.add_parser('lake-register-source')
@@ -24,6 +26,15 @@ def arguments(sub):
     p = sub.add_parser('lake-import-manifest')
     p.add_argument('--uri', required=True)
     p.add_argument('--sha256', required=True)
+    for name in ('lake-backfill-minutes', 'lake-verify-minutes', 'lake-read-minutes'):
+        p = sub.add_parser(name)
+        p.add_argument('--start', type=int)
+        p.add_argument('--stop', type=int)
+        p.add_argument('--camera', action='append')
+        if name == 'lake-backfill-minutes':
+            p.add_argument('--commit-id', required=True, help='Pinned legacy minute_features commit')
+        if name == 'lake-read-minutes':
+            p.add_argument('--output', required=True)
     for name in ('lake-files', 'lake-read', 'lake-restore', 'lake-compact'):
         p = sub.add_parser(name)
         p.add_argument('--dataset', required=True)
@@ -39,6 +50,19 @@ def arguments(sub):
     p = sub.add_parser('lake-retention')
     p.add_argument('--apply', action='store_true')
     p.add_argument('--max-minutes', type=int, default=100)
+    from .lake_query import DATASETS, DEFAULT_SCAN_BYTES
+    p = sub.add_parser('lake-query', help='Run DuckDB SQL on a committed Silver or Gold snapshot')
+    p.add_argument('--dataset', choices=DATASETS, required=True)
+    sql = p.add_mutually_exclusive_group(required=True)
+    sql.add_argument('--sql')
+    sql.add_argument('--sql-file', type=Path)
+    p.add_argument('--commit-id')
+    p.add_argument('--start', type=int, help='Inclusive UTC Unix seconds')
+    p.add_argument('--stop', type=int, help='Exclusive UTC Unix seconds')
+    p.add_argument('--camera', action='append')
+    p.add_argument('--max-scan-bytes', type=int, default=DEFAULT_SCAN_BYTES)
+    p.add_argument('--max-rows', type=int, default=10000)
+    p.add_argument('--output', type=Path, help='Write result JSON to this path instead of stdout')
 
 
 def dispatch(args, store, settings):
@@ -66,16 +90,42 @@ def dispatch(args, store, settings):
         lake = Lake(store, settings)
         if args.command == 'lake-backup-catalog':
             result = backup(lake)
+        elif args.command == 'lake-copy-legacy':
+            from .lake_migration import copy_legacy
+            result = copy_legacy(lake, args.source_bucket)
         elif args.command == 'lake-restore-catalog':
             result = restore(lake, args.sha256)
         elif args.command == 'lake-import-manifest':
             result = lake.import_manifest(args.uri, args.sha256)
+        elif args.command == 'lake-backfill-minutes':
+            result = lake.backfill_minutes(args.commit_id, args.start, args.stop, args.camera)
+        elif args.command == 'lake-verify-minutes':
+            result = lake.verify_minutes(args.start, args.stop, args.camera)
+        elif args.command == 'lake-read-minutes':
+            rows = lake.read_minutes(start=args.start, stop=args.stop, cameras=args.camera)
+            Path(args.output).write_text(json.dumps(catalog.json_safe(rows)))
+            result = {'dataset': settings.lake_minute_dataset, 'rows': len(rows), 'output': args.output}
         elif args.command == 'lake-files':
             result = lake.select_files(args.dataset, args.commit_id, args.start, args.stop)
         elif args.command == 'lake-read':
             result = lake.read(args.dataset, args.commit_id, args.start, args.stop, args.camera)
             Path(args.output).write_text(json.dumps(catalog.json_safe(result)))
             result = {'rows': len(result), 'output': args.output}
+        elif args.command == 'lake-query':
+            from .lake_query import MAX_SQL_BYTES, query, write_result
+            if args.sql_file:
+                with args.sql_file.open('rb') as source:
+                    sql_bytes = source.read(MAX_SQL_BYTES + 1)
+                if len(sql_bytes) > MAX_SQL_BYTES:
+                    raise ValueError('EMPTY_OR_OVERSIZED_LAKE_QUERY')
+                sql = sql_bytes.decode('utf-8')
+            else:
+                sql = args.sql
+            result = query(lake, args.dataset, sql, commit_id=args.commit_id, start=args.start, stop=args.stop,
+                           cameras=args.camera, max_scan_bytes=args.max_scan_bytes, max_rows=args.max_rows)
+            if args.output:
+                write_result(args.output, result)
+                result = {**result, 'rows': len(result['rows']), 'output': str(args.output)}
         elif args.command == 'lake-restore':
             result = lake.restore(args.dataset, args.commit_id)
         elif args.command == 'lake-compact':

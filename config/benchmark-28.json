@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "acceptance_manifest": "config/acceptance-28.json",
+  "duration_seconds": 7200,
+  "drain_timeout_seconds": 180,
+  "sample_interval_seconds": 5,
+  "batch_size": 16,
+  "thresholds_confirmed": false,
+  "thresholds": {
+    "eligible_camera_minutes_ratio": 0.95,
+    "count_enqueue_to_raw_p95_seconds": 60,
+    "minimum_available_memory_bytes": 536870912,
+    "minimum_free_disk_ratio": 0.2
+  }
+}

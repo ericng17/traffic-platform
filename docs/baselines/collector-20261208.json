@@ -1,0 +1,295 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-08T17:09:40.821723+00:00",
+  "status": "IMPLEMENTED_AND_VERIFIED_LOCALLY_G2_RUNTIME_PENDING",
+  "pg_schema_version": 4,
+  "collector_id": "hcm-28-13s-v1",
+  "cohort_id": "3b200c833863f1681d12940e69c49fd5b0f66b8b98dd3ebeda0577f0357c3936",
+  "scope": {
+    "cameras": 28,
+    "capture_interval_seconds": 13,
+    "aggregation_window_seconds": 60,
+    "window": "UTC tumbling [end-60,end)",
+    "aggregation": "mean_valid_image_counts",
+    "live_captured_at": "HTTP receipt UTC; exposure timestamp is unavailable"
+  },
+  "ingress": {
+    "stages": [
+      "durable scheduled slot",
+      "HTTP JPEG validation",
+      "PG byte spool commit",
+      "immutable upload and checksum readback",
+      "ready receipt",
+      "atomic outbox plus collector progress",
+      "Kafka broker ack plus atomic PG receipt"
+    ],
+    "destination": "hf://buckets/ericng17/144node_hcm_traffic",
+    "prefix": "traffic-platform/28cam/v1",
+    "max_pending_bytes": 134217728,
+    "max_unacked_images": 4096,
+    "durability_boundary": "JPEG bytes transaction committed in PostgreSQL",
+    "terminal_capture_states": [
+      "missed",
+      "fetch_error",
+      "backpressure",
+      "unchanged"
+    ],
+    "metadata_purge": "none; operational PG backup required",
+    "transport": "at least once, downstream logical dedup; Kafka can physically redeliver"
+  },
+  "validation": {
+    "postgres": "17.4-bookworm isolated Docker project traffic-gold-check",
+    "kafka": "3.9.0 real local broker",
+    "object_store": "file:// isolated temporary root; actual JPEG write/readback and SHA256",
+    "tests": 71,
+    "passed": 70,
+    "skipped": [
+      "test_real_spark_minute_aggregation"
+    ],
+    "collector_cases": [
+      "test_workload_and_cohort_are_pinned",
+      "test_fetch_validates_and_bounds_public_response",
+      "test_spool_survives_restart_and_upload_before_ready_crash",
+      "test_outbox_and_progress_commit_together",
+      "test_upload_failure_never_publishes_and_later_recovers",
+      "test_remote_collision_keeps_spooled_image_and_no_ready",
+      "test_scheduler_records_downtime_and_pins_config",
+      "test_large_downtime_is_batched_without_dropping_cursor",
+      "test_spool_backpressure_and_unchanged_images_are_reported",
+      "test_capture_errors_and_all_28_camera_metadata",
+      "test_unacked_metadata_also_applies_backpressure",
+      "test_kafka_ack_receipt_is_atomic_and_survives_hot_retirement",
+      "test_backfill_keeps_capture_time_and_live_minute_boundaries",
+      "test_collector_real_kafka_delivery"
+    ],
+    "crash_method": "injected BaseException at boundaries, new adapter instance over durable PG",
+    "ruff": "PASS",
+    "compose_collector_profile": "PASS",
+    "git_diff_check": "PASS",
+    "command": "RUN_INTEGRATION=1 RUN_COLLECTOR_KAFKA=1 PLATFORM_TEST_DATABASE_URL=<isolated-test-db> .venv/bin/python -m pytest -q --junitxml=data/validation/collector-20261208/tests.xml"
+  },
+  "evidence": {
+    "junit_path": "data/validation/collector-20261208/tests.xml",
+    "junit_sha256": "c6412e22fa56fd5d6c4ea286261d40d6552979fb91d4bf325ad40104d0d64100",
+    "probe_path": "data/validation/collector-20261208/source-probe.json",
+    "probe_sha256": "a9abb08c0551d5c41c64de0d6caf7e5e07fc23c7e1a653d284bcad26fc906986"
+  },
+  "source_probe": {
+    "schema_version": 1,
+    "collector_id": "hcm-28-13s-v1",
+    "cohort_id": "3b200c833863f1681d12940e69c49fd5b0f66b8b98dd3ebeda0577f0357c3936",
+    "started_at": "2026-12-08T16:57:21.841897+00:00",
+    "finished_at": "2026-12-08T16:57:37.049468+00:00",
+    "kind": "read_only_single_source_probe",
+    "rows": [
+      {
+        "camera_id": "56df807bc062921100c143da",
+        "status": "valid_jpeg",
+        "received_at": "2026-12-08T16:57:22.454722+00:00",
+        "bytes": 41704,
+        "sha256": "45cd387156f588adc5ec0b7b2f8c11f6df50e82a39c6bb2a4eb47bd5ba2f8200"
+      },
+      {
+        "camera_id": "586e1d4ef9fab7001111b0a2",
+        "status": "valid_jpeg",
+        "received_at": "2026-12-08T16:57:22.558076+00:00",
+        "bytes": 39955,
+        "sha256": "98823a54fc512557928e9d76367d631963a5b0b31772a84d7c79d217dffa7e5a"
+      },
+      {
+        "camera_id": "586e1f18f9fab7001111b0a5",
+        "status": "error",
+        "error": "TimeoutError"
+      },
+      {
+        "camera_id": "586e25e1f9fab7001111b0ae",
+        "status": "valid_jpeg",
+        "received_at": "2026-12-08T16:57:22.347647+00:00",
+        "bytes": 56977,
+        "sha256": "47e5953496ef464c47fabc44774c99df2ae21229b61494c68199253f583cfc33"
+      },
+      {
+        "camera_id": "5874769eb807da0011e33cec",
+        "status": "error",
+        "error": "TimeoutError"
+      },
+      {
+        "camera_id": "587476e3b807da0011e33cee",
+        "status": "error",
+        "error": "ValueError"
+      },
+      {
+        "camera_id": "58747923b807da0011e33cf5",
+        "status": "error",
+        "error": "ValueError"
+      },
+      {
+        "camera_id": "587c8183b807da0011e33d3f",
+        "status": "valid_jpeg",
+        "received_at": "2026-12-08T16:57:22.431148+00:00",
+        "bytes": 49164,
+        "sha256": "df61cdce53287af88adfb405f6c8423c5db2b60636a6302f2581b4d1fb653dc7"
+      },
+      {
+        "camera_id": "587c8661b807da0011e33d43",
+        "status": "valid_jpeg",
+        "received_at": "2026-12-08T16:57:24.158669+00:00",
+        "bytes": 37680,
+        "sha256": "74e19873f16bd195eef89efeee4e7087d87b12b9b4954815605dbac174c7645e"
+      },
+      {
+        "camera_id": "58ad6214bd82540010390be2",
+        "status": "valid_jpeg",
+        "received_at": "2026-12-08T16:57:23.358038+00:00",
+        "bytes": 54566,
+        "sha256": "f60a0a59351da63317446c180158c8d59aea904fac2a971c68240d5887a69a1a"
+      },
+      {
+        "camera_id": "59414c883dcfc400106f260b",
+        "status": "valid_jpeg",
+        "received_at": "2026-12-08T16:57:24.169989+00:00",
+        "bytes": 49155,
+        "sha256": "533445393250b8a7c08bf2af2931b14a6458a5b68d778233d36e753535876bfd"
+      },
+      {
+        "camera_id": "5d8cdb0a766c880017188964",
+        "status": "error",
+        "error": "TimeoutError"
+      },
+      {
+        "camera_id": "5d8cdbdc766c88001718896a",
+        "status": "valid_jpeg",
+        "received_at": "2026-12-08T16:57:25.980425+00:00",
+        "bytes": 31747,
+        "sha256": "07f3e285067aceeb518ff9598bb1171cda4cf3fce5ee19b58e4f5c398f85e197"
+      },
+      {
+        "camera_id": "5d8cdc57766c88001718896e",
+        "status": "error",
+        "error": "TimeoutError"
+      },
+      {
+        "camera_id": "5deb576d1dc17d7c5515ad08",
+        "status": "valid_jpeg",
+        "received_at": "2026-12-08T16:57:28.484265+00:00",
+        "bytes": 44974,
+        "sha256": "6a0da94e540cb108914fd2d4fd509161f25029e82cdccaf0fd086ce4bd649563"
+      },
+      {
+        "camera_id": "5deb576d1dc17d7c5515ad09",
+        "status": "valid_jpeg",
+        "received_at": "2026-12-08T16:57:25.563963+00:00",
+        "bytes": 43898,
+        "sha256": "11753764750286cb94e0893b43237604e0b6f3fa3e0da9450442f5a9b3a81aef"
+      },
+      {
+        "camera_id": "5deb576d1dc17d7c5515ad0a",
+        "status": "valid_jpeg",
+        "received_at": "2026-12-08T16:57:30.316374+00:00",
+        "bytes": 45358,
+        "sha256": "7d12ccc049e0b88c654f854e7eab002c1f163ac69f900a9297eec6accfb26b2c"
+      },
+      {
+        "camera_id": "662b57471afb9c00172d9095",
+        "status": "valid_jpeg",
+        "received_at": "2026-12-08T16:57:26.283405+00:00",
+        "bytes": 47075,
+        "sha256": "808ba9d55029ebcfcb2e32fa6d072d5d7771ecaa901cb9add8575365bd549665"
+      },
+      {
+        "camera_id": "662b57711afb9c00172d90a7",
+        "status": "valid_jpeg",
+        "received_at": "2026-12-08T16:57:27.998935+00:00",
+        "bytes": 31855,
+        "sha256": "1210752266033cf2705e2a699935bd14bbd05602ebd7e2c1f0d6f2166ff100d0"
+      },
+      {
+        "camera_id": "662b58401afb9c00172d90f5",
+        "status": "valid_jpeg",
+        "received_at": "2026-12-08T16:57:26.979055+00:00",
+        "bytes": 54200,
+        "sha256": "2b4ad244a67a2397f6b7e4be360c9496572debf7c041986eb30dd8675facc514"
+      },
+      {
+        "camera_id": "662b58791afb9c00172d9107",
+        "status": "valid_jpeg",
+        "received_at": "2026-12-08T16:57:32.137949+00:00",
+        "bytes": 37992,
+        "sha256": "49122919d35d0942c0f6ca7aefa20dbc5ac9614a45779ba853abf5e63adc18e4"
+      },
+      {
+        "camera_id": "662b5a401afb9c00172d91fc",
+        "status": "valid_jpeg",
+        "received_at": "2026-12-08T16:57:29.811273+00:00",
+        "bytes": 42999,
+        "sha256": "23c3e76311d9bdccd88f5ddd9e090c535abd64dc1c3bf12acc5eb674e0ea9f3c"
+      },
+      {
+        "camera_id": "662b5a9c1afb9c00172d9240",
+        "status": "valid_jpeg",
+        "received_at": "2026-12-08T16:57:28.889108+00:00",
+        "bytes": 50294,
+        "sha256": "b003782498b5163d399d1434fa4e1d03273a133c41dd16cc3ff9efc2a2dc049a"
+      },
+      {
+        "camera_id": "662b5b271afb9c00172d9296",
+        "status": "error",
+        "error": "TimeoutError"
+      },
+      {
+        "camera_id": "662b5b481afb9c00172d92a8",
+        "status": "valid_jpeg",
+        "received_at": "2026-12-08T16:57:30.020164+00:00",
+        "bytes": 40351,
+        "sha256": "8d381ed8ef7ea3937fe98925ab24435e60d03a2f3c94ab3b0c8f328156e475ba"
+      },
+      {
+        "camera_id": "66b1c4a2779f74001867418c",
+        "status": "valid_jpeg",
+        "received_at": "2026-12-08T16:57:30.409385+00:00",
+        "bytes": 38443,
+        "sha256": "0cd8e53c87dd8db58fa47a1362a473db586818c7e89ed18d142f64ce70b121fb"
+      },
+      {
+        "camera_id": "66b1c4e7779f7400186741e4",
+        "status": "valid_jpeg",
+        "received_at": "2026-12-08T16:57:32.257449+00:00",
+        "bytes": 42526,
+        "sha256": "a0481022669113ab26c4eac45de42abfbbdf0e33ff52b808a4eab9e3552f71ec"
+      },
+      {
+        "camera_id": "5d8cdb4b766c880017188966",
+        "status": "valid_jpeg",
+        "received_at": "2026-12-08T16:57:30.819218+00:00",
+        "bytes": 26400,
+        "sha256": "30dec2b660bb754eea55b2eab9c4eb6dfa1b7837ebe9ef5b38907e7134bf590e"
+      }
+    ],
+    "valid_jpeg": 21,
+    "expected_cameras": 28
+  },
+  "deployment": {
+    "vps_changed": false,
+    "actual_hf_upload_in_this_step": false,
+    "gold_reader_changed": false,
+    "gate_g2_closed": false,
+    "remaining": [
+      "Deploy collector and back up operational PG",
+      "Verify actual HF upload/readback and metadata on VPS",
+      "Measure 13-second coverage/backlog and restart over a continuous run",
+      "Investigate the seven failed cameras without silently changing the cohort"
+    ]
+  },
+  "source_sha256": {
+    "src/traffic_platform/collector.py": "9b6b431f718c043e0376932963d4c51fed8031bcaecc36f236fa80f92a3ea20e",
+    "src/traffic_platform/store.py": "32982d96ffec12c83ad53ada0ceb72acdcc8136812f21546d343685df0553f60",
+    "src/traffic_platform/bus.py": "b05ea187c2689f4d5a29fcaaadf54687b18aba8fbd46b82ccffe879cad336216",
+    "src/traffic_platform/cli.py": "404d9b34c84001016b47f8b28904a767ed013157cc9180f2235d7773f0981b83",
+    "config/collector-28.json": "8fb885ae6f1057c2906b324740d6d78ada5e8c89a00f8674bf23f8388e392043",
+    "infra/Dockerfile": "fa220619fce341e88783cf2badbcd8cf54b18b350fc21a017f89698577362141",
+    "infra/compose.yaml": "003655dc4942d0d444093950a446e0ed2f832d7ba7965d378afa13565a7324e4",
+    "tests/test_collector.py": "e06eaac79232836d587385890e891a807d2330509759de4216e1bc7a3b65ac78",
+    "tests/conftest.py": "1a82ac6355f221eacd0d89941e15c71e38e1d7398e746372995c6de58e01d95d",
+    ".github/workflows/validate.yml": "a2e9699469227832dc4b8507f84ede94b53913d2e4a277cbabc601516e0789a8"
+  }
+}

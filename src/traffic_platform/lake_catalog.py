@@ -4,6 +4,8 @@ import json
 
 from psycopg.types.json import Jsonb
 
+from . import lake_receipts
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS lake_sources (
  source_id text PRIMARY KEY, uri text NOT NULL, kind text NOT NULL, metadata jsonb NOT NULL,
@@ -60,11 +62,12 @@ CREATE INDEX IF NOT EXISTS lake_forecasts_pending ON forecasts(lane,origin) WHER
 CREATE INDEX IF NOT EXISTS lake_images_pending ON outbox(lane,created_at)
  WHERE lake_commit_id IS NULL AND topic LIKE '%.images.v1';
 INSERT INTO platform_schema VALUES(2) ON CONFLICT DO NOTHING;
-"""
+""" + lake_receipts.SCHEMA
 
 KEYS = {
     'counts': ['lane', 'event_id'],
     'minute_features': ['lane', 'camera_id', 'detector_id', 'minute_end'],
+    'minute_series_v1': ['lane', 'camera_id', 'detector_id', 'minute_end'],
     'forecasts': ['deployment_id', 'origin'],
     'image_manifests': ['lane', 'image_id'],
 }
@@ -117,6 +120,7 @@ def record_pending(conn, manifest, manifest_key, checksum, receipts):
 
 def acknowledge(conn, manifest, records):
     """Receipts are for exact source identities/revisions, never an entire dirty table."""
+    lake_receipts.acknowledge(conn, manifest, records)
     dataset, commit_id = manifest['dataset'], manifest['commit_id']
     for row in records:
         if dataset == 'counts':

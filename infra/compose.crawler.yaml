@@ -1,0 +1,26 @@
+name: traffic-camera-crawler
+services:
+  crawler:
+    image: traffic-platform-core:0.1.0
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+      target: core
+    # Linux VPS: reach the platform API or an SSH tunnel bound to host loopback.
+    network_mode: host
+    env_file: ../.secrets/crawler.env
+    environment:
+      HF_HOME: /data/hf
+    command: [crawl, --config, /app/config/crawler-28.json, --spool, /data/spool]
+    volumes:
+      - crawler-data:/data
+      - ../config:/app/config:ro
+    restart: unless-stopped
+    stop_grace_period: 120s
+    mem_limit: 1g
+    cpus: 2.0
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+volumes:
+  crawler-data:

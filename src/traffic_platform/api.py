@@ -1,5 +1,6 @@
 import hmac
 import time
+from datetime import datetime
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
@@ -47,7 +48,20 @@ def create_app(settings=None, store=None):
             created = store.publish_image(settings, image)
         except ValueError as error:
             raise HTTPException(409, str(error)) from None
-        return {"image_id": image.image_id, "queued": created}
+        return {"image_id": image.image_id, "queued": created, "indexed": True}
+
+    @app.get('/images', dependencies=[Depends(authenticated)])
+    def image_records(camera_id: str, start: datetime, stop: datetime,
+                      limit: int = Query(default=100, ge=1, le=1000),
+                      after_time: datetime | None = None, after_image_id: str | None = None):
+        from .live_image_index import query
+        if (after_time is None) != (after_image_id is None):
+            raise HTTPException(422, 'Both pagination cursor fields are required')
+        try:
+            return query(store, settings.lane, camera_id, start, stop, limit,
+                         (after_time, after_image_id) if after_time else None)
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from None
 
     @app.get("/status", dependencies=[Depends(authenticated)])
     def status():
@@ -132,5 +146,20 @@ def create_app(settings=None, store=None):
         with store.connect() as conn:
             return conn.execute('SELECT * FROM lake_jobs WHERE lane=%s ORDER BY job_id DESC LIMIT 20',
                                 (settings.lane,)).fetchall()
+
+    @app.get('/lake/images', dependencies=[Depends(authenticated)])
+    def lake_images(inventory_id: str, camera_id: str, start: datetime, stop: datetime,
+                    limit: int = Query(default=100, ge=1, le=1000),
+                    after_time: datetime | None = None, after_image_id: str | None = None):
+        from .image_index import ImageIndex
+        if (after_time is None) != (after_image_id is None):
+            raise HTTPException(422, 'Both pagination cursor fields are required')
+        try:
+            return ImageIndex(store, settings).query(inventory_id, camera_id, start, stop, limit,
+                                                     (after_time, after_image_id) if after_time else None)
+        except KeyError:
+            raise HTTPException(404, 'Committed image inventory not found')
+        except ValueError as error:
+            raise HTTPException(422, str(error))
 
     return app

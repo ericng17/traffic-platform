@@ -194,19 +194,19 @@ docker compose --env-file .env -f infra/compose.yaml -f infra/compose.budget.yam
 Token write chỉ ở `.secrets/hf-lake.env`, riêng cho lake job. `traffic-lake.timer` trên VPS
 đã bật mỗi 15 phút. Lệnh legacy `sync-lake` chỉ copy files, không thay thế verified catalog publication.
 
-Để backup nhất quán, tạm dừng timer lake nếu đã bật, nguồn/worker và các tiến trình ghi, sau đó:
+Operational backup mới được đóng gói và mã hóa trước khi upload HF Bucket public riêng.
+Thiết lập recipient/binary/token và helper image theo [runbook backup](BACKUP_RUNBOOK.md), sau đó:
 
 ```bash
-systemctl stop traffic-lake.timer traffic-lake.service
-docker compose --env-file .env -f infra/compose.yaml stop source dispatch spark forecast archive
-bash scripts/backup.sh
+systemctl start traffic-backup.service
+journalctl -u traffic-backup.service --no-pager -n 30
 ```
 
-Nếu đã bật backfill/demo, dừng writers tương ứng. API vẫn có POST `/images`, nên không gửi
-ingress trong thời gian backup. Copy backup ra khỏi VPS. Sau backup khởi động lại các service đã dùng
-và `systemctl start traffic-lake.timer` nếu timer đã bật trước đó.
-Khôi phục PostgreSQL bằng `pg_restore` vào DB trống và khôi phục volume từ cùng đợt backup;
-không restore đè DB đang phục vụ. Archive counts có thể queue lại bằng
+Job tự dừng writers/Kafka và giữ DB write fence trong lúc capture, rồi resume đúng trạng thái trước đó.
+Đây là cold snapshot có khoảng dừng dịch vụ. Giữ age identity ngoài VPS; trên bucket chỉ có ciphertext
+và checksum receipt tối thiểu. `scripts/backup.sh` gọi cùng job, cần HF_TOKEN trong environment.
+Khôi phục PostgreSQL bằng `pg_restore` vào DB trống, globals và các volume từ cùng đợt backup;
+giữ Kafka data/topic IDs cùng Spark checkpoint, không restore đè DB đang phục vụ. Archive counts có thể queue lại bằng
 `replay-counts --parquet ... --replay-id RESTORE_ID`.
 Replay vào minute đã retire ở live lane sẽ bị chặn; dùng backfill riêng hoặc workflow rebuild cold history.
 Theo dõi disk: lake retention chỉ dọn dữ liệu đã xác minh theo chính sách; minute history,

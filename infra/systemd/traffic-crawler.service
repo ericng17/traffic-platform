@@ -1,0 +1,32 @@
+[Unit]
+Description=Traffic camera capture with durable local spool and verified HF Bucket upload
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+[Service]
+Type=simple
+User=traffic-crawler
+Group=traffic-crawler
+WorkingDirectory=/opt/traffic-platform
+EnvironmentFile=/etc/traffic-crawler.env
+Environment=PYTHONUNBUFFERED=1
+Environment=HF_HOME=/var/lib/traffic-crawler/hf
+ExecStart=/opt/traffic-platform/.venv/bin/python -m traffic_platform.crawler --config /opt/traffic-platform/config/crawler-28.json --spool /var/lib/traffic-crawler/spool
+Restart=on-failure
+RestartSec=15
+TimeoutStopSec=120
+StateDirectory=traffic-crawler
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/traffic-crawler
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

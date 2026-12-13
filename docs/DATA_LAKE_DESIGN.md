@@ -11,21 +11,24 @@ HF Bucket lưu objects bền vững, PostgreSQL lưu catalog và lịch sử cô
 VPS 2 vCPU/4 GB chỉ giữ dữ liệu nóng, staging có giới hạn và checkpoint; ảnh gốc giữ trên HF.
 Không thay đổi crawler, job GPU, weights hoặc buckets ảnh hiện có trong đợt xây lake này.
 
-Đích derived mặc định: private `ericng17/traffic-lake`. Các nguồn ảnh đã có được đăng ký bằng URI,
+Đích derived ban đầu: private `ericng17/traffic-lake`. Đợt công bố lịch sử 28 camera ngày
+2026-12-10 dùng public `ericng17/traffic-lake-28-public` do private quota đã hết; bucket cũ
+giữ nguyên visibility và snapshots. Các nguồn ảnh đã có được đăng ký bằng URI,
 không copy lại ảnh. Nguồn 144 camera: `hf://buckets/ericng17/144node_hcm_traffic`.
 Bucket nguồn mutable chỉ là source registry, không được quảng cáo là snapshot đầy đủ của mọi ảnh.
 Snapshot ảnh là manifest bất biến chứa camera_id/captured_at/URI/checksum và source revision nếu có.
 
 ## Kiến trúc logic và mapping đang chạy
 
-Xem [ARCHITECTURE.md](ARCHITECTURE.md) để xem sơ đồ mục tiêu và deployment hiện tại.
+Xem [ARCHITECTURE.md](ARCHITECTURE.md) để xem kiến trúc production cuối cùng.
 Quy ước mục tiêu vừa thống nhất: Bronze = ảnh/metadata gốc; Silver = counts chi tiết từng ảnh;
 Gold = chuỗi phút đã aggregate/kiểm tra chất lượng để phục vụ model, forecasts và tensors.
 Validate/ROI/YOLO/Spark là các job tính toán giữa các tầng dữ liệu.
 
-**Bảng dưới là mapping implementation hiện tại**, chưa phải đã migrate theo quy ước mới.
-`minute_features` hiện ở Silver. Chuyển sang Gold cần dataset/version và migration phù hợp,
-không sửa trực tiếp layer trong definitions của snapshot đã commit.
+**Bảng dưới là mapping trong mã nguồn sau bổ sung migration Gold.** `minute_features`
+legacy vẫn ở Silver; `minute_series_v1` là dataset Gold độc lập, không sửa definitions của snapshot cũ.
+Writer dual publish, reader vẫn mặc định Silver cho tới khi shadow/readback/restore được nghiệm thu.
+Trạng thái deployment VPS phải được ghi riêng bằng bằng chứng runtime.
 
 
 | Dataset | Lớp | Nội dung |
@@ -33,6 +36,7 @@ không sửa trực tiếp layer trong definitions của snapshot đã commit.
 | image_manifests | bronze | Metadata ảnh từ image outbox; hoặc manifest Parquet/JSONL được đăng ký rõ ràng |
 | counts | silver | CountEvent, trạng thái lỗi, detector identity, thời điểm chụp |
 | minute_features | silver | Mean counts/phút, revision, span, valid/error counts, quality |
+| minute_series_v1 | gold | Observed mean counts/phút, revision, quality và missing; không gap-fill |
 | forecasts | gold | Forecast đã phát, model/graph/detector IDs, origin, quality |
 | forecast_inputs | gold | Tensor thật dùng cho forecast, checksum và liên kết tới forecast |
 
@@ -49,9 +53,18 @@ Bronze/Silver/Gold là bố trí dữ liệu, không cần thêm ba dịch vụ 
 - `lake_commit_objects`: delta ADD/REMOVE; file list được dựng qua parent chain.
 - `lake_jobs`: lần chạy và lỗi đã rút gọn, hỗ trợ theo dõi timer.
 - `lake_sealed_minutes`: các bucket đã retire khỏi raw DB, bảo vệ khỏi re-ingest làm sai aggregate.
+- `lake_receipts`: biên nhận theo destination/dataset/lane/logical key/revision, chỉ tạo sau verification.
+- `lake_history_runs`/`lake_history_parts`: frozen cold imports và receipts theo part/dataset/hash;
+  không thay cho operational receipts khi xét retention working rows.
 
-Metadata từng ảnh nằm trong Bronze Parquet. Catalog quản lý manifest/shard thay vì bắt buộc
-một row PostgreSQL cho mỗi JPEG trên HF. Dataset snapshot của minutes phải chọn revision lớn nhất
+Metadata từng ảnh được lưu bền vững trong manifests; PostgreSQL có thêm `lake_image_index`
+để tra từng ảnh theo camera/thời gian, URI/checksum/locator và nối counts. Hai bảng
+`lake_image_inventories` và `lake_image_inventory_parts` giữ scope, trạng thái và receipts
+của lần nạp index. Catalog snapshot vẫn quản lý manifest/shard. Với campaign 28 camera,
+chế độ `reference` dùng source manifests/counts đã pin trên HF để rebuild index; không
+yêu cầu lưu thêm bản Bronze chuẩn hóa khi private quota đã hết. Xem
+[runbook index ảnh](IMAGE_INVENTORY_RUNBOOK.md).
+Dataset snapshot của minutes phải chọn revision lớn nhất
 theo lane/camera/detector/minute; counts khử trùng event_id; forecasts giữ deployment/origin.
 
 Catalog tách namespace `lake_` trong PostgreSQL hiện có. Không triển khai thêm Hive/Trino/Airflow.
@@ -73,9 +86,11 @@ File đã COMMITTED không ghi đè. Các sửa đổi phút sinh revision/snaps
 
 ## Nguồn incremental và dữ liệu đã archive trước đây
 
-Thêm `lake_commit_id` vào source tables, độc lập cờ `archived` cũ. Vì vậy dữ liệu đã export local
-vẫn được đẩy lên HF. Count/forecast immutable; sửa minute revision phải clear lake receipt của revision cũ.
-Chỉ đánh dấu revision đúng lúc snapshot được commit, không đánh dấu phiên bản mới vô tình xuất hiện sau upload.
+Giữ `lake_commit_id` trong source tables cho compatibility, độc lập cờ `archived` cũ.
+Writer mới dùng `lake_receipts`; không suy ra Gold receipt từ một cột Silver legacy.
+Working rows được publish/xác minh lại khi chưa có receipt đúng destination/dataset/revision.
+Count/forecast immutable; correction tạo revision mới chưa có receipt, receipt cũ giữ làm audit.
+Chỉ đánh dấu revision được chụp lúc snapshot commit, không ack phiên bản xuất hiện sau upload.
 
 Snapshot mới tham chiếu objects cũ cộng batch mới. Reader chọn các phiên bản logic đúng theo dataset contract.
 Gộp file nhỏ tạo snapshot mới; không xóa objects cũ đang thuộc snapshot được giữ lại.
@@ -102,7 +117,8 @@ Raw counts nóng giữ tối thiểu 48 giờ theo `created_at` (thời điểm 
 ảnh để tránh xóa ngay một đợt backfill vừa nạp. Đơn vị retire là toàn bucket camera/detector/phút:
 
 - Tất cả count rows đã nằm trong commits COMMITTED có checksum remote.
-- Minute feature revision hiện tại cũng đã commit; không có dirty minute.
+- Revision phút hiện tại đã commit ở cả Silver legacy và Gold, trong đúng destination/lane;
+  không có dirty minute. Raw count receipt cũng phải thuộc destination/lane đó.
 - Không có raw row mới nhận trong retention window.
 - Ghi seal và xóa raw rows/outbox đủ điều kiện trong cùng transaction; dùng cùng advisory lock như writer.
 

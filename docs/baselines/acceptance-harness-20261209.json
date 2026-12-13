@@ -1,0 +1,335 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-08T17:37:22.903850+00:00",
+  "status": "HARNESS_IMPLEMENTED_LOCAL_VERIFIED_RUNTIME_ACCEPTANCE_PENDING",
+  "scope": {
+    "cohort": 28,
+    "interval_seconds": 13,
+    "aggregation_window_seconds": 60,
+    "default_nominal_seconds": 7200,
+    "default_drain_timeout_seconds": 180,
+    "default_sample_interval_seconds": 5,
+    "modes": [
+      "counts",
+      "images-gpu"
+    ],
+    "default_action": "plan_only_NOT_RUN",
+    "execution_lane": "backfill"
+  },
+  "features": [
+    "versioned workload configuration with explicit cadence/scale overrides",
+    "expected identities and atomic count-outbox progress in run-specific PG audit tables",
+    "counts fixture separate from real CUDA image replay, no detector fallback",
+    "historical image timestamp/checksum/provenance preservation and unique source counts",
+    "signed p50/p95/p99/max latency with missing/negative sample counts",
+    "fixed full-minute coverage denominator, unknown when too short or historical replay",
+    "run-scoped and lane-wide backlog time series, optional committed Kafka group lag",
+    "CPU/RAM/disk/network/GPU/container sampling plus remote-host companion",
+    "bounded drain, missed-schedule reporting and explicit unconfirmed SLO status",
+    "isolated VPS/CI script for real Spark counts 28cam/13s smoke"
+  ],
+  "validation": {
+    "tests": 91,
+    "passed": 90,
+    "skipped": [
+      "test_real_spark_minute_aggregation"
+    ],
+    "acceptance_cases": [
+      "test_plan_uses_workload_and_never_connects",
+      "test_bad_cadence_rejected[0]",
+      "test_bad_cadence_rejected[-1]",
+      "test_bad_cadence_rejected[nan]",
+      "test_bad_cadence_rejected[inf]",
+      "test_scale_is_explicit_and_gpu_cannot_use_fake_cameras",
+      "test_missing_gpu_is_not_run_not_fixture_pass",
+      "test_clock_skew_and_empty_percentiles_are_visible",
+      "test_resource_sampler_has_real_samples_and_unknown_gpu",
+      "test_missing_events_fail_and_unrelated_lane_data_does_not_pollute",
+      "test_wrong_mean_or_conflicting_payload_fails",
+      "test_negative_clock_is_not_clamped_into_pass",
+      "test_confirmed_resource_threshold_failure_changes_result",
+      "test_full_minute_coverage_denominator_keeps_missing_cameras",
+      "test_bounded_drain_timeout_preserves_reports",
+      "test_execute_cli_writes_complete_bundle_with_external_reference",
+      "test_late_scheduler_slots_are_reported_not_burst_caught_up",
+      "test_replay_sources_require_checksum_complete_cohort_and_unique_identity",
+      "test_gpu_adapter_instrumentation_with_explicit_test_double_keeps_history",
+      "test_runner_real_kafka_transport_with_reference_aggregation"
+    ],
+    "postgres": "17.4-bookworm isolated local project traffic-gold-check",
+    "kafka": "3.9.0 real local broker",
+    "spark_local": "NOT_RUN; test reference aggregation only",
+    "real_cuda": "NOT_RUN",
+    "ruff": "PASS",
+    "shell_syntax": "PASS",
+    "compose_backfill_config": "PASS",
+    "ci_yaml": "PARSED",
+    "git_diff_check": "PASS"
+  },
+  "nominal_cadence_smoke": {
+    "kind": "counts fixture, Kafka/PG real; aggregate reference test oracle, NOT Spark",
+    "duration_seconds": 26,
+    "cadence_seconds": 13,
+    "correctness": {
+      "run_id": "test-16a9506f77f7413e91443b8be5ce96e0",
+      "status": "PASS",
+      "mode": "counts",
+      "fixture": true,
+      "full_live_acceptance": "NOT_RUN",
+      "error": null,
+      "final": {
+        "planned": 56,
+        "submitted": 56,
+        "missed": 0,
+        "failed": 0,
+        "raw": 56,
+        "raw_errors": 0,
+        "pending_outbox": 0,
+        "pending_raw": 0,
+        "pending_lake_counts": 56,
+        "oldest_pending_outbox_seconds": null,
+        "dirty_minutes": 0,
+        "feature_observations": 56,
+        "run_dead_letters": 0,
+        "lane_pending_outbox": 0,
+        "lane_dirty_minutes": 0,
+        "lane_lake_pending_commits": 0
+      },
+      "payload_mismatches": 0,
+      "invalid_minute_aggregates": 0,
+      "clock_skew_samples": 0,
+      "expected_events": 56,
+      "nominal_events_per_second": 2.1538461538461537,
+      "accepted_per_nominal_second": 2.1538461538461537,
+      "scheduled_events_per_nominal_second": 2.1538461538461537,
+      "threshold_checks": {
+        "eligible_camera_minutes_ratio": {
+          "observed": null,
+          "threshold": null,
+          "provisional_meets": null,
+          "status": "NOT_RUN"
+        },
+        "count_enqueue_to_raw_p95_seconds": {
+          "observed": 1.22049075,
+          "threshold": null,
+          "provisional_meets": null,
+          "status": "NOT_RUN"
+        },
+        "minimum_available_memory_bytes": {
+          "observed": 5082931200.0,
+          "threshold": null,
+          "provisional_meets": null,
+          "status": "NOT_RUN"
+        },
+        "minimum_free_disk_ratio": {
+          "observed": 0.2919669981978435,
+          "threshold": null,
+          "provisional_meets": null,
+          "status": "NOT_RUN"
+        }
+      },
+      "thresholds_confirmed": false,
+      "slo_acceptance": "NOT_RUN",
+      "elapsed_seconds": 26.038324022003508,
+      "monitor_errors": [],
+      "drain_timeout_seconds": 25,
+      "drain_seconds": 0.03832402200350771,
+      "accepted_per_elapsed_second": 2.1506760555202242
+    },
+    "latency": {
+      "run_id": "test-16a9506f77f7413e91443b8be5ce96e0",
+      "units": "seconds",
+      "stages": {
+        "enqueue_to_raw": {
+          "samples": 56,
+          "missing": 0,
+          "negative_samples": 0,
+          "p50": 1.18975,
+          "p95": 1.22049075,
+          "p99": 1.2214211,
+          "maximum": 1.221684
+        },
+        "enqueue_to_kafka": {
+          "samples": 56,
+          "missing": 0,
+          "negative_samples": 0,
+          "p50": 0.055774500000000005,
+          "p95": 0.08666875,
+          "p99": 0.0875991,
+          "maximum": 0.087862
+        },
+        "enqueue_to_feature": {
+          "samples": 56,
+          "missing": 0,
+          "negative_samples": 0,
+          "p50": 1.2396285,
+          "p95": 1.27292075,
+          "p99": 1.2738511,
+          "maximum": 1.274114
+        },
+        "worker_to_outbox": {
+          "samples": 0,
+          "missing": 56,
+          "negative_samples": 0,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "maximum": null
+        },
+        "scheduled_to_outbox": {
+          "samples": 56,
+          "missing": 0,
+          "negative_samples": 0,
+          "p50": 0.0252,
+          "p95": 0.03024325,
+          "p99": 0.030594,
+          "maximum": 0.030682
+        },
+        "download_seconds": {
+          "samples": 0,
+          "missing": 56,
+          "negative_samples": 0,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "maximum": null
+        },
+        "decode_seconds": {
+          "samples": 0,
+          "missing": 56,
+          "negative_samples": 0,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "maximum": null
+        },
+        "inference_seconds": {
+          "samples": 0,
+          "missing": 56,
+          "negative_samples": 0,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "maximum": null
+        }
+      },
+      "clock_policy": "Signed UTC differences retained; negatives fail correctness. GPU durations use monotonic clock and CUDA synchronize.",
+      "limits": [
+        "PG row timestamps are transaction times, not exact commit instants",
+        "enqueue_to_feature observes final revision, not initial availability",
+        "inference_seconds is whole batch wall time repeated for its images",
+        "decode_seconds includes checksum, ROI validation and Parquet extraction",
+        "No measured capture-to-forecast/API latency or exposure age"
+      ]
+    },
+    "backlog": {
+      "samples": 124,
+      "peaks": {
+        "pending_outbox": 28.0,
+        "pending_raw": 28.0,
+        "dirty_minutes": 28.0,
+        "pending_lake_counts": 56.0,
+        "oldest_pending_outbox_seconds": 1.055077
+      },
+      "sample_errors": 0,
+      "kafka_lag_statuses": [
+        "NOT_REQUESTED"
+      ],
+      "limits": "Final zero alone does not establish steady-state capacity; retain CSV time series"
+    },
+    "resources": {
+      "samples": 124,
+      "cpu_percent": {
+        "samples": 123,
+        "missing": 0,
+        "negative_samples": 0,
+        "p50": 6.069364161849711,
+        "p95": 20.56631931717023,
+        "p99": 42.79622589020773,
+        "maximum": 51.142857142857146
+      },
+      "harness_rss_bytes": {
+        "samples": 124,
+        "missing": 0,
+        "negative_samples": 0,
+        "p50": 301514752.0,
+        "p95": 301563904.0,
+        "p99": 301563904.0,
+        "maximum": 301563904.0
+      },
+      "minimum_memory_available_bytes": 5082931200.0,
+      "minimum_free_disk_ratio": 0.2919669981978435,
+      "error_samples": 0,
+      "gpu_statuses": [
+        "NOT_AVAILABLE"
+      ],
+      "container_statuses": [
+        "NOT_REQUESTED"
+      ],
+      "scope": "local /proc namespace and output filesystem; remote VPS requires companion sampler"
+    },
+    "resource_limits": "Local pytest process includes other test/model allocations; not VPS RAM or standalone CLI RSS"
+  },
+  "gpu_readiness": {
+    "run_id": "acceptance-gpu-readiness",
+    "status": "NOT_RUN",
+    "reason": "GPU_NOT_AVAILABLE"
+  },
+  "remaining": [
+    "Execute real Spark runner on disposable VPS/CI and retain evidence",
+    "Run nominal counts for 2 hours and 24-hour soak separately",
+    "Run cold/warm real image/CUDA benchmark on user GPU",
+    "Confirm versioned SLO thresholds before formal acceptance",
+    "Live collector -> image Kafka/GPU worker -> forecast/API traces and HF readback remain separate gates"
+  ],
+  "deployment": {
+    "vps_changed": false,
+    "gpu_used": false,
+    "slo_acceptance": "NOT_RUN",
+    "g2_closed": false,
+    "ci_spark_script_execution_verified_in_this_turn": false
+  },
+  "source_sha256": {
+    "config/benchmark-28.json": "2e9266cf45a34ba92844f26034a15d40a7d5427a1f35cdf89528dc6ac5453160",
+    "config/acceptance-28.json": "1e4ed9985e3b6c6242bcb1130703daeb1690e4a33db84b80f91bc4f1ad158d7c",
+    "src/traffic_platform/acceptance.py": "0a6f037eca419cc09a2aaf51060c70624dbe0e854b2e86f3680e05bff222a0db",
+    "src/traffic_platform/acceptance_cli.py": "f71fc22f96a39a1bf79e7af4c4d97061353bcbd45b86f3483f701d287b56bb14",
+    "src/traffic_platform/acceptance_metrics.py": "68523fc3f1fc4da5057fbbe7ffe78d0e880c2f6a443594af7065b5bab3995c1b",
+    "tests/test_acceptance.py": "820053bd402e5c523f85b5d7b1cfc1ed297fe6c94417a93ec386525f29f1be50",
+    "scripts/counts_load_check.py": "280138af0aae2f0b1967c336fc21f7e309d0b93a662fd23522749b4540522a93",
+    "scripts/acceptance/benchmark.py": "61737f4f4eaf216bd87dca442913a1c58bcde08856c7da5303bd93150f9fa24e",
+    "scripts/acceptance/sample_resources.py": "50bbe7fc0a701285322b39d5261e103f5459fa16031be769bcea93c806beb3ed",
+    "scripts/acceptance/vps_counts.sh": "a68559cbb043809021fab99e5768903307199c4930b35e464423ff18ad5834d7",
+    ".github/workflows/validate.yml": "0210f6425a543aa207940f42a1179b2bf69b1dff3345cf412f5bdae761602841"
+  },
+  "evidence_sha256": {
+    "data/validation/acceptance-harness-20261209/acceptance-counts-plan/backlog.csv": "62ddde01ad8a1da3db6a7a0f6cac603d48cf58bd768084d438c9bee8c1de10d0",
+    "data/validation/acceptance-harness-20261209/acceptance-counts-plan/correctness.json": "a050f9630e2cb379e773d1323e4cbf32bf3093fb45b500487843b1949e316a05",
+    "data/validation/acceptance-harness-20261209/acceptance-counts-plan/coverage.json": "a050f9630e2cb379e773d1323e4cbf32bf3093fb45b500487843b1949e316a05",
+    "data/validation/acceptance-harness-20261209/acceptance-counts-plan/latency.json": "a050f9630e2cb379e773d1323e4cbf32bf3093fb45b500487843b1949e316a05",
+    "data/validation/acceptance-harness-20261209/acceptance-counts-plan/resources.csv": "1ef5626e6d4f8269a80a965d987ad273547e88dd789117b76b01a8f2b614bfef",
+    "data/validation/acceptance-harness-20261209/acceptance-counts-plan/result.json": "a050f9630e2cb379e773d1323e4cbf32bf3093fb45b500487843b1949e316a05",
+    "data/validation/acceptance-harness-20261209/acceptance-counts-plan/run_manifest.json": "2c18eaf96db083409089703c3ecaccafd05f536ccaeb064a4094ae8dbdde7408",
+    "data/validation/acceptance-harness-20261209/acceptance-counts-plan/summary.md": "2e5ec930073eb294c06261144c4343b7d23dc52d719be54fe589719f3206cd94",
+    "data/validation/acceptance-harness-20261209/acceptance-gpu-readiness/backlog.csv": "62ddde01ad8a1da3db6a7a0f6cac603d48cf58bd768084d438c9bee8c1de10d0",
+    "data/validation/acceptance-harness-20261209/acceptance-gpu-readiness/correctness.json": "60ddd423b5fd8c8969ba4f6dd83bdc828f1d583fb0518fdee6d0e22f1dd1f4c5",
+    "data/validation/acceptance-harness-20261209/acceptance-gpu-readiness/coverage.json": "60ddd423b5fd8c8969ba4f6dd83bdc828f1d583fb0518fdee6d0e22f1dd1f4c5",
+    "data/validation/acceptance-harness-20261209/acceptance-gpu-readiness/latency.json": "60ddd423b5fd8c8969ba4f6dd83bdc828f1d583fb0518fdee6d0e22f1dd1f4c5",
+    "data/validation/acceptance-harness-20261209/acceptance-gpu-readiness/resources.csv": "1ef5626e6d4f8269a80a965d987ad273547e88dd789117b76b01a8f2b614bfef",
+    "data/validation/acceptance-harness-20261209/acceptance-gpu-readiness/result.json": "60ddd423b5fd8c8969ba4f6dd83bdc828f1d583fb0518fdee6d0e22f1dd1f4c5",
+    "data/validation/acceptance-harness-20261209/acceptance-gpu-readiness/run_manifest.json": "7ea598f5de6ed232d71f3be11b9699fcfbf743e9a8908f8e4dbadba643ecf500",
+    "data/validation/acceptance-harness-20261209/acceptance-gpu-readiness/summary.md": "bfa7965aecdc4cbab462f3065f794327fd46ea375f07d6f52bf93fac44a82289",
+    "data/validation/acceptance-harness-20261209/counts-28-13s-reference/backlog.csv": "db8ceaaa7034c37ea93cc2d455d985d42ccb73410d8f6bf4846662ace5cdee94",
+    "data/validation/acceptance-harness-20261209/counts-28-13s-reference/backlog_summary.json": "dced239011fe9a2f10f4554c4756908e9d2ac1391beb4fb7f77426bec752ca85",
+    "data/validation/acceptance-harness-20261209/counts-28-13s-reference/correctness.json": "cf9cb8d94a3615e748d1689aea0e52e96df82f22b5cf149b867d24c3b0845c9e",
+    "data/validation/acceptance-harness-20261209/counts-28-13s-reference/coverage.json": "5ff1ad9156a35810af3f04ba7a5b558e53675d1d9e2aec2d2c7db4374aa884ab",
+    "data/validation/acceptance-harness-20261209/counts-28-13s-reference/latency.json": "bcbb10a9f7ddcc42bc972bcbd5cfa8d0424d10359f5816493d8b93522c13f066",
+    "data/validation/acceptance-harness-20261209/counts-28-13s-reference/resources.csv": "cd42ba692c91f98fee898d220c14d7d81ebb34c925855cf0d02a4a67c18dc344",
+    "data/validation/acceptance-harness-20261209/counts-28-13s-reference/resources_summary.json": "962b1797c6b9c9fc415aa5a41b7e8a270fbbb3716d6b56f30ffa02006c687a04",
+    "data/validation/acceptance-harness-20261209/counts-28-13s-reference/run_manifest.json": "743267acc2ee233abf55b1751c04b3294e3795cef74424d2d9919c4e06f4aae2",
+    "data/validation/acceptance-harness-20261209/host-sampler-smoke/resource_manifest.json": "6b906933ae313e2b8a9fe1db2118184a927462e0f4d52e25ca6e0a061577a739",
+    "data/validation/acceptance-harness-20261209/host-sampler-smoke/resources.csv": "b27f48687a7a9952841f62ac0b1de13dcdae49ce5670e0344d976691a3f1bca3",
+    "data/validation/acceptance-harness-20261209/tests-final.xml": "07265b40f4da59cb401628ca3d7ee9b6a7d2998d061bbff978d057f982f55e8f",
+    "data/validation/acceptance-harness-20261209/tests.xml": "83a44481359f39509dbb1523edd4a13548a12b06f54b1507e69fa0134b5104b1"
+  }
+}

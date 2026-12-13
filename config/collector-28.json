@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "collector_id": "hcm-28-13s-v1",
+  "cohort_manifest": "config/cameras/cohort-28.json",
+  "cohort_id": "3b200c833863f1681d12940e69c49fd5b0f66b8b98dd3ebeda0577f0357c3936",
+  "capture_interval_seconds": 13,
+  "aggregation_window_seconds": 60,
+  "endpoint": "https://giaothong.hochiminhcity.gov.vn/render/ImageHandler.ashx",
+  "bucket_uri": "hf://buckets/ericng17/144node_hcm_traffic",
+  "object_prefix": "traffic-platform/28cam/v1",
+  "workers": 8,
+  "request_timeout_seconds": 8,
+  "max_image_bytes": 5242880,
+  "max_pending_bytes": 134217728,
+  "max_pending_images": 4096,
+  "retry_seconds": 15
+}

@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "purpose": "Historical source revisions; not a live crawler registry",
+  "inventory_complete": true,
+  "sources": {
+    "ericng17/hcm_traffic_snapshots": {
+      "representation": "raw",
+      "include": "*.jpg",
+      "filename_regex": "(?:snapshots/)?(?P<camera>[0-9a-f]{24})/(?P<timestamp>\\d{8}_\\d{6})\\.jpg",
+      "timestamp_format": "%Y%m%d_%H%M%S",
+      "revision": "5496d3700be17aea3bce11ffd5d9ab54b9f9097a",
+      "inventory_complete": true,
+      "inventory_images": 270943,
+      "inventory_scope": "complete frozen campaign inventory; not current mutable source heads"
+    },
+    "ericng17/hcm_traffic_snapshots2": {
+      "representation": "raw",
+      "include": "*.jpg",
+      "filename_regex": "(?:snapshots/)?(?P<camera>[0-9a-f]{24})/(?P<timestamp>\\d{8}_\\d{6})\\.jpg",
+      "timestamp_format": "%Y%m%d_%H%M%S",
+      "revision": "d7ba6fc69cb50aee6143972458c20b7e8ce9eb0f",
+      "inventory_complete": true,
+      "inventory_images": 270705,
+      "inventory_scope": "complete frozen campaign inventory; not current mutable source heads"
+    },
+    "ericng17/hcm_traffic_snapshots3": {
+      "representation": "raw",
+      "include": "*.jpg",
+      "filename_regex": "(?:snapshots/)?(?P<camera>[0-9a-f]{24})/(?P<timestamp>\\d{8}_\\d{6})\\.jpg",
+      "timestamp_format": "%Y%m%d_%H%M%S",
+      "revision": "61fbd6408bc9d3f9d2e7d9db34b1d0f32ac85ae1",
+      "inventory_complete": true,
+      "inventory_images": 250527,
+      "inventory_scope": "complete frozen campaign inventory; not current mutable source heads"
+    },
+    "ericng17/hcm_traffic_snapshots4": {
+      "representation": "raw",
+      "include": "*.jpg",
+      "filename_regex": "(?:snapshots/)?(?P<camera>[0-9a-f]{24})/(?P<timestamp>\\d{8}_\\d{6})\\.jpg",
+      "timestamp_format": "%Y%m%d_%H%M%S",
+      "revision": "8bc5f43c4ebf9e0dc284b42b54d0d4851774dbee",
+      "inventory_complete": true,
+      "inventory_images": 271628,
+      "inventory_scope": "complete frozen campaign inventory; not current mutable source heads"
+    },
+    "ericng17/hcm_traffic_snapshots5": {
+      "representation": "raw",
+      "include": "*.jpg",
+      "filename_regex": "(?:snapshots/)?(?P<camera>[0-9a-f]{24})/(?P<timestamp>\\d{8}_\\d{6})\\.jpg",
+      "timestamp_format": "%Y%m%d_%H%M%S",
+      "revision": "31f7c4fa007ffa4626fa2cec307433b4d4faa1fe",
+      "inventory_complete": true,
+      "inventory_images": 270690,
+      "inventory_scope": "complete frozen campaign inventory; not current mutable source heads"
+    },
+    "ericng17/hcm_traffic_snapshots6": {
+      "representation": "raw",
+      "include": "*.jpg",
+      "filename_regex": "(?:snapshots/)?(?P<camera>[0-9a-f]{24})/(?P<timestamp>\\d{8}_\\d{6})\\.jpg",
+      "timestamp_format": "%Y%m%d_%H%M%S",
+      "revision": "2ab8e9a4c248322452b5524a39fe52fad0fa667b",
+      "inventory_complete": true,
+      "inventory_images": 271422,
+      "inventory_scope": "complete frozen campaign inventory; not current mutable source heads"
+    },
+    "ericng17/hcm_traffic_snapshots7": {
+      "representation": "raw",
+      "include": "*.jpg",
+      "filename_regex": "(?:snapshots/)?(?P<camera>[0-9a-f]{24})/(?P<timestamp>\\d{8}_\\d{6})\\.jpg",
+      "timestamp_format": "%Y%m%d_%H%M%S",
+      "revision": "587a971ccb3bf1d6eec51fe40871a565986a77f5",
+      "inventory_complete": true,
+      "inventory_images": 270084,
+      "inventory_scope": "complete frozen campaign inventory; not current mutable source heads"
+    },
+    "ericng17/hcm_traffic_snapshots8": {
+      "representation": "raw",
+      "include": "*.jpg",
+      "filename_regex": "(?:snapshots/)?(?P<camera>[0-9a-f]{24})/(?P<timestamp>\\d{8}_\\d{6})\\.jpg",
+      "timestamp_format": "%Y%m%d_%H%M%S",
+      "revision": "218286a14e12c627951b2454613f321f8130c4a7",
+      "inventory_complete": true,
+      "inventory_images": 272962,
+      "inventory_scope": "complete frozen campaign inventory; not current mutable source heads"
+    },
+    "ericng17/hcm_traffic_snapshots9": {
+      "representation": "raw",
+      "include": "*.jpg",
+      "filename_regex": "(?:snapshots/)?(?P<camera>[0-9a-f]{24})/(?P<timestamp>\\d{8}_\\d{6})\\.jpg",
+      "timestamp_format": "%Y%m%d_%H%M%S",
+      "revision": "28631dc7e198e9c9c6d00bdd7ecfd052df326a0d",
+      "inventory_complete": true,
+      "inventory_images": 126170,
+      "inventory_scope": "complete frozen campaign inventory; not current mutable source heads"
+    },
+    "ericng17/hcm_traffic_snapshots10": {
+      "revision": "055904bf88b418fca17c12fd6244764e102f162d",
+      "representation": "raw",
+      "inventory_complete": true,
+      "revision_evidence": "Pinned inference campaign source manifest; full 269726-image inventory committed to PostgreSQL",
+      "inventory_images": 269726,
+      "inventory_scope": "complete frozen campaign inventory; not current mutable source heads"
+    }
+  },
+  "inventory_scope": "complete frozen campaign inventory; not current mutable source heads",
+  "inventory_id": "fdadbf42e33507822e9ba52f49094122dd451e13e0d0f056ddda424ce0dc1c5a",
+  "inventory_evidence": "docs/baselines/image-inventory-20261209.json",
+  "storage_mode": "reference",
+  "managed_public_bronze": {
+    "bucket_uri": "hf://buckets/ericng17/traffic-lake-28-public",
+    "history_id": "6adb468913e3d293602b65b5339ecdacdb080552b8d5fc4c9a6f8e824084739d",
+    "recovery_sha256": "659d3219538482306c332968da71f094f6f61de3a2a5026eb7979b4868e30aa1",
+    "scope": "frozen campaign; backfill lane",
+    "evidence": "docs/baselines/history-28-20261210.json"
+  }
+}

@@ -4,6 +4,7 @@ import time
 from pathlib import Path
 
 from .contracts import canonical
+from . import lake_receipts as receipts
 
 
 def retire(store, settings, apply=False, max_minutes=100):
@@ -19,20 +20,24 @@ def retire(store, settings, apply=False, max_minutes=100):
         for row in candidates:
             key = (settings.lane, row['camera_id'], row['detector_id'], row['minute_end'])
             conn.execute('SELECT pg_advisory_xact_lock(hashtext(%s))', ('minute:' + canonical(key),))
-            features = conn.execute("SELECT m.lake_commit_id FROM minute_features m JOIN lake_commits k "
-                                    "ON m.lake_commit_id=k.commit_id WHERE m.lane=%s AND m.camera_id=%s "
-                                    "AND m.detector_id=%s AND m.minute_end=%s AND k.state='COMMITTED'",
+            features = conn.execute("SELECT * FROM minute_features WHERE lane=%s AND camera_id=%s "
+                                    "AND detector_id=%s AND minute_end=%s",
                                     key).fetchone()
             if not features or conn.execute('SELECT 1 FROM dirty_minutes WHERE lane=%s AND camera_id=%s '
                                             'AND detector_id=%s AND minute_end=%s', key).fetchone():
                 continue
-            counts = conn.execute("SELECT c.event_id,c.image_id FROM count_events c JOIN lake_commits k "
-                                  "ON c.lake_commit_id=k.commit_id WHERE c.lane=%s AND c.camera_id=%s "
-                                  "AND c.detector_id=%s AND c.minute_end=%s AND k.state='COMMITTED' "
-                                  "AND c.created_at<now()-(%s*interval '1 hour')", (*key, settings.lake_hot_hours)).fetchall()
+            silver = receipts.get(conn, settings.lake_bucket_uri, 'minute_features', settings.lane, features)
+            gold = receipts.get(conn, settings.lake_bucket_uri, 'minute_series_v1', settings.lane, features)
+            if not silver or not gold:
+                continue
+            counts = conn.execute("SELECT c.event_id,c.image_id FROM count_events c "
+                                  "WHERE c.lane=%s AND c.camera_id=%s AND c.detector_id=%s AND c.minute_end=%s "
+                                  "AND c.created_at<now()-(%s*interval '1 hour') AND " +
+                                  receipts.exists_sql('counts', 'c'),
+                                  (*key, settings.lake_hot_hours, settings.lake_bucket_uri)).fetchall()
             total = conn.execute('SELECT count(*) AS n FROM count_events WHERE lane=%s AND camera_id=%s '
                                  'AND detector_id=%s AND minute_end=%s', key).fetchone()['n']
-            if not counts or len(counts) != total:
+            if not counts or len(counts) != total or features['revision'] != total:
                 continue
             report['eligible_minutes'] += 1
             report['raw_rows'] += total
@@ -40,7 +45,7 @@ def retire(store, settings, apply=False, max_minutes=100):
                 continue
             conn.execute('INSERT INTO lake_sealed_minutes(lane,camera_id,detector_id,minute_end,observations,'
                          'feature_commit_id) VALUES(%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING',
-                         (*key, total, features['lake_commit_id']))
+                         (*key, total, gold['commit_id']))
             event_ids = ['count:' + r['event_id'] for r in counts]
             # Count outbox payload is identical to the immutable raw event which is already committed remotely.
             count_deleted = conn.execute('DELETE FROM outbox WHERE lane=%s AND event_id=ANY(%s) '
@@ -48,22 +53,30 @@ def retire(store, settings, apply=False, max_minutes=100):
                                          (settings.lane, event_ids)).fetchall()
             # An image delivery is removed only when its Bronze manifest is committed as well.
             image_ids = ['image:' + r['image_id'] for r in counts]
-            images_deleted = conn.execute("DELETE FROM outbox o USING lake_commits k WHERE o.lane=%s "
+            images_deleted = conn.execute("DELETE FROM outbox o WHERE o.lane=%s "
                                           "AND o.event_id=ANY(%s) AND o.sent_at IS NOT NULL "
-                                          "AND o.lake_commit_id=k.commit_id AND k.state='COMMITTED' "
-                                          "RETURNING o.event_id", (settings.lane, image_ids)).fetchall()
+                                          "AND " + receipts.exists_sql('image_manifests', 'o') +
+                                          " RETURNING o.event_id",
+                                          (settings.lane, image_ids, settings.lake_bucket_uri)).fetchall()
             report['outbox_rows'] += len(count_deleted) + len(images_deleted)
             conn.execute('DELETE FROM count_events WHERE lane=%s AND camera_id=%s AND detector_id=%s '
                          'AND minute_end=%s', key)
+            receipts.forget(conn, 'counts', settings.lane, counts)
+            deleted_ids = {r['event_id'] for r in images_deleted}
+            receipts.forget(conn, 'image_manifests', settings.lane,
+                            [r for r in counts if 'image:' + r['image_id'] in deleted_ids])
         # Preserve latest forecast per deployment; only drop old results once both remote datasets exist.
         if apply:
-            removed = conn.execute("""DELETE FROM forecasts f USING lake_commits r,lake_commits i
-              WHERE f.lane=%s AND f.lake_commit_id=r.commit_id AND f.lake_input_commit_id=i.commit_id
-                AND r.state='COMMITTED' AND i.state='COMMITTED'
+            removed = conn.execute("""DELETE FROM forecasts f WHERE f.lane=%s
                 AND f.issued_at<now()-(%s*interval '1 hour')
                 AND f.origin<(SELECT max(origin) FROM forecasts n WHERE n.deployment_id=f.deployment_id)
-              RETURNING f.deployment_id,f.origin""", (settings.lane, settings.lake_hot_hours)).fetchall()
+                AND """ + receipts.exists_sql('forecasts', 'f') + ' AND ' +
+                receipts.exists_sql('forecast_inputs', 'f') + ' RETURNING f.deployment_id,f.origin',
+                (settings.lane, settings.lake_hot_hours, settings.lake_bucket_uri,
+                 settings.lake_bucket_uri)).fetchall()
             report['forecast_rows'] = len(removed)
+            for dataset in ('forecasts', 'forecast_inputs'):
+                receipts.forget(conn, dataset, settings.lane, removed)
         pending = conn.execute("SELECT manifest FROM lake_commits WHERE state='PENDING'").fetchall()
         protected = {o['sha256'] for p in pending for o in p['manifest']['add']}
         objects = conn.execute("SELECT sha256,metadata FROM lake_objects WHERE verified_at IS NOT NULL").fetchall()

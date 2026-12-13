@@ -1,28 +1,30 @@
 # Traffic Platform
 
 Hạ tầng từ ảnh giao thông trên Hugging Face đến counts, chuỗi thời gian và API dự báo.
-Repo độc lập, dùng lại các kiến trúc STGCN, DCRNN, Graph WaveNet của khóa luận.
+Đây là repository chính của hệ thống: ingestion, data lake, inference, forecasting, API,
+triển khai và nghiệm thu. Dùng lại các kiến trúc STGCN, DCRNN, Graph WaveNet của khóa luận.
 
 Đã kiểm chứng trên VPS 2 vCPU / 4 GB: luồng fixture 144 camera và STGCN/DCRNN thật 28 camera.
 Xem [runbook VPS đang phục vụ](docs/VPS_RUNBOOK.md) và [kết quả kiểm chứng](docs/VALIDATION.md).
 Data lake: [thiết kế](docs/DATA_LAKE_DESIGN.md) và [triển khai/vận hành](docs/DATA_LAKE_RUNBOOK.md).
 Không phụ thuộc đường dẫn hoặc môi trường Python của repo huấn luyện.
 
-## Bức tranh tổng thể
+## Kế hoạch hoàn thiện
 
-Thiết kế mục tiêu: Bronze lưu ảnh gốc; Silver lưu counts từng ảnh; Gold lưu chuỗi phút
-phục vụ model, forecast và tensor đầu vào. Các bước validate/ROI/YOLO/Spark là compute tạo ra dữ liệu.
+[Kế hoạch triển khai và nghiệm thu đầy đủ](docs/IMPLEMENTATION_PLAN.md): luồng ảnh thật 28 camera,
+Bronze/Silver/Gold, GPU/Spark/forecast/API, backfill và dataset, kiểm thử sự cố, scale 144 camera,
+demo và báo cáo theo khung 30 ngày. `traffic-platform` là thư mục chính cho toàn bộ công việc.
 
-![Kiến trúc logic theo Bronze, Silver và Gold](docs/diagrams/medallion-overview.svg)
+## Kiến trúc Production
 
-Xem [sơ đồ và giải thích kiến trúc](docs/ARCHITECTURE.md),
-[sơ đồ deployment hiện tại](docs/diagrams/current-deployment.svg),
-[mã Mermaid mục tiêu](docs/diagrams/medallion-overview.mmd) và
-[mã Mermaid deployment](docs/diagrams/current-deployment.mmd).
+Bronze lưu ảnh gốc và metadata; Silver lưu counts từng ảnh; Gold lưu chuỗi phút phục vụ model,
+forecasts và tensor đầu vào. Kafka vận chuyển sự kiện, GPU workers xử lý ảnh, Spark xử lý chuỗi
+thời gian, PostgreSQL phục vụ dữ liệu nóng/catalog và HF lưu dữ liệu bền vững.
 
-Implementation hiện tại vẫn lưu `minute_features` ở Silver; chuyển sang Gold cần migration/version.
-Nguồn crawl mới và GPU YOLO 144 camera chưa nối vào deployment. Luồng đã kiểm chứng dùng counts lịch sử
-28 camera; dự báo đọc PostgreSQL và hoạt động độc lập với lịch đồng bộ HF 15 phút.
+![Kiến trúc Production của Traffic Platform](docs/diagrams/production-architecture.svg)
+
+[Sơ đồ và mô tả kiến trúc](docs/ARCHITECTURE.md) ·
+[Mã Mermaid](docs/diagrams/production-architecture.mmd)
 
 VPS CPU chạy Kafka, PostgreSQL, Spark và API. GPU server chạy YOLO, đọc ảnh trực tiếp từ HF.
 Laptop dùng để phát triển và chạy unit tests; không cần chạy Spark trên laptop.
@@ -110,7 +112,99 @@ traffic-platform import-counts --parquet /path/to/committed-counts.parquet \
 Lệnh queue counts vào outbox; dispatcher và Spark xử lý tiếp. Không inference lại ảnh đã có counts.
 Không import toàn bộ thư mục chứa nhiều retry attempts cho cùng ảnh.
 
+## Khôi phục artifacts 28 camera từ clone mới
+
+Nguồn, commit SHA, kích thước và SHA256 của toàn bộ 13 files được pin trong
+[`config/artifacts-28.json`](config/artifacts-28.json). Bao gồm dataset, graph, ROI,
+counting policy, YOLO weights và checkpoints thật STGCN/DCRNN/Graph WaveNet.
+Graph dùng bản walking Gaussian kNN4 hiện có; cấu hình nghiệm thu chốt 13 giây/ảnh/camera,
+aggregate mean counts theo cửa sổ phút UTC. Việc khôi phục không khởi chạy ingestion hoặc GPU.
+
+Chạy từ thư mục gốc của clone. Cần Python 3.12, `uv`, kết nối HF và tài khoản/token Read có quyền
+đọc private dataset `ericng17/traffic-inference-backup` cho detector/ROI/graph.
+Ba kho checkpoint forecast và archive dataset là public. Đăng nhập bằng HF CLI hoặc cung cấp
+`HF_TOKEN` qua secret manager/môi trường; không lưu token trong manifest hay Git.
+
+```bash
+uv sync --frozen --extra forecast
+uv run --frozen --extra forecast hf auth login
+uv run --frozen --extra forecast traffic-platform restore-artifacts --plan
+uv run --frozen --extra forecast traffic-platform restore-artifacts \
+  --output data/validation/artifact-recovery.json
+uv run --frozen --extra forecast python scripts/acceptance/verify_baseline.py \
+  --output data/validation/artifact-verification.json
+```
+
+Recovery tải đúng revision đã pin, kiểm checksum toàn source rồi chỉ đọc members đã chỉ định
+trong ZIP/TAR. Từng file được kiểm kích thước/SHA256 trước khi đặt vào `artifacts/`.
+Retry giữ các file đã đúng và chỉ khôi phục phần thiếu. File local khác checksum gây lỗi;
+hãy kiểm tra/di chuyển file đó trước khi chạy lại. Cache tải mặc định ở `artifacts/_recovery_cache`;
+dùng `--cache-dir /path/to/cache` để đổi. `--plan` chỉ kiểm kê, không tải hoặc ghi artifacts.
+
+Verifier đối chiếu camera/node order, ROI đã duyệt, graph, detector policy và nạp cả ba checkpoint.
+Graph nguồn float64 được so với bản cast float32 đã lưu trong dataset huấn luyện.
+Các kiểm tra integrity vẫn hoạt động khi Python chạy với `-O`.
+
+Sau recovery, tạo bundle bằng `export-bundle` như hướng dẫn trên, ví dụ Graph WaveNet:
+
+```bash
+uv run --frozen --extra forecast traffic-platform export-bundle \
+  --dataset artifacts/datasets/yolov8-28cam-1min-v1 \
+  --checkpoint artifacts/checkpoints/graphwavenet-28/best.pt --kind graphwavenet \
+  --detector-id yolov8-counting-097a040c-roi63e87011-v1 \
+  --bootstrap-at 2026-11-30T04:49:00Z --output artifacts/graphwavenet-28
+uv run --frozen --extra forecast python scripts/acceptance/verify_baseline.py \
+  --bundle artifacts/graphwavenet-28
+```
+
+Detector ID trên dành cho counts lịch sử đã kiểm chứng. Cần nghiệm thu parity trên GPU
+trước khi bind counts YOLO mới vào bundle đó. CPU smoke không thay thế nghiệm thu GPU/live E2E.
+
+## Collector 28 camera
+
+Operational backup mã hóa lên HF Bucket public và quy trình restore nằm trong
+[runbook backup](docs/BACKUP_RUNBOOK.md). Khóa giải mã giữ ngoài VPS; các file cấu hình/secrets
+chỉ nằm bên trong ciphertext.
+
+Crawler chạy độc lập trên server hiện có được hỗ trợ bởi `crawler.py`: spool SQLite/file bền vững,
+upload có readback vào `ericng17/28node_hcm_traffic`, rồi gửi metadata qua API để ghi index
+PostgreSQL và outbox cùng transaction. Config hỗ trợ roster khác số node; xem
+[runbook crawler](docs/CRAWLER_RUNBOOK.md). Không chạy trùng với collector PostgreSQL bên dưới.
+
+Metadata ảnh lịch sử và lookup index PostgreSQL có [runbook riêng](docs/IMAGE_INVENTORY_RUNBOOK.md):
+đối soát source manifests/counts đã pin, xuất Bronze, tra camera/thời gian và nối về counts gốc.
+`lake_image_index` lưu từng ảnh trong PostgreSQL; chế độ `reference` khôi phục từ manifests
+HF đã pin và không cần upload thêm bản copy khi private quota đã hết.
+Index ảnh là chức năng riêng với metadata của dataset tensor dùng để train.
+
+Counts lịch sử 28 camera đã được đưa vào managed Silver và aggregate thành Gold
+`minute_series_v1`: **2.544.857 observations, 729.716 camera-phút**. Đã restore vào
+catalog/cache trống, kiểm từng count/provenance và đối soát Gold bằng oracle từ Silver.
+VPS chọn lake reader Gold; index ảnh PostgreSQL giữ nguyên scope. Xem
+[baseline triển khai](docs/baselines/history-28-20261210.json) và
+[quy trình cold import](docs/DATA_LAKE_RUNBOOK.md).
+
+Đã có collector theo lịch 13 giây, spool/ledger PostgreSQL, upload HF được readback và
+kiểm tra SHA256 trước khi ghi ready metadata vào outbox. Dispatcher giữ Kafka receipt
+cùng transaction để restart/retention không làm nguồn publish lại. Minute aggregation
+vẫn dùng cửa sổ UTC 60 giây, mean valid image counts.
+
+Xem [runbook collector](docs/COLLECTOR_RUNBOOK.md) để probe nguồn, chạy profile `collector`,
+đối soát theo camera/time range và phục hồi. Mã đã kiểm thử cục bộ; deployment/throughput
+HF thật của bước này chưa nghiệm thu.
+
 ## Kiểm thử nhẹ trên laptop
+
+Harness counts/ảnh-GPU và cách thu coverage, latency, backlog, tài nguyên nằm trong
+[runbook acceptance](docs/ACCEPTANCE_RUNBOOK.md). Workload mặc định đọc từ config: 28 camera,
+13 giây, UTC minute 60 giây. Chạy thử kế hoạch không phát dữ liệu:
+
+```bash
+uv run --frozen python scripts/acceptance/benchmark.py
+```
+
+Thêm `--execute` để chạy benchmark trên stack backfill đã chuẩn bị. `PASS` của counts
+không thay cho nghiệm thu ảnh/GPU/live; thiếu GPU được ghi `NOT_RUN`.
 
 ```bash
 uv sync --frozen --extra dev --extra forecast
