@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-14T18:44:52.408074+00:00",
+  "scope": "Implementation of new-image inference to Silver counts and Gold minute_series_v1; no production inference activated",
+  "implementation": "READY_FOR_GPU_DEPLOYMENT",
+  "live_gpu_acceptance": "NOT_RUN",
+  "blocker": "GPU SSH host not yet supplied; earlier RunPod direct SSH endpoints refused connection; no billed Pod started",
+  "vps_observation": {
+    "at": "2026-12-14T18:04:36Z",
+    "image_records": 93154,
+    "bronze_pointers": 91603,
+    "image_count_records": 0,
+    "spark": "running",
+    "dispatch": "running",
+    "crawler": "running",
+    "retention_apply": false,
+    "production_mutations_this_task": false
+  },
+  "verification": {
+    "tests_passed": 55,
+    "tests_skipped": 1,
+    "skipped_scope": "Real Spark integration is configured for VPS/CI; laptop test uses golden aggregate rows",
+    "test_database": "isolated PostgreSQL 17 traffic_live_counts_test, localhost:57439, tmpfs",
+    "junit": "data/validation/live-counts-20261215/tests.xml",
+    "junit_sha256": "44df4f9663e45106c9810c346697d50dee76fdba18ee495f5cc65191c0706637",
+    "ruff": "PASS",
+    "compose_config": "PASS",
+    "historical_counts_reinferred": 0
+  },
+  "hf_source_probe": {
+    "state": "PASS",
+    "scope": "one real newly registered image, anonymous public transport/checksum/decode only",
+    "image_id": "f8d7cf1098a567eec0f2b1916db9d6d7893d209f0d4a509d7b26aea451cb59d6",
+    "camera_id": "662b5b271afb9c00172d9296",
+    "captured_at": "2026-12-14T18:43:29.955800+00:00",
+    "sha256": "917e8dcd284586a05bac640616d91f69eeb9802b0e59062a312011b9f2a32c74",
+    "image_size": [
+      512,
+      288
+    ],
+    "counts_published": 0,
+    "gpu_verified": false
+  },
+  "artifacts": {
+    "weights_sha256": "097a040cb0a61f0d5e6836a890640b63c15b833b43d756261b5a6ad7745c4412",
+    "roi_sha256": "63e87011b7c098151c7799f91ac67dfaeadb9ece7035550848345d17fdd7b5e9",
+    "preflight_verified": true,
+    "cohort_cameras": 28
+  },
+  "files": {
+    "src/traffic_platform/worker.py": "841c915b7009a21a48ad96f7e7f586c10814e432f1654d579b5a194324d1e764",
+    "src/traffic_platform/sources.py": "97cf208127fa37a2bb443396f9f33c4117f18987c72009a38234fccc49481e2d",
+    "src/traffic_platform/live_counts.py": "e2bbb8ca0225903140efc26461314e3f79fcb0b7bc08b6328663225206b099d4",
+    "src/traffic_platform/cli.py": "b9c66647f4baa1fca09f04565bea168a4b70ef1dc50a6c6dbe9b71e6b3c428cc",
+    "infra/Dockerfile": "0cc16808262d4a4cc736722d30f855a0eca9e85b8b8d841a51f2d427bf8a4557",
+    "infra/compose.worker.yaml": "9ee406168443e736cada96d57eda5386ceba38919fe84a0cf22190c5fa38e15f",
+    "infra/systemd/traffic-yolo.service": "eb1f4d153b303349ba0825d048fef7bbe12541c6bf274af21db9dea19942e631",
+    "infra/systemd/traffic-yolo-tunnel.service": "88a8bc9fbc1767424d8338ce749a6f4f6652a4cdd1b4599200613112a3c2a433",
+    "infra/worker-grants.sql": "685f0c35a6df443eab959de625e9e60aef2f295776df685add7a6000cb7441dd",
+    ".env.worker.example": "51efbd90edc96c15d46ce9e510ac52a8d3d3147073a3caa193e3ec2154a1460c",
+    "tests/test_worker.py": "ac839009c3e13838e66717279d5900ea7917581b655a802bafb5a8b4806a861b",
+    "tests/test_live_counts.py": "cf19cbbb566c636d3d8a7c5860d54e16f5bed0a6531496f227c60458eced5ee8",
+    ".gitignore": "328ee510d6ff2bec744b60fbb77bf49dc7b87af595f26b93dee3e31aa1dbe6c8"
+  },
+  "not_verified": [
+    "Actual YOLO GPU inference/throughput/VRAM",
+    "New live counts consumed by running Spark",
+    "New live Silver/Gold HF publish/readback with matching GPU report",
+    "Full registered image backlog catch-up; a recent-minute sample cannot prove this"
+  ]
+}

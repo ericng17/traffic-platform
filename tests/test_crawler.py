@@ -61,6 +61,42 @@ def state(spool, image_id):
     return dict(spool.db.execute('SELECT * FROM slots WHERE image_id=?', (image_id,)).fetchone())
 
 
+def test_batch_claims_are_bounded_and_ready_only_after_verified_upload(setup):
+    make, objects = setup
+    spool = make(upload_batch_images=2, upload_batch_bytes=8 * 1024**2)
+    rows = spool.plan()[:5]
+    for index, row in enumerate(rows):
+        spool.accept(row, jpeg(index), datetime.fromtimestamp(EPOCH + 1, timezone.utc))
+    crawler = Crawler(spool, objects)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        assert all(pool.map(lambda _: crawler.transfer_batch(), range(2)))
+    assert sum(state(spool, row['image_id'])['state'] == 'uploaded' for row in rows) == 4
+    assert sum(state(spool, row['image_id'])['state'] == 'captured' for row in rows) == 1
+    assert len(list(objects.root.rglob('*.jpg'))) == 4
+    assert crawler.inflight == set()
+
+
+def test_failed_batch_preserves_files_and_persists_stage_backoff(setup):
+    make, objects = setup
+    spool = make()
+    row = capture(spool)
+    objects.put_many_verified = lambda *_: (_ for _ in ()).throw(TimeoutError())
+    crawler = Crawler(spool, objects)
+    assert crawler.transfer_batch()
+    assert state(spool, row['image_id'])['state'] == 'captured'
+    assert spool.path(row['image_id']).exists()
+    assert not crawler.transfer_batch()
+    assert crawler.inflight == set()
+
+
+def test_xet_wrapped_auth_error_is_sanitized_and_slowed():
+    config, _ = load_config('config/crawler-28.json')
+    code, delay, permanent = retry_policy(ConnectionError(
+        'Network error: HTTP status client error (401 Unauthorized), domain: https://example.test/?token=secret'),
+        0, config)
+    assert code == 'HTTP_401' and delay >= 300 and not permanent
+
+
 def test_config_is_pinned_but_supports_144_nodes(tmp_path):
     config, nodes = load_config('config/crawler-28.json')
     assert len(nodes) == 28 and config['bucket_uri'] == 'hf://buckets/ericng17/28node_hcm_traffic'

@@ -42,6 +42,12 @@ def load_config(path):
     for key, (low, high) in limits.items():
         if type(config.get(key)) is not int or not low <= config[key] <= high:
             raise ValueError('INVALID_CRAWLER_LIMIT_' + key.upper())
+    for key, default, low, high in [('upload_batch_images', 32, 1, 128),
+                                   ('upload_batch_timeout_seconds', 180, 30, 1800),
+                                   ('upload_batch_bytes', 8 * 1024**2, config['max_image_bytes'], 64 * 1024**2)]:
+        config.setdefault(key, default)
+        if type(config[key]) is not int or not low <= config[key] <= high:
+            raise ValueError('INVALID_CRAWLER_LIMIT_' + key.upper())
     if (config['request_timeout_seconds'] >= config['capture_interval_seconds']
             or config['max_pending_bytes'] < config['max_image_bytes']):
         raise ValueError('INCONSISTENT_CRAWLER_LIMITS')

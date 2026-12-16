@@ -1,0 +1,188 @@
+{
+  "status": "gpu_training_started",
+  "full_training_run": true,
+  "gpu_checked": true,
+  "real_dataset_test_evaluated": false,
+  "upstream": {
+    "repository": "https://github.com/SYLan2019/DSTFGCN",
+    "commit": "85d8659ad04782611356a1a959dcbca07025a3b1",
+    "doi": "10.1016/j.neunet.2026.108989",
+    "files": {
+      "model/DSTFGCN.py": "68238b699ea067e1c515ecca5bcc1d20467924061a34302175ea7d28903f36c6",
+      "model/spatial_block.py": "fc06166cb6e488cf6188b84f4ec945c9a224482d5430d59a6ae882d0ed2392cf",
+      "model/temporal_block.py": "d21398e0fe82329926822756b1934791c624b7dc9560170c5194c709ee466566"
+    },
+    "source_vendored": false
+  },
+  "data": {
+    "dataset_id": "3ff01b6a916b9243ece0cff19eb44fac5b47626fa442a846bc3e8bf23cd0a081",
+    "graph_id": "f673bb1b47cea4d870599cb0239cfdefde19ddaa6445d21507004b838b00204f",
+    "shape": [
+      39650,
+      28,
+      4
+    ],
+    "windows": {
+      "train": 24616,
+      "validation": 4528,
+      "test": 4143
+    },
+    "undirected_edges": 64
+  },
+  "model": {
+    "parameters": 1714062,
+    "input_history_minutes": 60,
+    "output_horizon_minutes": 60,
+    "classes": 4
+  },
+  "checks": {
+    "reference_parity": {
+      "passed": true,
+      "commit": "85d8659ad04782611356a1a959dcbca07025a3b1",
+      "device": "cpu",
+      "forward_max_abs_error": 2.9802322387695312e-08,
+      "input_gradient_max_abs_error": 5.587935447692871e-09,
+      "mapped_state_entries": 63,
+      "torch": "2.6.0+cpu",
+      "note": "Original 12-step/single-target dimensions; parameter mapping; not forecast quality."
+    },
+    "real_data_cpu_preflight": {
+      "passed": true,
+      "steps": 2,
+      "output_shape": [
+        2,
+        60,
+        28,
+        4
+      ]
+    },
+    "real_data_cpu_smoke": {
+      "state": "smoke_complete",
+      "best_epoch": 1,
+      "best_validation_total_mae": 19.76987566266741,
+      "test_evaluated": false
+    },
+    "real_data_fixture_bundle": {
+      "passed": true,
+      "fixture": true,
+      "shape": [
+        60,
+        28,
+        4
+      ],
+      "smoke_production_export_blocked": true,
+      "model_id": "023af1d8167e1fe9762441988513a7cf99d99c5a279760e60eb41a0ffbd05bb4",
+      "checkpoint_sha256": "886e01e1a97920b55a6e58bfcc4e680814a0bc7a8ee4abe30e5a57ba1602b128",
+      "test_evaluated": false
+    },
+    "standalone_package_verify": true,
+    "standalone_package_smoke": {
+      "state": "smoke_complete",
+      "best_epoch": 1,
+      "best_validation_total_mae": 19.76987566266741,
+      "test_evaluated": false
+    },
+    "pytest": {
+      "passed": 100,
+      "skipped": 91,
+      "failures": 0,
+      "errors": 0,
+      "excluded": [
+        "tests/test_crawler_ui.py: 9 unrelated TestClient tests hung in current environment"
+      ],
+      "command": "PYTHONPATH=src .venv/bin/python -m pytest -q --ignore=tests/test_crawler_ui.py"
+    },
+    "ruff": "passed",
+    "compileall": "passed",
+    "shell_syntax": "passed",
+    "gpu_operations_tests": {
+      "passed": 7,
+      "failures": 0
+    },
+    "post_deployment_targeted_tests": {
+      "passed": 26,
+      "failures": 0
+    }
+  },
+  "source_sha256": {
+    "scripts/train_dstfgcn.py": "68de363fb3af9022ca07a23839d6bf4c4618f502a7296ce670f8143b322af472",
+    "src/traffic_platform/models/dstfgcn.py": "350e97b1034bf7314a578cd790f32187a2804625d31cb2f68ed84f599714dc78",
+    "src/traffic_platform/training/__init__.py": "d713b6061b6549f53619aba9218644c5900a850e26584a60a9e388490c9702a6",
+    "src/traffic_platform/training/common.py": "6c86d749ab3e15bcf5a833f7dad9346e2f500e80e1a430e389f308f3ad33bf47",
+    "src/traffic_platform/training/data.py": "45aa3f059a60efc1d1c2a6bcb002203e3a5924890d928356be0bcd05685673ea",
+    "src/traffic_platform/training/dstfgcn.py": "9bfdcdec14aecc3325d0aad45d818ca685ba38e8cc13bb6b0120937e04494d9c",
+    "src/traffic_platform/training/engine.py": "26d8647c5bdcf98590d9bd3c60386fd3570efe4cf9fd3f6567c2147c6cef74cd",
+    "src/traffic_platform/training/metrics.py": "f01db6d8305ae8a34de2404c13cd7df3796790b45c19ae658de993e7e69b480c",
+    "src/traffic_platform/training/packaging.py": "fd9682be06f178361ad1af15b53683881dd9ea904c91e982d4129ef2b55fdaf7"
+  },
+  "gpu_package": {
+    "path": "artifacts/packages/dstfgcn-28-gpu-ready.zip",
+    "bytes": 14072530,
+    "sha256": "f5b2fbf55db953def65a13473604d527edaa5384f7306b162869baa65fc770f5"
+  },
+  "limits": [
+    "Full training is in progress; final test quality is not yet available",
+    "Integration services and unrelated crawler UI were not re-run"
+  ],
+  "next_command": "bash training/run_dstfgcn_gpu.sh",
+  "gpu_execution": {
+    "repo": "ericng17/traffic-dstfgcn-28cam",
+    "run_name": "dstfgcn-knn4-seed42-v1",
+    "experiment_id": "37c83bfa68162706d17d63a709bab7e1a27a473cb23550d7857f4eaa4b8c4607",
+    "pod_id": "5ocylhvff718gx",
+    "gpu_preflight": {
+      "passed": true,
+      "device": "cuda",
+      "gpu_checked": true,
+      "torch": "2.8.0+cu129",
+      "cuda": "12.9",
+      "gpu": "NVIDIA RTX 2000 Ada Generation",
+      "parameters": 1714062,
+      "batch_size": 32,
+      "steps": 2,
+      "seconds": 1.0928361769765615,
+      "peak_gpu_bytes": 2100257792,
+      "output_shape": [
+        32,
+        60,
+        28,
+        4
+      ],
+      "finite_loss": 0.594154953956604,
+      "dataset_id": "3ff01b6a916b9243ece0cff19eb44fac5b47626fa442a846bc3e8bf23cd0a081",
+      "graph_id": "f673bb1b47cea4d870599cb0239cfdefde19ddaa6445d21507004b838b00204f",
+      "windows": {
+        "train": 24616,
+        "validation": 4528,
+        "test": 4143
+      },
+      "code": {
+        "scripts/train_dstfgcn.py": "68de363fb3af9022ca07a23839d6bf4c4618f502a7296ce670f8143b322af472",
+        "src/traffic_platform/models/dstfgcn.py": "350e97b1034bf7314a578cd790f32187a2804625d31cb2f68ed84f599714dc78",
+        "src/traffic_platform/training/__init__.py": "d713b6061b6549f53619aba9218644c5900a850e26584a60a9e388490c9702a6",
+        "src/traffic_platform/training/common.py": "6c86d749ab3e15bcf5a833f7dad9346e2f500e80e1a430e389f308f3ad33bf47",
+        "src/traffic_platform/training/data.py": "45aa3f059a60efc1d1c2a6bcb002203e3a5924890d928356be0bcd05685673ea",
+        "src/traffic_platform/training/dstfgcn.py": "9bfdcdec14aecc3325d0aad45d818ca685ba38e8cc13bb6b0120937e04494d9c",
+        "src/traffic_platform/training/engine.py": "26d8647c5bdcf98590d9bd3c60386fd3570efe4cf9fd3f6567c2147c6cef74cd",
+        "src/traffic_platform/training/metrics.py": "f01db6d8305ae8a34de2404c13cd7df3796790b45c19ae658de993e7e69b480c",
+        "src/traffic_platform/training/packaging.py": "fd9682be06f178361ad1af15b53683881dd9ea904c91e982d4129ef2b55fdaf7"
+      },
+      "test_evaluated": false,
+      "full_training_run": false
+    },
+    "auto_stop_after_verified_final_backup": true,
+    "progress": "data/deploy/dstfgcn-runpod-20261214/deployment.json",
+    "verified_full_checkpoint": {
+      "verified_at": "2026-12-14T03:17:59.400773+00:00",
+      "repo": "ericng17/traffic-dstfgcn-28cam",
+      "run_name": "dstfgcn-knn4-seed42-v1",
+      "epoch": 1,
+      "best_epoch": 1,
+      "checkpoint_prefix": "runs/dstfgcn-knn4-seed42-v1/checkpoints/epoch-0001",
+      "checkpoint_revision": "3ffcb31999ec70222703fad4a86b9e7e593f9c4a",
+      "snapshot_sha256": "364cec08d40f32732586b31db9799785eeee860258023507b8de1b83ac847c11",
+      "verified": true,
+      "pointer_revision": "86dc0cad8d8832fbd1511db6b40d5e3ee95da130"
+    }
+  }
+}

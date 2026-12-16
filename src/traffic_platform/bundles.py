@@ -12,6 +12,12 @@ from .sources import sha256_file
 
 
 def construct(kind, adjacency, kwargs):
+    if kind == "mtgnn":
+        from .models.mtgnn import MTGNN
+        return MTGNN(adjacency, **kwargs)
+    if kind == "dstfgcn":
+        from .models.dstfgcn import DSTFGCN
+        return DSTFGCN(adjacency, **kwargs)
     if kind == "stgcn":
         from .models.stgcn import STGCN
         return STGCN(adjacency, **kwargs)
@@ -28,6 +34,11 @@ def model_kwargs(kind, config):
     common = {"history": config["history"], "horizon": config["horizon"], "classes": 4,
               "incoming": 4 + (2 if config["quality_features"] else 0)}
     keys = {
+        "mtgnn": ["learned_graph", "graph_depth", "subgraph_size", "node_dim", "dilation_exponential",
+                  "conv_channels", "residual_channels", "skip_channels", "end_channels", "layers",
+                  "propagation_alpha", "tanh_alpha", "layer_norm_affine", "dropout"],
+        "dstfgcn": ["hidden", "layers", "embedding_dim", "temporal_dims", "calendar_slots",
+                    "skip_channels", "dropout"],
         "stgcn": ["temporal_kernel", "graph_order", "blocks", "dropout"],
         "dcrnn": ["hidden", "layers", "diffusion_order"],
         "graphwavenet": ["residual_channels", "dilation_channels", "skip_channels", "end_channels",
@@ -106,7 +117,11 @@ def export_bundle(dataset, checkpoint, kind, detector_id, output, bootstrap_at=N
     files = {name: sha256_file(output / name)
              for name in ("arrays.npz", "model.pt", "parameters.json", "bootstrap.json")}
     graph_id = digest([node_ids, np.asarray(adjacency).tolist()])
-    source_hashes = {p.name: sha256_file(p) for p in (Path(__file__).parent / "models").glob("*.py")}
+    model_root = Path(__file__).parent / "models"
+    model_sources = list(model_root.glob("*.py"))
+    if kind == "mtgnn":
+        model_sources.extend((model_root / "mtgnn_vendor").glob("*.py"))
+    source_hashes = {p.relative_to(model_root).as_posix(): sha256_file(p) for p in model_sources}
     manifest = {
         "schema_version": 1, "kind": kind, "node_ids": node_ids, "class_order": CLASSES,
         "graph_id": graph_id, "detector_id": detector_id, "kwargs": kwargs,
@@ -114,6 +129,9 @@ def export_bundle(dataset, checkpoint, kind, detector_id, output, bootstrap_at=N
         "bootstrap_clock": bootstrap["clock"], "files": files, "source_hashes": source_hashes,
         "fixture": config.get("mode") != "full",
     }
+    if kind == "mtgnn":
+        manifest["reference_graph_role"] = "cohort_prior_only" if config["learned_graph"] else "fixed_support"
+        manifest["active_graph"] = "learned_directed" if config["learned_graph"] else "fixed_walking"
     manifest["model_id"] = digest(manifest)
     (output / "bundle.json").write_text(json.dumps(manifest, indent=2))
     return manifest
@@ -133,7 +151,11 @@ class Bundle:
             if Path(name).name != name or sha256_file(self.directory / name) != checksum:
                 raise ValueError("BUNDLE_ARTIFACT_CHECKSUM_MISMATCH")
         for name, checksum in m["source_hashes"].items():
-            if Path(name).name != name or sha256_file(Path(__file__).parent / "models" / name) != checksum:
+            relative = Path(name)
+            root = Path(__file__).parent / "models"
+            if (relative.is_absolute() or ".." in relative.parts or relative.suffix != ".py"
+                    or not (root / relative).resolve().is_relative_to(root.resolve())
+                    or sha256_file(root / relative) != checksum):
                 raise ValueError("MODEL_IMPLEMENTATION_CHANGED_REEXPORT_BUNDLE")
         with np.load(self.directory / "arrays.npz", allow_pickle=False) as archive:
             self.arrays = {k: archive[k] for k in archive.files}
@@ -153,7 +175,7 @@ class Bundle:
         return CausalPreprocessor(self.manifest["node_ids"], self.arrays["mean"], self.arrays["std"],
                                   self.parameters, state or self.bootstrap["filter"])
 
-    def predict(self, window, quality):
+    def predict(self, window, quality, origin=None):
         import torch
         window = np.asarray(window, np.float32)
         quality = np.asarray(quality, np.float32)
@@ -165,7 +187,15 @@ class Bundle:
         if not np.isfinite(x).all():
             raise ValueError("NONFINITE_FORECAST_INPUT")
         with torch.inference_mode():
-            normalized = self.model(torch.from_numpy(x).to(self.device)).cpu().numpy()[0]
+            tensor = torch.from_numpy(x).to(self.device)
+            if self.manifest["kind"] == "dstfgcn":
+                from .models.dstfgcn import calendar_index
+                if origin is None:
+                    raise ValueError("DSTFGCN_REQUIRES_FORECAST_ORIGIN")
+                time_index = torch.as_tensor(calendar_index(np.asarray([origin])), device=self.device)
+                normalized = self.model(tensor, time_index).cpu().numpy()[0]
+            else:
+                normalized = self.model(tensor).cpu().numpy()[0]
         counts = np.maximum(0, normalized * self.arrays["std"] + self.arrays["mean"])
         if not np.isfinite(counts).all():
             raise ValueError("NONFINITE_MODEL_OUTPUT")

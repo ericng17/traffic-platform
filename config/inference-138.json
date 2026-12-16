@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "bucket": "ericng17/144node_hcm_traffic",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "detector_config": "detector-138.json",
+  "cohort": "cameras/cohort-138.json",
+  "shards": 2,
+  "batch_size": 16,
+  "poll_seconds": 60,
+  "reconcile_seconds": 21600,
+  "queue_max_rows": 100000,
+  "max_image_bytes": 5242880,
+  "max_source_attempts": 5,
+  "hot_hours": 3,
+  "full_prefixes_per_cycle": 2
+}

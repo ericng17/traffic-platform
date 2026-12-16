@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/SYLan2019/DSTFGCN",
+  "commit": "85d8659ad04782611356a1a959dcbca07025a3b1",
+  "doi": "10.1016/j.neunet.2026.108989",
+  "files": {
+    "model/DSTFGCN.py": "68238b699ea067e1c515ecca5bcc1d20467924061a34302175ea7d28903f36c6",
+    "model/spatial_block.py": "fc06166cb6e488cf6188b84f4ec945c9a224482d5430d59a6ae882d0ed2392cf",
+    "model/temporal_block.py": "d21398e0fe82329926822756b1934791c624b7dc9560170c5194c709ee466566"
+  },
+  "source_vendored": false
+}

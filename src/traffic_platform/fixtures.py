@@ -44,6 +44,12 @@ def make_fixture(directory, nodes=144, kind="stgcn", clock=None):
     config = {"model": kind, "history": 12, "horizon": 3, "graph": "knn4", "quality_features": False,
               "dataset_id": metadata["dataset_id"], "mode": "smoke"}
     extras = {
+        "mtgnn": {"learned_graph": True, "graph_depth": 1, "subgraph_size": min(2, nodes), "node_dim": 4,
+                  "dilation_exponential": 1, "conv_channels": 4, "residual_channels": 4, "skip_channels": 8,
+                  "end_channels": 8, "layers": 1, "propagation_alpha": .05, "tanh_alpha": 3.,
+                  "layer_norm_affine": True, "dropout": 0.0},
+        "dstfgcn": {"hidden": 4, "layers": 1, "embedding_dim": 2, "temporal_dims": [2, 2, 2, 2],
+                    "calendar_slots": 10080, "skip_channels": 8, "dropout": 0.0},
         "stgcn": {"temporal_kernel": 2, "graph_order": 2, "blocks": [[4, 8], [4, 8]], "dropout": 0.0},
         "dcrnn": {"hidden": 4, "layers": 1, "diffusion_order": 1},
         "graphwavenet": {"residual_channels": 4, "dilation_channels": 4, "skip_channels": 8,

@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "commit": "85d8659ad04782611356a1a959dcbca07025a3b1",
+  "device": "cpu",
+  "forward_max_abs_error": 2.9802322387695312e-08,
+  "input_gradient_max_abs_error": 5.587935447692871e-09,
+  "mapped_state_entries": 63,
+  "torch": "2.6.0+cpu",
+  "note": "Original 12-step/single-target dimensions; parameter mapping; not forecast quality."
+}

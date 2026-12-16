@@ -11,11 +11,71 @@ from traffic_platform.backup_bundle import (
     AGE_HEADER, PUBLIC_FIELDS, extract, fetch, keygen, publish, save_json, seal, sha256,
 )
 from traffic_platform.backup_capture import DockerCapture, copy_source
-from traffic_platform.backup_cli import load_config, pending_bundles, prune_local
+from traffic_platform.backup_cli import capture_preflight, load_config, pending_bundles, prune_local, run_backup
 from traffic_platform.lake_storage import ObjectStore
 
 AGE = Path(__file__).resolve().parents[1] / '.tools/age-v1.4.0/age/age'
 KEYGEN = AGE.with_name('age-keygen')
+
+
+def test_capture_preflight_rejects_low_disk_before_stopping_services(tmp_path, monkeypatch):
+    save_json(tmp_path / 'latest.json', {'bytes': 1024**3})
+    monkeypatch.setattr('traffic_platform.backup_cli.shutil.disk_usage', lambda _: shutil._ntuple_diskusage(
+        8 * 1024**3, 6 * 1024**3, 2 * 1024**3))
+    with pytest.raises(ValueError, match='CAPTURE_PREFLIGHT_DISK_RESERVE'):
+        capture_preflight({'min_free_bytes': 1024**3}, tmp_path)
+
+
+def test_resume_existing_backup_does_not_capture_a_second_snapshot(tmp_path, monkeypatch):
+    from traffic_platform import backup_cli
+    config = load_config('config/backup-hf.json')
+    config.update(work_dir=str(tmp_path), age_binary=__file__, recipients_file=str(tmp_path / 'public'))
+    pending = tmp_path / ('sealed-' + '1' * 32)
+    pending.mkdir()
+    save_json(pending / 'descriptor.json', {'bytes': 50})
+    monkeypatch.setenv('HF_TOKEN', 'test-only-token')
+    monkeypatch.setattr(backup_cli, 'recipients', lambda _: [])
+    receipt = {'backup_id': '1' * 32, 'state': 'COMMITTED', 'bytes': 50}
+    monkeypatch.setattr(backup_cli, 'upload_container', lambda cfg, bundle=None: receipt)
+    monkeypatch.setattr('traffic_platform.backup_capture.DockerCapture.capture',
+                        lambda *_: pytest.fail('must not pause writers or capture after a retry'))
+    result = run_backup(config)
+    assert result['resumed_existing'] and result['state'] == 'COMMITTED'
+    assert (pending / 'receipt.json').exists()
+
+
+def test_upload_timeout_removes_only_its_container_and_keeps_ciphertext(tmp_path, monkeypatch):
+    from traffic_platform.backup_cli import upload_container
+    config = load_config('config/backup-hf.json')
+    (tmp_path / 'bundle.tar.gz.age').write_bytes(b'ciphertext-kept')
+    monkeypatch.setenv('HF_TOKEN', 'private-test-token')
+    monkeypatch.setattr('traffic_platform.backup_cli.shutil.disk_usage', lambda _: shutil._ntuple_diskusage(
+        8 * 1024**3, 0, 8 * 1024**3))
+    monkeypatch.setattr('traffic_platform.backup_cli.subprocess.check_output',
+                        lambda args, **kw: (_ for _ in ()).throw(subprocess.TimeoutExpired(args, 1)))
+    calls = []
+    monkeypatch.setattr('traffic_platform.backup_cli.subprocess.run', lambda args, **kw: calls.append(args))
+    with pytest.raises(RuntimeError, match='UPLOAD_TIMEOUT'):
+        upload_container(config, tmp_path)
+    assert calls[0][:3] == ['docker', 'rm', '-f']
+    assert calls[0][3].startswith('traffic-backup-upload-')
+    assert (tmp_path / 'bundle.tar.gz.age').read_bytes() == b'ciphertext-kept'
+
+
+def test_backup_refreshes_containers_after_waiting_for_lake(monkeypatch):
+    capture = DockerCapture(load_config('config/backup-hf.json'))
+    objects = [{'Id': name, 'State': {'Status': 'running'},
+                'Config': {'Labels': {'com.docker.compose.service': name}}} for name in ('postgres', 'api', 'kafka')]
+    gone = {'Id': 'one-off-already-removed', 'State': {'Status': 'running'},
+            'Config': {'Labels': {'com.docker.compose.service': 'lake'}}}
+    calls = []
+    snapshots = iter([objects + [gone], objects])
+    monkeypatch.setattr(capture, 'containers', lambda: next(snapshots))
+    monkeypatch.setattr('traffic_platform.backup_capture.active', lambda _: False)
+    monkeypatch.setattr('traffic_platform.backup_capture.run', lambda args, **kw: calls.append(args) or '')
+    with capture.quiesce():
+        pass
+    assert all('one-off-already-removed' not in call for call in calls)
 
 
 @pytest.fixture(scope='module')

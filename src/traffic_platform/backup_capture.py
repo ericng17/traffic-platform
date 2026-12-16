@@ -66,9 +66,7 @@ class DockerCapture:
             raise ValueError('BACKUP_POSTGRES_MUST_BE_RUNNING')
         timers = [unit for unit in self.config['timer_units'] if active(unit)]
         units = [unit for unit in self.config['writer_units'] if active(unit)]
-        running = [c for c in containers if c['State']['Status'] == 'running' and c['Id'] != postgres['Id']]
-        kafka = [c['Id'] for c in running if c['Config']['Labels'].get('com.docker.compose.service') == 'kafka']
-        writers = [c['Id'] for c in running if c['Id'] not in kafka]
+        kafka, writers = [], []
         attempted_writers, attempted_kafka = False, False
         self.kafka_offsets = []
         stopped_units, stopped_timers = [], []
@@ -84,6 +82,17 @@ class DockerCapture:
             for unit in units:
                 subprocess.run(['systemctl', 'stop', unit], check=True)
                 stopped_units.append(unit)
+            # One-off compose lake containers can disappear while waiting for the
+            # lake unit. Refresh before stopping anything; do not resume stale IDs.
+            containers = self.containers()
+            postgres = next(c for c in containers
+                            if c['Config']['Labels'].get('com.docker.compose.service') == 'postgres')
+            api = next(c for c in containers if c['Config']['Labels'].get('com.docker.compose.service') == 'api')
+            if postgres['State']['Status'] != 'running':
+                raise ValueError('BACKUP_POSTGRES_MUST_BE_RUNNING')
+            running = [c for c in containers if c['State']['Status'] == 'running' and c['Id'] != postgres['Id']]
+            kafka = [c['Id'] for c in running if c['Config']['Labels'].get('com.docker.compose.service') == 'kafka']
+            writers = [c['Id'] for c in running if c['Id'] not in kafka]
             if writers:
                 attempted_writers = True
                 run(['docker', 'stop', '--time', '30', *writers])

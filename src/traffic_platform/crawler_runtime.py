@@ -13,7 +13,7 @@ from .collector import error_code, fetch_camera, validate_jpeg
 from .crawler_config import load_config
 from .crawler_spool import Spool
 from .crawler_transport import Ingress, retry_policy
-from .lake_storage import ObjectStore
+from .crawler_upload import IsolatedUploader
 
 LOG = logging.getLogger(__name__)
 
@@ -95,7 +95,8 @@ class Crawler:
         def worker(state):
             try:
                 while not stop.is_set():
-                    if not self.transfer_once(state):
+                    worked = self.transfer_batch() if state == 'captured' else self.transfer_once(state)
+                    if not worked:
                         stop.wait(0.5)
             except BaseException:
                 failures.append('CRAWLER_TRANSFER_THREAD_FAILED')
@@ -130,7 +131,8 @@ class Crawler:
                                     future.result()
                                 for state in ('captured', 'uploaded'):
                                     for _ in range(len(self.spool.nodes)):
-                                        if not self.transfer_once(state):
+                                        if not (self.transfer_batch() if state == 'captured'
+                                                else self.transfer_once(state)):
                                             break
                                 break
                         if tick >= next_report:
@@ -146,6 +148,36 @@ class Crawler:
                     signal.signal(sig, handler)
             if failures:
                 raise RuntimeError(failures[0])
+
+    def transfer_batch(self):
+        with self.inflight_lock:
+            rows = self.spool.pending_batch(self.inflight)
+            if not rows:
+                return False
+            self.inflight.update(row['image_id'] for row in rows)
+        started = time.monotonic()
+        verified = 0
+        try:
+            items = [(row['object_key'], self.spool.path(row['image_id']), row['sha256']) for row in rows]
+            try:
+                results = self.objects.put_many_verified(items)
+            except Exception as error:
+                results = dict.fromkeys((row['object_key'] for row in rows), error)
+            for row in rows:
+                error = results.get(row['object_key'], RuntimeError('BATCH_VERIFICATION_RESULT_MISSING'))
+                if error is None:
+                    self.spool.uploaded(row['image_id'])
+                    verified += 1
+                else:
+                    code, delay, permanent = retry_policy(error, row['attempts'], self.config)
+                    self.spool.failed(row, code, delay, permanent)
+                    LOG.warning('transfer state=captured image_id=%s error=%s retry_seconds=%.1f quarantined=%s',
+                                row['image_id'], code, delay, permanent)
+        finally:
+            with self.inflight_lock:
+                self.inflight.difference_update(row['image_id'] for row in rows)
+        LOG.info('upload_batch images=%d verified=%d seconds=%.3f', len(rows), verified, time.monotonic() - started)
+        return True
 
 
 def arguments(parser):
@@ -179,10 +211,7 @@ def command(args):
         hf_token = os.environ.get('HF_TOKEN')
         if not token or not hf_token:
             raise ValueError('HF_TOKEN_AND_CRAWLER_API_TOKEN_REQUIRED')
-        import httpx
-        from huggingface_hub import HfApi, set_client_factory
-        set_client_factory(lambda: httpx.Client(timeout=httpx.Timeout(30, connect=10), follow_redirects=True))
-        objects = ObjectStore(config['bucket_uri'], api=HfApi(token=hf_token))
+        objects = IsolatedUploader(config['bucket_uri'], config['upload_batch_timeout_seconds'])
         crawler = Crawler(spool, objects, Ingress(config['api_url'], token, config['api_timeout_seconds']))
         crawler.run(args.once)
     finally:

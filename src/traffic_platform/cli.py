@@ -51,10 +51,30 @@ def main():
     p.add_argument("--detector-config")
     p.add_argument("--fixture", action="store_true")
     p.add_argument("--batch-size", type=int, default=16)
+    p.add_argument('--cohort')
+    p.add_argument('--cache-max-bytes', type=int, default=512 * 1024**2)
+    p.add_argument('--download-workers', type=int, default=4)
+    p.add_argument('--start-at', help='UTC Kafka record timestamp for partitions without committed offsets only')
+    p.add_argument('--group-suffix')
+    p.add_argument('--max-batches', type=int)
+    p.add_argument('--detector-report-output', help='Write GPU runtime identity from this worker process')
     p.add_argument("--cache", default="data/cache")
     p.add_argument("--once", action="store_true")
     p = sub.add_parser("detector-info")
     p.add_argument("--config", required=True)
+    p.add_argument('--cohort')
+    p.add_argument('--output')
+    p = sub.add_parser('detector-policy-check', help='Verify pinned weights/ROI/cohort without loading CUDA')
+    p.add_argument('--config', default='config/detector-28.json')
+    p.add_argument('--cohort', default='config/cameras/cohort-28.json')
+    p = sub.add_parser('live-counts-check', help='Read-only image/count/Silver/Gold reconciliation')
+    p.add_argument('--detector-id', required=True)
+    p.add_argument('--start', required=True)
+    p.add_argument('--stop', required=True)
+    p.add_argument('--cohort', default='config/cameras/cohort-28.json')
+    p.add_argument('--detector-report')
+    p.add_argument('--readback', action='store_true')
+    p.add_argument('--output', required=True)
     p = sub.add_parser("stream")
     p.add_argument("--available-now", action="store_true")
     p = sub.add_parser("forecast")
@@ -65,7 +85,7 @@ def main():
     p = sub.add_parser("export-bundle")
     p.add_argument("--dataset", required=True)
     p.add_argument("--checkpoint", required=True)
-    p.add_argument("--kind", choices=["stgcn", "dcrnn", "graphwavenet"], required=True)
+    p.add_argument("--kind", choices=["stgcn", "dcrnn", "graphwavenet", "dstfgcn", "mtgnn"], required=True)
     p.add_argument("--detector-id", required=True)
     p.add_argument("--output", required=True)
     p.add_argument("--bootstrap-at")
@@ -83,8 +103,14 @@ def main():
     p = sub.add_parser("fixture")
     p.add_argument("--output", default="data/demo")
     p.add_argument("--nodes", type=int, default=144)
-    p.add_argument("--kind", choices=["stgcn", "dcrnn", "graphwavenet"], default="stgcn")
+    p.add_argument("--kind", choices=["stgcn", "dcrnn", "graphwavenet", "dstfgcn", "mtgnn"], default="stgcn")
     args = parser.parse_args()
+    if args.command == 'detector-policy-check':
+        from .worker import detector_policy
+        config, _, _, nodes = detector_policy(args.config, args.cohort)
+        print(json.dumps({'policy_verified': True, 'gpu_verified': False, 'camera_count': len(nodes),
+                          'weights_sha256': config['weights_sha256'], 'roi_sha256': config['roi_sha256']}))
+        return
     if args.command == 'crawl-ui':
         from .crawler_ui import command
         command(args)
@@ -114,6 +140,19 @@ def main():
         return
     settings = Settings.env()
     store = Store(settings.database_url)
+    if args.command == 'live-counts-check':
+        from pathlib import Path
+        from .backup_bundle import save_json
+        from .live_counts import check, cohort_nodes
+        report = json.loads(Path(args.detector_report).read_text()) if args.detector_report else None
+        result = check(store, settings, args.detector_id, args.start, args.stop, cohort_nodes(args.cohort),
+                       detector_report=report, verify_remote=args.readback)
+        Path(args.output).parent.mkdir(parents=True, exist_ok=True)
+        save_json(args.output, result)
+        print(json.dumps(result))
+        if not result['passed']:
+            raise SystemExit(2)
+        return
     if args.command.startswith('lake-'):
         from .lake_cli import dispatch
         if args.command != 'lake-query':
@@ -157,11 +196,23 @@ def main():
             parser.error("choose exactly one of --fixture and --detector-config")
         if not 1 <= args.batch_size <= 256:
             parser.error("batch-size must be in [1,256]")
-        detector = FixtureDetector() if args.fixture else YoloDetector(args.detector_config)
-        work(store, settings, detector, args.cache, args.batch_size, args.once)
+        detector = FixtureDetector() if args.fixture else YoloDetector(args.detector_config, args.cohort)
+        if args.detector_report_output:
+            if args.fixture:
+                parser.error('GPU runtime report requires --detector-config')
+            from pathlib import Path
+            from .backup_bundle import save_json
+            Path(args.detector_report_output).parent.mkdir(parents=True, exist_ok=True)
+            save_json(args.detector_report_output, detector.runtime_report)
+        work(store, settings, detector, args.cache, args.batch_size, args.once,
+             args.cache_max_bytes, args.start_at, args.group_suffix, args.max_batches, args.download_workers)
     elif args.command == "detector-info":
         from .worker import YoloDetector
-        print(json.dumps({"detector_id": YoloDetector(args.config).detector_id}))
+        report = YoloDetector(args.config, args.cohort).runtime_report
+        if args.output:
+            from .backup_bundle import save_json
+            save_json(args.output, report)
+        print(json.dumps(report))
     elif args.command == "stream":
         from .streaming import run_stream
         run_stream(store, settings, args.available_now)

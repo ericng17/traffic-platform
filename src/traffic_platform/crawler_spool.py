@@ -179,6 +179,26 @@ class Spool:
             self.db.execute('UPDATE slots SET state="uploaded",uploaded_at=?,attempts=0,retry_at=0,error=NULL '
                             'WHERE image_id=? AND state="captured"', (time.time(), image_id))
 
+    def pending_batch(self, excluded=(), now=None):
+        with self.lock:
+            now = time.time() if now is None else now
+            pause = self.db.execute('SELECT until FROM pauses WHERE stage="captured"').fetchone()
+            if pause and pause[0] > now:
+                return []
+            limit = self.config.get('upload_batch_images', 32)
+            budget = self.config.get('upload_batch_bytes', 8 * 1024**2)
+            candidates = self.db.execute('SELECT * FROM slots WHERE state="captured" AND retry_at<=? '
+                                         'ORDER BY slot,camera_id LIMIT ?', (now, limit + len(excluded))).fetchall()
+            rows, size = [], 0
+            for row in candidates:
+                if row['image_id'] in excluded:
+                    continue
+                if len(rows) >= limit or size + row['size'] > budget:
+                    break
+                rows.append(dict(row))
+                size += row['size']
+            return rows
+
     def accepted(self, image_id):
         with self.lock, self.db:
             self.db.execute('UPDATE slots SET state="accepted",accepted_at=?,error=NULL '

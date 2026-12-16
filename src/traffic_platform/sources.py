@@ -5,7 +5,9 @@ import io
 import json
 import os
 import tempfile
+import threading
 import time
+from contextlib import contextmanager
 from functools import lru_cache
 from pathlib import Path
 
@@ -47,17 +49,54 @@ class SourceCache:
         self.directory = Path(directory)
         self.directory.mkdir(parents=True, exist_ok=True)
         self.max_bytes = max_bytes
+        self._lock = threading.RLock()
+        self._pins = {}
 
-    def get(self, uri, expected_sha256=None):
+    def prune(self, keep=()):
+        with self._lock:
+            objects = sorted(self.directory.glob('*.blob'), key=lambda path: path.stat().st_mtime)
+            used = sum(path.stat().st_size for path in objects)
+            for old in objects:
+                if used <= self.max_bytes:
+                    break
+                if old not in keep and not self._pins.get(old):
+                    used -= old.stat().st_size
+                    old.unlink(missing_ok=True)
+
+    @contextmanager
+    def pinned(self, event):
+        checksum = event.image_sha256 if event.row_index is None else None
+        target = self.directory / (digest([event.image_uri, checksum]) + '.blob')
+        with self._lock:
+            self._pins[target] = self._pins.get(target, 0) + 1
+        try:
+            yield
+        finally:
+            with self._lock:
+                self._pins[target] -= 1
+                if not self._pins[target]:
+                    del self._pins[target]
+            self.prune()
+
+    def get(self, uri, expected_sha256=None, max_object_bytes=None):
+        limit = min(self.max_bytes, max_object_bytes or self.max_bytes)
         if not uri.startswith("hf://"):
             path = Path(uri.removeprefix("file://"))
+            if max_object_bytes is not None and path.stat().st_size > limit:
+                raise ValueError('IMAGE_BYTES_EXCEED_WORKER_BUDGET')
             if expected_sha256 and sha256_file(path) != expected_sha256:
                 raise ValueError("SOURCE_CHECKSUM_MISMATCH")
             return path
         target = self.directory / (digest([uri, expected_sha256]) + ".blob")
-        if target.exists():
-            target.touch()
-            return target
+        with self._lock:
+            if target.exists() and expected_sha256 and sha256_file(target) != expected_sha256:
+                target.unlink(missing_ok=True)  # Retry derived cache corruption from the source.
+            if target.exists():
+                if target.stat().st_size > limit:
+                    raise ValueError('OBJECT_EXCEEDS_CACHE_BUDGET')
+                target.touch()
+                self.prune(keep=(target,))
+                return target
         with tempfile.NamedTemporaryFile(dir=self.directory, delete=False, suffix=".partial") as output:
             temporary = Path(output.name)
             try:
@@ -65,29 +104,28 @@ class SourceCache:
                     size = 0
                     for block in iter(lambda: source.read(1024 * 1024), b""):
                         size += len(block)
-                        if size > self.max_bytes:
+                        if size > limit:
                             raise ValueError("OBJECT_EXCEEDS_CACHE_BUDGET")
                         output.write(block)
                 output.flush()
                 os.fsync(output.fileno())
                 if expected_sha256 and sha256_file(temporary) != expected_sha256:
                     raise ValueError("SOURCE_CHECKSUM_MISMATCH")
-                os.replace(temporary, target)
+                with self._lock:
+                    os.replace(temporary, target)
             finally:
                 temporary.unlink(missing_ok=True)
-        objects = sorted(self.directory.glob("*.blob"), key=lambda p: p.stat().st_mtime)
-        used = sum(p.stat().st_size for p in objects)
-        for old in objects:
-            if used <= self.max_bytes:
-                break
-            if old != target:
-                used -= old.stat().st_size
-                old.unlink(missing_ok=True)
+        self.prune(keep=(target,))
         return target
 
     def image(self, event: ImageEvent):
+        with self.pinned(event):
+            return self._image(event)
+
+    def _image(self, event: ImageEvent):
         # Bucket paths in ready manifests are append-only; image hash is checked even for cached shards.
-        path = self.get(event.image_uri, event.image_sha256 if event.row_index is None else None)
+        path = self.get(event.image_uri, event.image_sha256 if event.row_index is None else None,
+                        max_object_bytes=5 * 1024**2 if event.row_index is None else None)
         if event.row_index is None:
             payload = path.read_bytes()
         else:
@@ -111,6 +149,8 @@ class SourceCache:
             raise ValueError("IMAGE_CHECKSUM_MISMATCH")
         try:
             with Image.open(io.BytesIO(payload)) as image:
+                if image.width > 4096 or image.height > 4096 or image.width * image.height > 4_194_304:
+                    raise ValueError('IMAGE_DIMENSIONS_EXCEED_WORKER_BUDGET')
                 image.load()
                 return image.convert("RGB")
         except (UnidentifiedImageError, OSError) as error:

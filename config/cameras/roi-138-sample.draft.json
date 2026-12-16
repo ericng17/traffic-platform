@@ -1,0 +1,1958 @@
+{
+  "schema_version": 1,
+  "review_id": "138cam-sample-v1",
+  "created_on": "2026-12-15",
+  "review_status": "draft",
+  "scope": "sample_6_of_138",
+  "camera_count": 6,
+  "target_camera_count": 138,
+  "source_bucket": "hf://buckets/ericng17/144node_hcm_traffic",
+  "roster_sha256": "eba6e4e888cd29873fd033129b4d3b18e34124c5bf6bd6d7f49bf31174c22d99",
+  "count_rule": "bottom_center_inside_or_overlap_ratio",
+  "overlap_ratio_threshold": 0.1,
+  "coordinate_system": "normalized_xy_top_left",
+  "camera_node_aggregation": "union_of_regions",
+  "direction_policy": "ROI colors are observation regions, not graph-edge directions",
+  "cameras": [
+    {
+      "index": 1,
+      "graph_node_index": 0,
+      "camera_id": "5deb576d1dc17d7c5515acf5",
+      "name": "Nút Giao Ngã Bảy Lý Thái Tổ 2",
+      "reference_image": "data/roi-review/138cam-sample-v1/references/5deb576d1dc17d7c5515acf5.day.jpg",
+      "reference_size": [
+        512,
+        288
+      ],
+      "reference_image_sha256": "25a7968b6e2dc8989f5ce43a50b082f217d45928669065ce9355eca89da35991",
+      "references": [
+        {
+          "kind": "day",
+          "image": "data/roi-review/138cam-sample-v1/references/5deb576d1dc17d7c5515acf5.day.jpg",
+          "size": [
+            512,
+            288
+          ],
+          "sha256": "25a7968b6e2dc8989f5ce43a50b082f217d45928669065ce9355eca89da35991",
+          "source_uri": "hf://buckets/ericng17/144node_hcm_traffic/5deb576d1dc17d7c5515acf5/20261202_125158_363544_c6492542.jpg"
+        },
+        {
+          "kind": "night",
+          "image": "data/roi-review/138cam-sample-v1/references/5deb576d1dc17d7c5515acf5.night.jpg",
+          "size": [
+            512,
+            288
+          ],
+          "sha256": "52dbafb877b8aa245dae4bb941f819e109563b1c94d397d19a00383f88cb8835",
+          "source_uri": "hf://buckets/ericng17/144node_hcm_traffic/5deb576d1dc17d7c5515acf5/20261202_001614_381345.jpg"
+        }
+      ],
+      "review_status": "draft",
+      "confidence": "medium_high",
+      "geometry_review_required": false,
+      "regions": [
+        {
+          "region_id": "r1",
+          "name": "Mặt đường nút giao gần",
+          "direction_note": "Vùng quan sát; không dùng màu ROI để suy ra hướng cạnh graph.",
+          "points_normalized": [
+            [
+              0.0,
+              0.29861111
+            ],
+            [
+              0.140625,
+              0.27430556
+            ],
+            [
+              0.27539062,
+              0.28472222
+            ],
+            [
+              0.390625,
+              0.24305556
+            ],
+            [
+              0.50195312,
+              0.27777778
+            ],
+            [
+              0.5859375,
+              0.29166667
+            ],
+            [
+              0.640625,
+              0.375
+            ],
+            [
+              0.74023438,
+              0.43402778
+            ],
+            [
+              0.89257812,
+              0.48263889
+            ],
+            [
+              1.0,
+              0.5
+            ],
+            [
+              1.0,
+              1.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ],
+          "points_px": [
+            [
+              0,
+              86
+            ],
+            [
+              72,
+              79
+            ],
+            [
+              141,
+              82
+            ],
+            [
+              200,
+              70
+            ],
+            [
+              257,
+              80
+            ],
+            [
+              300,
+              84
+            ],
+            [
+              328,
+              108
+            ],
+            [
+              379,
+              125
+            ],
+            [
+              457,
+              139
+            ],
+            [
+              512,
+              144
+            ],
+            [
+              512,
+              288
+            ],
+            [
+              0,
+              288
+            ]
+          ]
+        }
+      ],
+      "note": "Khoanh mặt đường gần của nút giao, bám mép đảo cây phía trên-phải; loại biển chữ, vỉa hè và nền nhà. Phần đường rất xa phía trên đang để ngoài vùng đếm."
+    },
+    {
+      "index": 2,
+      "graph_node_index": 1,
+      "camera_id": "5d8cd2a3766c88001718893c",
+      "name": "Nút giao Cây Gõ 1",
+      "reference_image": "data/roi-review/138cam-sample-v1/references/5d8cd2a3766c88001718893c.day.jpg",
+      "reference_size": [
+        800,
+        450
+      ],
+      "reference_image_sha256": "c64b57f18eee07abfe55f9c90abce796a8037be9c5b0ce98b1061f16052e5e62",
+      "references": [
+        {
+          "kind": "day",
+          "image": "data/roi-review/138cam-sample-v1/references/5d8cd2a3766c88001718893c.day.jpg",
+          "size": [
+            800,
+            450
+          ],
+          "sha256": "c64b57f18eee07abfe55f9c90abce796a8037be9c5b0ce98b1061f16052e5e62",
+          "source_uri": "hf://buckets/ericng17/144node_hcm_traffic/5d8cd2a3766c88001718893c/20261202_125158_355492_9b3139d6.jpg"
+        },
+        {
+          "kind": "night",
+          "image": "data/roi-review/138cam-sample-v1/references/5d8cd2a3766c88001718893c.night.jpg",
+          "size": [
+            800,
+            450
+          ],
+          "sha256": "746c30872a77d4cec1769fd1e6f9eec477cb3d931d6de368d0f8b1ca78bca287",
+          "source_uri": "hf://buckets/ericng17/144node_hcm_traffic/5d8cd2a3766c88001718893c/20261202_001507_443486.jpg"
+        }
+      ],
+      "review_status": "draft",
+      "confidence": "medium",
+      "geometry_review_required": false,
+      "regions": [
+        {
+          "region_id": "r1",
+          "name": "Mặt cầu giữa ảnh",
+          "direction_note": "Vùng quan sát; không dùng màu ROI để suy ra hướng cạnh graph.",
+          "points_normalized": [
+            [
+              0.375,
+              1.0
+            ],
+            [
+              0.38625,
+              0.75555556
+            ],
+            [
+              0.41375,
+              0.52666667
+            ],
+            [
+              0.455,
+              0.38888889
+            ],
+            [
+              0.50625,
+              0.31111111
+            ],
+            [
+              0.585,
+              0.25777778
+            ],
+            [
+              0.69,
+              0.23333333
+            ],
+            [
+              0.825,
+              0.21333333
+            ],
+            [
+              0.92625,
+              0.19333333
+            ],
+            [
+              0.945,
+              0.20222222
+            ],
+            [
+              0.93625,
+              0.22444444
+            ],
+            [
+              0.82875,
+              0.24888889
+            ],
+            [
+              0.72875,
+              0.27555556
+            ],
+            [
+              0.67625,
+              0.31777778
+            ],
+            [
+              0.6525,
+              0.37777778
+            ],
+            [
+              0.665,
+              0.48222222
+            ],
+            [
+              0.69875,
+              0.60444444
+            ],
+            [
+              0.75625,
+              0.76666667
+            ],
+            [
+              0.85125,
+              1.0
+            ]
+          ],
+          "points_px": [
+            [
+              300,
+              450
+            ],
+            [
+              309,
+              340
+            ],
+            [
+              331,
+              237
+            ],
+            [
+              364,
+              175
+            ],
+            [
+              405,
+              140
+            ],
+            [
+              468,
+              116
+            ],
+            [
+              552,
+              105
+            ],
+            [
+              660,
+              96
+            ],
+            [
+              741,
+              87
+            ],
+            [
+              756,
+              91
+            ],
+            [
+              749,
+              101
+            ],
+            [
+              663,
+              112
+            ],
+            [
+              583,
+              124
+            ],
+            [
+              541,
+              143
+            ],
+            [
+              522,
+              170
+            ],
+            [
+              532,
+              217
+            ],
+            [
+              559,
+              272
+            ],
+            [
+              605,
+              345
+            ],
+            [
+              681,
+              450
+            ]
+          ]
+        }
+      ],
+      "note": "Đề xuất chỉ đếm mặt cầu giữa ảnh. Đường dưới cầu và cầu bên trái chưa đưa vào ROI để bạn duyệt phạm vi; có thể thêm vùng nếu muốn gộp các tầng đường. Ảnh đêm có lóa sáng."
+    },
+    {
+      "index": 3,
+      "graph_node_index": 2,
+      "camera_id": "5d8cd326766c88001718893e",
+      "name": "Nút giao Cây Gõ 3",
+      "reference_image": "data/roi-review/138cam-sample-v1/references/5d8cd326766c88001718893e.day.jpg",
+      "reference_size": [
+        512,
+        288
+      ],
+      "reference_image_sha256": "47f234e884e835bbdb3046d1c0636e6d3bbe987dd942ed42540dbf684601af31",
+      "references": [
+        {
+          "kind": "day",
+          "image": "data/roi-review/138cam-sample-v1/references/5d8cd326766c88001718893e.day.jpg",
+          "size": [
+            512,
+            288
+          ],
+          "sha256": "47f234e884e835bbdb3046d1c0636e6d3bbe987dd942ed42540dbf684601af31",
+          "source_uri": "hf://buckets/ericng17/144node_hcm_traffic/5d8cd326766c88001718893e/20261202_125158_320383_f6868084.jpg"
+        },
+        {
+          "kind": "night",
+          "image": "data/roi-review/138cam-sample-v1/references/5d8cd326766c88001718893e.night.jpg",
+          "size": [
+            512,
+            288
+          ],
+          "sha256": "2657d26e1d17f6d2ef14424625defdd7d75d9e73008650081271be730330d73b",
+          "source_uri": "hf://buckets/ericng17/144node_hcm_traffic/5d8cd326766c88001718893e/20261202_001507_443486.jpg"
+        }
+      ],
+      "review_status": "draft",
+      "confidence": "medium",
+      "geometry_review_required": false,
+      "regions": [
+        {
+          "region_id": "r1",
+          "name": "Mặt giao lộ phía trước",
+          "direction_note": "Vùng quan sát; không dùng màu ROI để suy ra hướng cạnh graph.",
+          "points_normalized": [
+            [
+              0.0,
+              0.29861111
+            ],
+            [
+              0.15039062,
+              0.27430556
+            ],
+            [
+              0.2578125,
+              0.27430556
+            ],
+            [
+              0.28125,
+              0.29861111
+            ],
+            [
+              0.37890625,
+              0.29861111
+            ],
+            [
+              0.4375,
+              0.26736111
+            ],
+            [
+              0.45507812,
+              0.20833333
+            ],
+            [
+              0.48046875,
+              0.10416667
+            ],
+            [
+              0.54296875,
+              0.10069444
+            ],
+            [
+              0.5625,
+              0.14583333
+            ],
+            [
+              0.73828125,
+              0.20138889
+            ],
+            [
+              0.85742188,
+              0.22569444
+            ],
+            [
+              1.0,
+              0.26388889
+            ],
+            [
+              1.0,
+              1.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ],
+          "points_px": [
+            [
+              0,
+              86
+            ],
+            [
+              77,
+              79
+            ],
+            [
+              132,
+              79
+            ],
+            [
+              144,
+              86
+            ],
+            [
+              194,
+              86
+            ],
+            [
+              224,
+              77
+            ],
+            [
+              233,
+              60
+            ],
+            [
+              246,
+              30
+            ],
+            [
+              278,
+              29
+            ],
+            [
+              288,
+              42
+            ],
+            [
+              378,
+              58
+            ],
+            [
+              439,
+              65
+            ],
+            [
+              512,
+              76
+            ],
+            [
+              512,
+              288
+            ],
+            [
+              0,
+              288
+            ]
+          ]
+        },
+        {
+          "region_id": "r2",
+          "name": "Nhánh đường bên trái",
+          "direction_note": "Vùng quan sát; không dùng màu ROI để suy ra hướng cạnh graph.",
+          "points_normalized": [
+            [
+              0.0,
+              0.18402778
+            ],
+            [
+              0.12109375,
+              0.14583333
+            ],
+            [
+              0.24023438,
+              0.11458333
+            ],
+            [
+              0.2734375,
+              0.11805556
+            ],
+            [
+              0.26757812,
+              0.20486111
+            ],
+            [
+              0.24023438,
+              0.26041667
+            ],
+            [
+              0.0,
+              0.28472222
+            ]
+          ],
+          "points_px": [
+            [
+              0,
+              53
+            ],
+            [
+              62,
+              42
+            ],
+            [
+              123,
+              33
+            ],
+            [
+              140,
+              34
+            ],
+            [
+              137,
+              59
+            ],
+            [
+              123,
+              75
+            ],
+            [
+              0,
+              82
+            ]
+          ]
+        }
+      ],
+      "note": "Hai vùng phủ mặt giao lộ trước camera và nhánh trái, tránh trụ cầu/bồn cây. Cần xem kỹ phần tiếp giáp chân trụ và nhánh phía xa."
+    },
+    {
+      "index": 4,
+      "graph_node_index": 3,
+      "camera_id": "5deb576d1dc17d7c5515ad13",
+      "name": "Pasteur - Lê Thánh Tôn",
+      "reference_image": "data/roi-review/138cam-sample-v1/references/5deb576d1dc17d7c5515ad13.day.jpg",
+      "reference_size": [
+        512,
+        288
+      ],
+      "reference_image_sha256": "e92c681e0a2c48c4ed7bc3d94676656d7a0b874d60337780e5822762ea632fb2",
+      "references": [
+        {
+          "kind": "day",
+          "image": "data/roi-review/138cam-sample-v1/references/5deb576d1dc17d7c5515ad13.day.jpg",
+          "size": [
+            512,
+            288
+          ],
+          "sha256": "e92c681e0a2c48c4ed7bc3d94676656d7a0b874d60337780e5822762ea632fb2",
+          "source_uri": "hf://buckets/ericng17/144node_hcm_traffic/5deb576d1dc17d7c5515ad13/20261202_125158_477089_cfa755fb.jpg"
+        },
+        {
+          "kind": "night",
+          "image": "data/roi-review/138cam-sample-v1/references/5deb576d1dc17d7c5515ad13.night.jpg",
+          "size": [
+            512,
+            288
+          ],
+          "sha256": "5bc4bd79958a9ec23851f418f93246d0804fb369468e1e60867f581b4448e5f0",
+          "source_uri": "hf://buckets/ericng17/144node_hcm_traffic/5deb576d1dc17d7c5515ad13/20261202_001614_381345.jpg"
+        }
+      ],
+      "review_status": "draft",
+      "confidence": "medium_high",
+      "geometry_review_required": false,
+      "regions": [
+        {
+          "region_id": "r1",
+          "name": "Mặt đường và nhánh Pasteur",
+          "direction_note": "Vùng quan sát; không dùng màu ROI để suy ra hướng cạnh graph.",
+          "points_normalized": [
+            [
+              0.0,
+              0.4375
+            ],
+            [
+              0.18164062,
+              0.47222222
+            ],
+            [
+              0.27929688,
+              0.45138889
+            ],
+            [
+              0.38085938,
+              0.43402778
+            ],
+            [
+              0.43359375,
+              0.375
+            ],
+            [
+              0.48242188,
+              0.30208333
+            ],
+            [
+              0.515625,
+              0.23958333
+            ],
+            [
+              0.53515625,
+              0.24305556
+            ],
+            [
+              0.54296875,
+              0.36111111
+            ],
+            [
+              0.5390625,
+              0.45833333
+            ],
+            [
+              0.53515625,
+              0.52083333
+            ],
+            [
+              0.55664062,
+              0.58680556
+            ],
+            [
+              0.60742188,
+              0.64236111
+            ],
+            [
+              0.72070312,
+              0.71527778
+            ],
+            [
+              0.85351562,
+              0.77777778
+            ],
+            [
+              1.0,
+              0.82291667
+            ],
+            [
+              1.0,
+              1.0
+            ],
+            [
+              0.0,
+              1.0
+            ],
+            [
+              0.03515625,
+              0.85416667
+            ],
+            [
+              0.04492188,
+              0.77083333
+            ],
+            [
+              0.02148438,
+              0.69791667
+            ],
+            [
+              0.0,
+              0.66666667
+            ]
+          ],
+          "points_px": [
+            [
+              0,
+              126
+            ],
+            [
+              93,
+              136
+            ],
+            [
+              143,
+              130
+            ],
+            [
+              195,
+              125
+            ],
+            [
+              222,
+              108
+            ],
+            [
+              247,
+              87
+            ],
+            [
+              264,
+              69
+            ],
+            [
+              274,
+              70
+            ],
+            [
+              278,
+              104
+            ],
+            [
+              276,
+              132
+            ],
+            [
+              274,
+              150
+            ],
+            [
+              285,
+              169
+            ],
+            [
+              311,
+              185
+            ],
+            [
+              369,
+              206
+            ],
+            [
+              437,
+              224
+            ],
+            [
+              512,
+              237
+            ],
+            [
+              512,
+              288
+            ],
+            [
+              0,
+              288
+            ],
+            [
+              18,
+              246
+            ],
+            [
+              23,
+              222
+            ],
+            [
+              11,
+              201
+            ],
+            [
+              0,
+              192
+            ]
+          ]
+        }
+      ],
+      "note": "Bám mép bó vỉa hai bên, nối vùng giao cắt với phần đường Pasteur. Loại vỉa hè sát tòa nhà và phần mái/cây; vùng cuối đường phía xa được cắt hẹp."
+    },
+    {
+      "index": 5,
+      "graph_node_index": 4,
+      "camera_id": "5b632a79fd4edb0019c7dc0f",
+      "name": "Nguyễn Tri Phương - Trần Hưng Đạo",
+      "reference_image": "data/roi-review/138cam-sample-v1/references/5b632a79fd4edb0019c7dc0f.day.jpg",
+      "reference_size": [
+        512,
+        288
+      ],
+      "reference_image_sha256": "ffe9f973eba62bfcdbd15bdb62e13067af7f33a49d6b0f91b93f0a7aa45254d2",
+      "references": [
+        {
+          "kind": "day",
+          "image": "data/roi-review/138cam-sample-v1/references/5b632a79fd4edb0019c7dc0f.day.jpg",
+          "size": [
+            512,
+            288
+          ],
+          "sha256": "ffe9f973eba62bfcdbd15bdb62e13067af7f33a49d6b0f91b93f0a7aa45254d2",
+          "source_uri": "hf://buckets/ericng17/144node_hcm_traffic/5b632a79fd4edb0019c7dc0f/20261202_125158_455768_aff01293.jpg"
+        },
+        {
+          "kind": "night",
+          "image": "data/roi-review/138cam-sample-v1/references/5b632a79fd4edb0019c7dc0f.night.jpg",
+          "size": [
+            512,
+            288
+          ],
+          "sha256": "75ce54d275caa7c3914a83a8f15969f878e3f09db553f0182ea1679727fc156d",
+          "source_uri": "hf://buckets/ericng17/144node_hcm_traffic/5b632a79fd4edb0019c7dc0f/20261202_001614_381345.jpg"
+        }
+      ],
+      "review_status": "draft",
+      "confidence": "medium",
+      "geometry_review_required": true,
+      "regions": [
+        {
+          "region_id": "r1",
+          "name": "Phần đường gần camera, bên phải dải phân cách",
+          "direction_note": "Vùng quan sát; không dùng màu ROI để suy ra hướng cạnh graph.",
+          "points_normalized": [
+            [
+              0.0,
+              0.85416667
+            ],
+            [
+              0.15234375,
+              0.71875
+            ],
+            [
+              0.31054688,
+              0.55555556
+            ],
+            [
+              0.4140625,
+              0.42361111
+            ],
+            [
+              0.50585938,
+              0.29166667
+            ],
+            [
+              0.5625,
+              0.20833333
+            ],
+            [
+              0.60742188,
+              0.13541667
+            ],
+            [
+              0.63671875,
+              0.08680556
+            ],
+            [
+              0.66992188,
+              0.09375
+            ],
+            [
+              0.69140625,
+              0.16666667
+            ],
+            [
+              0.71289062,
+              0.27083333
+            ],
+            [
+              0.7265625,
+              0.38888889
+            ],
+            [
+              0.75195312,
+              0.5625
+            ],
+            [
+              0.78515625,
+              0.76041667
+            ],
+            [
+              0.828125,
+              1.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ],
+          "points_px": [
+            [
+              0,
+              246
+            ],
+            [
+              78,
+              207
+            ],
+            [
+              159,
+              160
+            ],
+            [
+              212,
+              122
+            ],
+            [
+              259,
+              84
+            ],
+            [
+              288,
+              60
+            ],
+            [
+              311,
+              39
+            ],
+            [
+              326,
+              25
+            ],
+            [
+              343,
+              27
+            ],
+            [
+              354,
+              48
+            ],
+            [
+              365,
+              78
+            ],
+            [
+              372,
+              112
+            ],
+            [
+              385,
+              162
+            ],
+            [
+              402,
+              219
+            ],
+            [
+              424,
+              288
+            ],
+            [
+              0,
+              288
+            ]
+          ]
+        },
+        {
+          "region_id": "r2",
+          "name": "Phần đường đối diện, bên trái dải phân cách",
+          "direction_note": "Vùng quan sát; không dùng màu ROI để suy ra hướng cạnh graph.",
+          "points_normalized": [
+            [
+              0.0,
+              0.37152778
+            ],
+            [
+              0.09179688,
+              0.34375
+            ],
+            [
+              0.16992188,
+              0.30555556
+            ],
+            [
+              0.2578125,
+              0.27083333
+            ],
+            [
+              0.35546875,
+              0.20833333
+            ],
+            [
+              0.46679688,
+              0.14583333
+            ],
+            [
+              0.54492188,
+              0.10069444
+            ],
+            [
+              0.58203125,
+              0.09027778
+            ],
+            [
+              0.58984375,
+              0.11805556
+            ],
+            [
+              0.52929688,
+              0.20486111
+            ],
+            [
+              0.4609375,
+              0.29166667
+            ],
+            [
+              0.37109375,
+              0.39930556
+            ],
+            [
+              0.28125,
+              0.50347222
+            ],
+            [
+              0.171875,
+              0.61805556
+            ],
+            [
+              0.06835938,
+              0.71180556
+            ],
+            [
+              0.0,
+              0.76041667
+            ]
+          ],
+          "points_px": [
+            [
+              0,
+              107
+            ],
+            [
+              47,
+              99
+            ],
+            [
+              87,
+              88
+            ],
+            [
+              132,
+              78
+            ],
+            [
+              182,
+              60
+            ],
+            [
+              239,
+              42
+            ],
+            [
+              279,
+              29
+            ],
+            [
+              298,
+              26
+            ],
+            [
+              302,
+              34
+            ],
+            [
+              271,
+              59
+            ],
+            [
+              236,
+              84
+            ],
+            [
+              190,
+              115
+            ],
+            [
+              144,
+              145
+            ],
+            [
+              88,
+              178
+            ],
+            [
+              35,
+              205
+            ],
+            [
+              0,
+              219
+            ]
+          ]
+        }
+      ],
+      "note": "Tách hai phần đường theo dải phân cách, rồi lấy hợp để ra một node. Ảnh ngày/đêm có dấu hiệu khác khung nhìn ở lề phải: ROI này vẽ theo ảnh ngày, cần duyệt lại khi chuyển sang ảnh đêm."
+    },
+    {
+      "index": 6,
+      "graph_node_index": 5,
+      "camera_id": "56de42f611f398ec0c481287",
+      "name": "Võ Văn Kiệt - Ký Con",
+      "reference_image": "data/roi-review/138cam-sample-v1/references/56de42f611f398ec0c481287.day.jpg",
+      "reference_size": [
+        512,
+        288
+      ],
+      "reference_image_sha256": "8976fce9ee7936ed5024a49c5223a90c45e560023bca32e42fc47d79aaac791c",
+      "references": [
+        {
+          "kind": "day",
+          "image": "data/roi-review/138cam-sample-v1/references/56de42f611f398ec0c481287.day.jpg",
+          "size": [
+            512,
+            288
+          ],
+          "sha256": "8976fce9ee7936ed5024a49c5223a90c45e560023bca32e42fc47d79aaac791c",
+          "source_uri": "hf://buckets/ericng17/144node_hcm_traffic/56de42f611f398ec0c481287/20261202_125158_450005_f81673bf.jpg"
+        },
+        {
+          "kind": "night",
+          "image": "data/roi-review/138cam-sample-v1/references/56de42f611f398ec0c481287.night.jpg",
+          "size": [
+            512,
+            288
+          ],
+          "sha256": "dbf741d4c6084add8ccdac33181fd8f0ac5143439b164655ab181820b8837374",
+          "source_uri": "hf://buckets/ericng17/144node_hcm_traffic/56de42f611f398ec0c481287/20261202_001614_381345.jpg"
+        }
+      ],
+      "review_status": "draft",
+      "confidence": "medium_high",
+      "geometry_review_required": false,
+      "regions": [
+        {
+          "region_id": "r1",
+          "name": "Mặt đường chính và vùng giao cắt gần",
+          "direction_note": "Vùng quan sát; không dùng màu ROI để suy ra hướng cạnh graph.",
+          "points_normalized": [
+            [
+              0.0,
+              0.53125
+            ],
+            [
+              0.13085938,
+              0.44097222
+            ],
+            [
+              0.2578125,
+              0.34375
+            ],
+            [
+              0.37304688,
+              0.26388889
+            ],
+            [
+              0.46289062,
+              0.20138889
+            ],
+            [
+              0.56054688,
+              0.13194444
+            ],
+            [
+              0.62304688,
+              0.08333333
+            ],
+            [
+              0.69921875,
+              0.08680556
+            ],
+            [
+              0.75,
+              0.10069444
+            ],
+            [
+              0.79101562,
+              0.11111111
+            ],
+            [
+              0.77734375,
+              0.20138889
+            ],
+            [
+              0.77539062,
+              0.28125
+            ],
+            [
+              0.78515625,
+              0.33680556
+            ],
+            [
+              0.80859375,
+              0.36111111
+            ],
+            [
+              0.875,
+              0.36458333
+            ],
+            [
+              0.93164062,
+              0.38194444
+            ],
+            [
+              1.0,
+              0.42361111
+            ],
+            [
+              1.0,
+              1.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ],
+          "points_px": [
+            [
+              0,
+              153
+            ],
+            [
+              67,
+              127
+            ],
+            [
+              132,
+              99
+            ],
+            [
+              191,
+              76
+            ],
+            [
+              237,
+              58
+            ],
+            [
+              287,
+              38
+            ],
+            [
+              319,
+              24
+            ],
+            [
+              358,
+              25
+            ],
+            [
+              384,
+              29
+            ],
+            [
+              405,
+              32
+            ],
+            [
+              398,
+              58
+            ],
+            [
+              397,
+              81
+            ],
+            [
+              402,
+              97
+            ],
+            [
+              414,
+              104
+            ],
+            [
+              448,
+              105
+            ],
+            [
+              477,
+              110
+            ],
+            [
+              512,
+              122
+            ],
+            [
+              512,
+              288
+            ],
+            [
+              0,
+              288
+            ]
+          ]
+        },
+        {
+          "region_id": "r2",
+          "name": "Nhánh đường phụ bên phải",
+          "direction_note": "Vùng quan sát; không dùng màu ROI để suy ra hướng cạnh graph.",
+          "points_normalized": [
+            [
+              0.80273438,
+              0.10763889
+            ],
+            [
+              0.84179688,
+              0.09027778
+            ],
+            [
+              0.88476562,
+              0.10069444
+            ],
+            [
+              0.93554688,
+              0.13541667
+            ],
+            [
+              1.0,
+              0.19444444
+            ],
+            [
+              1.0,
+              0.36111111
+            ],
+            [
+              0.9375,
+              0.33333333
+            ],
+            [
+              0.88476562,
+              0.31944444
+            ],
+            [
+              0.83789062,
+              0.31597222
+            ],
+            [
+              0.81054688,
+              0.29166667
+            ]
+          ],
+          "points_px": [
+            [
+              411,
+              31
+            ],
+            [
+              431,
+              26
+            ],
+            [
+              453,
+              29
+            ],
+            [
+              479,
+              39
+            ],
+            [
+              512,
+              56
+            ],
+            [
+              512,
+              104
+            ],
+            [
+              480,
+              96
+            ],
+            [
+              453,
+              92
+            ],
+            [
+              429,
+              91
+            ],
+            [
+              415,
+              84
+            ]
+          ]
+        }
+      ],
+      "note": "Vùng chính phủ giao cắt và trục đường giữa; vùng phụ phủ nhánh phải. Loại đảo cây, lan can và mặt đường đối diện ở xa bên trái. Có thể bổ sung phần xa nếu bạn muốn mở rộng phạm vi đếm."
+    }
+  ],
+  "missing_cameras": [
+    {
+      "camera_id": "5deb576d1dc17d7c5515ad0b",
+      "name": "Nam Kỳ Khởi Nghĩa - Lý Tự Trọng"
+    },
+    {
+      "camera_id": "5a606dbc8576340017d0662b",
+      "name": "Điện Biên Phủ - Nguyễn Hữu Cảnh"
+    },
+    {
+      "camera_id": "5deb576d1dc17d7c5515ad14",
+      "name": "Lý Tự Trọng - Đồng Khởi"
+    },
+    {
+      "camera_id": "5b632b60fd4edb0019c7dc12",
+      "name": "Hồng Bàng - Ngô Quyền 1"
+    },
+    {
+      "camera_id": "5deb576d1dc17d7c5515ad1e",
+      "name": "Pasteur - Hàm Nghi"
+    },
+    {
+      "camera_id": "56de42f611f398ec0c481297",
+      "name": "Võ Văn Kiệt - Nguyễn Tri Phương 2"
+    },
+    {
+      "camera_id": "56de42f611f398ec0c481291",
+      "name": "Võ Văn Kiệt - Nguyễn Tri Phương 1"
+    },
+    {
+      "camera_id": "56de42f611f398ec0c481289",
+      "name": "Võ Văn Kiệt - Cầu Ông Lãnh 2"
+    },
+    {
+      "camera_id": "56de42f611f398ec0c481288",
+      "name": "Võ Văn Kiệt - Cầu Ông Lãnh 1"
+    },
+    {
+      "camera_id": "5a823ba75058170011f6ea9e",
+      "name": "Trần Hưng Đạo - Nguyễn Thái Học 1"
+    },
+    {
+      "camera_id": "5ad0621c98d8fc001102e268",
+      "name": "Lý Tự Trọng - Hai Bà Trưng 2"
+    },
+    {
+      "camera_id": "5deb576d1dc17d7c5515ad21",
+      "name": "Nút giao Ngã Sáu Nguyễn Tri Phương 2"
+    },
+    {
+      "camera_id": "5deb576d1dc17d7c5515ad22",
+      "name": "Nút giao Ngã Sáu Nguyễn Tri Phương 1"
+    },
+    {
+      "camera_id": "56de42f611f398ec0c48128f",
+      "name": "Võ Văn Kiệt - Huỳnh Mẫn Đạt"
+    },
+    {
+      "camera_id": "5deb576d1dc17d7c5515ad1a",
+      "name": "Lê Duẩn - Pasteur"
+    },
+    {
+      "camera_id": "5deb576d1dc17d7c5515ad1c",
+      "name": "Nguyễn Tất Thành - Hoàng Diệu"
+    },
+    {
+      "camera_id": "5b6329fdfd4edb0019c7dc0b",
+      "name": "Nguyễn Trãi - Nguyễn Văn Cừ"
+    },
+    {
+      "camera_id": "5b632950fd4edb0019c7dc07",
+      "name": "Nguyễn Văn Cừ - Trần Hưng Đạo 3"
+    },
+    {
+      "camera_id": "5deb576d1dc17d7c5515ad18",
+      "name": "Hai Bà Trưng - Lê Duẩn"
+    },
+    {
+      "camera_id": "5deb576d1dc17d7c5515ad0c",
+      "name": "Nút Giao Ngã Sáu Phù Đổng"
+    },
+    {
+      "camera_id": "5b0b7aba0e517b00119fd800",
+      "name": "Nguyễn Văn Cừ - Trần Hưng Đạo 1"
+    },
+    {
+      "camera_id": "5d9ddf49766c880017188ca0",
+      "name": "Nút Giao Hàng Xanh 7 (Hàng Xanh - Cầu Văn Thánh)"
+    },
+    {
+      "camera_id": "56de42f611f398ec0c481293",
+      "name": "Võ Văn Kiệt - Hải Thượng Lãng Ông 1"
+    },
+    {
+      "camera_id": "5b0e1faacddcc80011ceb449",
+      "name": "Nút Giao Hàng Xanh 8 (Hàng Xanh - Cầu Văn Thánh)"
+    },
+    {
+      "camera_id": "5deb576d1dc17d7c5515ad16",
+      "name": "Nguyễn Thị Minh Khai - Pasteur"
+    },
+    {
+      "camera_id": "5822adbbedeb6c0012a2d65f",
+      "name": "Võ Văn Kiệt - Cầu Chữ Y 1"
+    },
+    {
+      "camera_id": "5d9dde1f766c880017188c98",
+      "name": "Nút Giao Hàng Xanh 3 (Cầu Thị Nghè - Hàng Xanh)"
+    },
+    {
+      "camera_id": "5deb576d1dc17d7c5515ad15",
+      "name": "Lý Tự Trọng - Chu Mạnh Trinh"
+    },
+    {
+      "camera_id": "5b19d34faf4ff60011d6ea52",
+      "name": "Nguyễn Tất Thành - Tôn Đản"
+    },
+    {
+      "camera_id": "5d9ddec9766c880017188c9c",
+      "name": "Nút Giao Hàng Xanh 5 (Hàng Xanh - Bạch Đằng)"
+    },
+    {
+      "camera_id": "5a82439f5058170011f6eaa9",
+      "name": "Nguyễn Biểu - Cầu Chữ Y"
+    },
+    {
+      "camera_id": "5d9ddd49766c880017188c94",
+      "name": "Nút Giao Hàng Xanh 1 (Viện Máy Tính)"
+    },
+    {
+      "camera_id": "56de42f611f398ec0c48128b",
+      "name": "Võ Văn Kiệt - Nguyễn Văn Cừ 1"
+    },
+    {
+      "camera_id": "586e2995f9fab7001111b0b5",
+      "name": "Ung Văn Khiêm - Nguyễn Gia Trí"
+    },
+    {
+      "camera_id": "5deb576d1dc17d7c5515ad23",
+      "name": "Ba Tháng Hai - Lý Thường Kiệt 1"
+    },
+    {
+      "camera_id": "5deb576d1dc17d7c5515ad19",
+      "name": "Nguyễn Thị Minh Khai - Mạc Đỉnh Chi"
+    },
+    {
+      "camera_id": "5a8253615058170011f6eabf",
+      "name": "Đinh Bộ Lĩnh- Bạch Đằng 1"
+    },
+    {
+      "camera_id": "5d9ddf0f766c880017188c9e",
+      "name": "Nút Giao Hàng Xanh 6 (Cầu Điện Biên Phủ - Hàng Xanh)"
+    },
+    {
+      "camera_id": "5b5995a3fd4edb0019c7d9ab",
+      "name": "Võ Văn Kiệt - Cầu Chà Và 2"
+    },
+    {
+      "camera_id": "587470c2b807da0011e33ce4",
+      "name": "Nguyễn Hữu Cảnh - Ngô Tất Tố 1"
+    },
+    {
+      "camera_id": "5a606a958576340017d06621",
+      "name": "Đinh Bộ Lĩnh - Bạch Đằng 3"
+    },
+    {
+      "camera_id": "5deb576d1dc17d7c5515ad10",
+      "name": "Cách Mạng Tháng Tám - Nguyễn Thị Minh Khai"
+    },
+    {
+      "camera_id": "5a8253bc5058170011f6eac1",
+      "name": "Đinh Bộ Lĩnh - Bạch Đằng 2"
+    },
+    {
+      "camera_id": "56de42f611f398ec0c481295",
+      "name": "Võ Văn Kiệt - Cầu Chà Và 1"
+    },
+    {
+      "camera_id": "58af9a07bd82540010390c3b",
+      "name": "Tôn Đức Thắng - Lê Duẩn"
+    },
+    {
+      "camera_id": "5990ffdbbec3b90016d2ad2d",
+      "name": "Đường Hầm - Tp Thủ Đức 1"
+    },
+    {
+      "camera_id": "58af99abbd82540010390c39",
+      "name": "Nguyễn Hữu Cảnh - Nguyễn Bỉnh Khiêm"
+    },
+    {
+      "camera_id": "5d9dddb9766c880017188c96",
+      "name": "Nút Giao Hàng Xanh 2 (ĐH Hồng Bàng)"
+    },
+    {
+      "camera_id": "5deb576d1dc17d7c5515acfa",
+      "name": "Nút Giao Công Trường Dân Chủ 1"
+    },
+    {
+      "camera_id": "5deb576d1dc17d7c5515acf9",
+      "name": "Nút Giao Công Trường Dân Chủ 2"
+    },
+    {
+      "camera_id": "5deb576d1dc17d7c5515acf2",
+      "name": "Điện Biên Phủ - Cách Mạng Tháng Tám"
+    },
+    {
+      "camera_id": "56de42f611f398ec0c481296",
+      "name": "Võ Văn Kiệt - Cao Văn Lầu"
+    },
+    {
+      "camera_id": "5deb576d1dc17d7c5515ad0e",
+      "name": "Cách Mạng Tháng Tám - Nguyễn Đình Chiểu"
+    },
+    {
+      "camera_id": "56de42f611f398ec0c481292",
+      "name": "Võ Văn Kiệt - Phạm Phú Thứ"
+    },
+    {
+      "camera_id": "5deb576d1dc17d7c5515ad01",
+      "name": "Võ Thị Sáu - Hai Bà Trưng"
+    },
+    {
+      "camera_id": "5a606c758576340017d06626",
+      "name": "Quốc Lộ 13 - BX Miền Đông 1"
+    },
+    {
+      "camera_id": "5a8256315058170011f6eac9",
+      "name": "Đinh Bộ Lĩnh - Nguyễn Xí"
+    },
+    {
+      "camera_id": "5a823e425058170011f6eaa4",
+      "name": "Đinh Tiên Hoàng - Võ Thị Sáu 1"
+    },
+    {
+      "camera_id": "5a8241105058170011f6eaa6",
+      "name": "Đinh Tiên Hoàng - Võ Thị Sáu 2"
+    },
+    {
+      "camera_id": "5a8256df5058170011f6eacb",
+      "name": "Quốc Lộ 13 - BX Miền Đông 2"
+    },
+    {
+      "camera_id": "5a8255a55058170011f6eac7",
+      "name": "Đinh Bộ Lĩnh - BX Miền Đông 1"
+    },
+    {
+      "camera_id": "5822b5ededeb6c0012a2d66a",
+      "name": "Mai Chí Thọ - Nguyễn Cơ Thạch 1"
+    },
+    {
+      "camera_id": "5deb576d1dc17d7c5515acff",
+      "name": "Hai Bà Trưng - Lý Chính Thắng"
+    },
+    {
+      "camera_id": "56de42f611f398ec0c481286",
+      "name": "Mai Chí Thọ - Nguyễn Cơ Thạch 2"
+    },
+    {
+      "camera_id": "5a606a0f8576340017d0661e",
+      "name": "Nơ Trang Long - Nguyễn Xí"
+    },
+    {
+      "camera_id": "5701e22bc4350a1100e26f6c",
+      "name": "Nguyễn Công Trứ - Calmette 1"
+    },
+    {
+      "camera_id": "662b85031afb9c00172dd0dc",
+      "name": "Lê Lợi - Phan Bội Châu"
+    },
+    {
+      "camera_id": "662b85481afb9c00172dd0f1",
+      "name": "Võ Văn Kiệt - Pasteur"
+    },
+    {
+      "camera_id": "66b1c34d779f74001867409e",
+      "name": "Ba Tháng Hai - Thành Thái"
+    },
+    {
+      "camera_id": "662b4d781afb9c00172d8571",
+      "name": "An Dương Vương - Lê Hồng Phong"
+    },
+    {
+      "camera_id": "6623e7526f998a001b252407",
+      "name": "Ba Tháng Hai - cầu vượt Nguyễn Tri Phương"
+    },
+    {
+      "camera_id": "662b4efc1afb9c00172d86bc",
+      "name": "Trần Hưng Đạo - Trần Phú"
+    },
+    {
+      "camera_id": "662b862a1afb9c00172dd1ff",
+      "name": "Hàm Nghi - Phó Đức Chính"
+    },
+    {
+      "camera_id": "66b1c190779f740018673ed4",
+      "name": "Nguyễn Trãi - Trần Phú"
+    },
+    {
+      "camera_id": "662b85bf1afb9c00172dd149",
+      "name": "Nam Kỳ Khởi Nghĩa - Hàm Nghi"
+    },
+    {
+      "camera_id": "63ae76ddbfd3d90017e8f11b",
+      "name": "Khánh Hội -  Hoàng Diệu"
+    },
+    {
+      "camera_id": "65e0552f6b18080018db6647",
+      "name": "Lê Lai - Phan Chu Trinh"
+    },
+    {
+      "camera_id": "662b843d1afb9c00172dd02d",
+      "name": "Lê Thánh Tôn - Đồng Khởi"
+    },
+    {
+      "camera_id": "6623e7076f998a001b2523ea",
+      "name": "Lý Thái Tổ - Sư Vạn Hạnh"
+    },
+    {
+      "camera_id": "5deb576d1dc17d7c5515ad1f",
+      "name": "Hùng Vương - Ngô Gia Tự"
+    },
+    {
+      "camera_id": "5deb576d1dc17d7c5515ad20",
+      "name": "Hồng Bàng - Ngô Quyền 2"
+    },
+    {
+      "camera_id": "662b7f251afb9c00172dc8bc",
+      "name": "Nam Kỳ Khởi Nghĩa - Nguyễn Du"
+    },
+    {
+      "camera_id": "66b1c1bf779f740018673ef2",
+      "name": "An Dương Vương - Trần Phú"
+    },
+    {
+      "camera_id": "662b867b1afb9c00172dd250",
+      "name": "Trần Hưng Đạo - Ký Con"
+    },
+    {
+      "camera_id": "662b86551afb9c00172dd227",
+      "name": "Trần Hưng Đạo - Calmette"
+    },
+    {
+      "camera_id": "63ae7a08bfd3d90017e8f285",
+      "name": "Ba Tháng Hai - Lê Hồng Phong 1"
+    },
+    {
+      "camera_id": "63ae7a26bfd3d90017e8f29a",
+      "name": "Ba Tháng Hai - Lê Hồng Phong 2"
+    },
+    {
+      "camera_id": "63ae7709bfd3d90017e8f135",
+      "name": "Hoàng Diệu - Đoàn Văn Bơ 1"
+    },
+    {
+      "camera_id": "63ae7759bfd3d90017e8f162",
+      "name": "Nguyễn Tất Thành - Cầu Khánh Hội"
+    },
+    {
+      "camera_id": "63ae7727bfd3d90017e8f14a",
+      "name": "Hoàng Diệu - Đoàn Văn Bơ 2"
+    },
+    {
+      "camera_id": "662b84771afb9c00172dd076",
+      "name": "Nguyễn Du - Công xã Paris"
+    },
+    {
+      "camera_id": "631812e6c9eae60017a19567",
+      "name": "Cầu Sài Gòn 11 (Bình Thạnh)"
+    },
+    {
+      "camera_id": "63ae777cbfd3d90017e8f177",
+      "name": "Nguyễn Tất Thành - Đoàn Như Hài"
+    },
+    {
+      "camera_id": "66b1c426779f74001867415e",
+      "name": "Điện Biên Phủ - Nguyễn Gia Trí"
+    },
+    {
+      "camera_id": "662b7d8a1afb9c00172dc71f",
+      "name": "Lê Lai - Phạm Hồng Thái"
+    },
+    {
+      "camera_id": "66b1c3fa779f740018674146",
+      "name": "Nguyễn Hữu Cảnh - Ung Văn Khiêm"
+    },
+    {
+      "camera_id": "6623e6706f998a001b25239b",
+      "name": "Hùng Vương - Trần Nhân Tôn"
+    },
+    {
+      "camera_id": "66b1c158779f740018673eb4",
+      "name": "Hùng Vương - Lê Hồng Phong"
+    },
+    {
+      "camera_id": "58abc0cbbd82540010390ba6",
+      "name": "Cầu Sài Gòn 3 (Dạ cầu Bình Thạnh)"
+    },
+    {
+      "camera_id": "63ae768dbfd3d90017e8f0f1",
+      "name": "Khánh Hội - Vĩnh Hội"
+    },
+    {
+      "camera_id": "66f1266f538c780017c93579",
+      "name": "Hùng Vương - Nguyễn Chí Thanh"
+    },
+    {
+      "camera_id": "63b3c2fbbfd3d90017e9abbf",
+      "name": "Cầu Sài Gòn 1 (dạ cầu Bình Thạnh)"
+    },
+    {
+      "camera_id": "65e0556b6b18080018db665e",
+      "name": "Nguyễn Thái Học - Phạm Ngũ Lão"
+    },
+    {
+      "camera_id": "5b6005b6fd4edb0019c7db25",
+      "name": "Trần Hưng Đạo - Nguyễn Biểu"
+    },
+    {
+      "camera_id": "5a6081428576340017d06675",
+      "name": "Pasteur - Lê Duẩn"
+    },
+    {
+      "camera_id": "649da72ca6068200171a6dbb",
+      "name": "Tôn Đức Thắng - Hàm Nghi"
+    },
+    {
+      "camera_id": "56de42f611f398ec0c481290",
+      "name": "Võ Văn Kiệt - An Bình"
+    },
+    {
+      "camera_id": "649da77ea6068200171a6dd4",
+      "name": "Tôn Đức Thắng - Công trường Mê Linh"
+    },
+    {
+      "camera_id": "649da419a6068200171a6c90",
+      "name": "Nguyễn Chí Thanh - Ngô Quyền"
+    },
+    {
+      "camera_id": "662b85f51afb9c00172dd1c2",
+      "name": "Nguyễn Thị Nghĩa - Lê Lai"
+    },
+    {
+      "camera_id": "63ae7893bfd3d90017e8f1e1",
+      "name": "Nguyễn Tất Thành - Lê Văn Linh"
+    },
+    {
+      "camera_id": "66b1c1f2779f740018673f0d",
+      "name": "An Dương Vương - Nguyễn Văn Cừ"
+    },
+    {
+      "camera_id": "662b83ff1afb9c00172dcffb",
+      "name": "Lê Duẩn - Phạm Ngọc Thạch"
+    },
+    {
+      "camera_id": "662b80b91afb9c00172dcb5b",
+      "name": "Nút giao Ngã sáu Phù Đổng 2"
+    },
+    {
+      "camera_id": "5b0b7bbe0e517b00119fd806",
+      "name": "Nguyễn Văn Cừ - Trần Hưng Đạo 2"
+    },
+    {
+      "camera_id": "63ae7a9cbfd3d90017e8f303",
+      "name": "Điện Biên Phủ – Cao Thắng"
+    },
+    {
+      "camera_id": "58744fb0b807da0011e33cc0",
+      "name": "Hưng Phú - Chánh Hưng 2"
+    },
+    {
+      "camera_id": "5deb576d1dc17d7c5515acf6",
+      "name": "Nút giao Ngã sáu Cộng Hòa"
+    },
+    {
+      "camera_id": "662b811d1afb9c00172dcc1d",
+      "name": "Trần Hưng Đạo - Nguyễn Cư Trinh"
+    },
+    {
+      "camera_id": "58b5752e17139d0010f35d5f",
+      "name": "Nam Kỳ Khởi Nghĩa -Nguyễn Thị Minh Khai 2"
+    },
+    {
+      "camera_id": "58af8eb2bd82540010390c30",
+      "name": "Nam Kỳ Khởi Nghĩa -Nguyễn Thị Minh Khai 1"
+    },
+    {
+      "camera_id": "58744f1fb807da0011e33cbd",
+      "name": "Hưng Phú - Chánh Hưng 1"
+    },
+    {
+      "camera_id": "662b84c11afb9c00172dd0b5",
+      "name": "Nguyễn Thị Minh Khai - Phạm Ngọc Thạch"
+    },
+    {
+      "camera_id": "56de42f611f398ec0c481284",
+      "name": "Nguyễn Thị Minh Khai - Nguyễn Thiện Thuật"
+    },
+    {
+      "camera_id": "66b1c311779f740018674083",
+      "name": "Vòng xoay Phú Lâm (1)"
+    },
+    {
+      "camera_id": "6623e3ea6f998a001b2522ae",
+      "name": "Nguyễn Đình Chiểu - Cao Thắng"
+    },
+    {
+      "camera_id": "56de42f611f398ec0c48128c",
+      "name": "Võ Văn Kiệt - Nguyễn Văn Cừ 2"
+    },
+    {
+      "camera_id": "56de42f611f398ec0c48128e",
+      "name": "Võ Văn Kiệt - Cầu Chữ Y 2"
+    },
+    {
+      "camera_id": "5deb576d1dc17d7c5515ad17",
+      "name": "Nguyễn Thị Minh Khai - Hai Bà Trưng"
+    },
+    {
+      "camera_id": "5deb576d1dc17d7c5515ad0f",
+      "name": "Nguyễn Thị Minh Khai - Trương Định"
+    },
+    {
+      "camera_id": "662b4e8e1afb9c00172d865c",
+      "name": "Lý Thường Kiệt - Nguyễn Chí Thanh"
+    },
+    {
+      "camera_id": "662b7ce71afb9c00172dc676",
+      "name": "Cách Mạng Tháng Tám - Bùi Thị Xuân"
+    }
+  ],
+  "notes": "Draft based on visual inspection of six original day/night image pairs; user review required."
+}

@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import uuid
 from pathlib import Path
 
 from .backup_bundle import extract, fetch, keygen, publish, recipients, safe_name, save_json, seal
@@ -24,12 +25,18 @@ def load_config(path):
         safe_name(name)
     if value['min_free_bytes'] < 512 * 1024**2 or not 1 <= value['keep_local_committed'] <= 30:
         raise ValueError('INVALID_BACKUP_DISK_OR_RETENTION_CONFIG')
+    timeout = value.get('upload_timeout_seconds', 1800)
+    if type(timeout) is not int or not 30 <= timeout <= 3600:
+        raise ValueError('INVALID_BACKUP_UPLOAD_TIMEOUT')
     return value
 
 
 def upload_container(config, bundle=None):
     # Only ciphertext/descriptor are mounted. The upload process cannot read plaintext snapshots.
-    command = ['docker', 'run', '--rm', '--memory=1g', '--cpus=0.5', '--env', 'HF_TOKEN']
+    name = 'traffic-backup-upload-' + uuid.uuid4().hex
+    command = ['docker', 'run', '--rm', '--name', name, '--memory=1g', '--cpus=0.5', '--env', 'HF_TOKEN',
+               '--env', 'HF_HUB_DISABLE_PROGRESS_BARS=1', '--env', 'HF_XET_CHUNK_CACHE_SIZE_BYTES=0',
+               '--env', 'HF_XET_SHARD_CACHE_SIZE_LIMIT=67108864']
     if bundle is not None:
         if shutil.disk_usage(bundle).free < 2 * (Path(bundle) / 'bundle.tar.gz.age').stat().st_size + 512 * 1024**2:
             raise ValueError('BACKUP_UPLOAD_READBACK_DISK_RESERVE_REQUIRED')
@@ -40,10 +47,26 @@ def upload_container(config, bundle=None):
     if not os.environ.get('HF_TOKEN'):
         raise ValueError('BACKUP_UPLOAD_HF_TOKEN_REQUIRED')
     try:
-        result = subprocess.check_output(command, text=True, stderr=subprocess.DEVNULL)
+        result = subprocess.check_output(command, text=True, stderr=subprocess.DEVNULL,
+                                         timeout=config.get('upload_timeout_seconds', 1800))
+    except subprocess.TimeoutExpired:
+        subprocess.run(['docker', 'rm', '-f', name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        raise RuntimeError('BACKUP_UPLOAD_TIMEOUT_RETRY_SEALED_BUNDLE') from None
     except subprocess.CalledProcessError:
         raise RuntimeError('BACKUP_UPLOAD_FAILED_RETRY_SEALED_BUNDLE') from None
     return json.loads(result)
+
+
+def capture_preflight(config, work):
+    """Conservative capacity estimate before stopping writers; inner checks remain mandatory."""
+    latest = Path(work) / 'latest.json'
+    previous_bytes = json.loads(latest.read_text()).get('bytes', 0) if latest.exists() else 0
+    required = max(config['min_free_bytes'], previous_bytes * 3 + 512 * 1024**2)
+    free = shutil.disk_usage(work).free
+    print(json.dumps({'backup_stage': 'capture_disk_preflight', 'free_bytes': free,
+                      'required_bytes': required}), flush=True)
+    if free < required:
+        raise ValueError('BACKUP_CAPTURE_PREFLIGHT_DISK_RESERVE_REQUIRED')
 
 
 def prune_local(work, keep):
@@ -88,18 +111,26 @@ def run_backup(config):
         upload_container(config)  # Check account/bucket access before pausing production writers.
         print(json.dumps({'backup_stage': 'preflight_passed'}), flush=True)
         # Resume only immutable sealed bundles; a failed transfer never forces a new snapshot/key.
+        resumed = []
         for directory in pending_bundles(work):
             receipt = upload_container(config, directory)
             save_json(directory / 'receipt.json', receipt)
             save_json(work / 'latest.json', receipt)
+            resumed.append(receipt)
+        prune_local(work, config['keep_local_committed'])
+        if resumed:
+            # Finishing an existing immutable snapshot is the entire recovery job.
+            # Never pause production for a second snapshot immediately after retry.
+            return {'backup_id': resumed[-1]['backup_id'], 'state': 'COMMITTED', 'receipt': resumed[-1],
+                    'writers_resumed': True, 'resumed_existing': True}
         for directory in work.glob('.capture-*'):
             if directory.is_dir() and not directory.is_symlink():
                 shutil.rmtree(directory)
+        capture_preflight(config, work)
         with tempfile.TemporaryDirectory(prefix='.capture-', dir=work) as temporary:
             source = Path(temporary) / 'snapshot'
             capture = DockerCapture(config).capture(source)
             print(json.dumps({'backup_stage': 'captured_writers_resumed'}), flush=True)
-            import uuid
             identifier = uuid.uuid4().hex
             bundle = work / ('sealed-' + identifier)
             descriptor = seal(source, bundle, config['recipients_file'], config['age_binary'],

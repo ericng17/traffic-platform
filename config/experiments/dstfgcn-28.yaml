@@ -1,0 +1,28 @@
+model: dstfgcn
+dataset_id: 3ff01b6a916b9243ece0cff19eb44fac5b47626fa442a846bc3e8bf23cd0a081
+graph_id: f673bb1b47cea4d870599cb0239cfdefde19ddaa6445d21507004b838b00204f
+expected_nodes: 28
+graph: knn4
+history: 60
+horizon: 60
+report_horizons: [15, 30, 60]
+quality_features: false
+hidden: 48
+layers: 6
+embedding_dim: 10
+temporal_dims: [10, 10, 4, 4]
+calendar_slots: 10080
+skip_channels: 384
+dropout: 0.2
+batch_size: 32
+epochs: 100
+patience: 15
+minimum_improvement: 0.0001
+learning_rate: 0.001
+adam_epsilon: 0.00000001
+weight_decay: 0.0001
+lr_step_epochs: 10
+lr_gamma: 0.7
+gradient_clip: 5.0
+amp: false
+seed: 42

@@ -1,0 +1,13 @@
+{
+  "repository": "https://github.com/nnzhan/MTGNN",
+  "commit": "f811746fa7022ebf336f9ecd2434af5f365ecbf6",
+  "files": {
+    "LICENSE": "7d6e241d8ec968616ec8ef1bb2cebdc9b741c34fac55419b3b3fe4c00d7fe676",
+    "README.md": "07fececda87446b4e68c00da871961cf287e19b9a4ed4fec18e54a8bb7909c6b",
+    "net.py": "b13f7d2544db5da1681f12073cde0942ea08dcddeef689fa8ec4c0d4473b3422",
+    "layer.py": "560058365e678654435b4141bb30775607c54a25e51c3f682bd5b9d181be71ef",
+    "trainer.py": "6fba72379bc4810c525a53c461518a211a1fda81f43846a7e83c026219a68d2f",
+    "train_multi_step.py": "ce9d6a1619e6e5d74ea9524936cb24f72e313c1c4ef6078fd74c6d5f5b9565be"
+  },
+  "license": "MIT"
+}

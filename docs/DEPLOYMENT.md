@@ -102,6 +102,10 @@ RAM/CPU trước khi cho chạy đồng thời; cấu hình tổng có thể vư
 
 ## 4. YOLO trên GPU server
 
+Workload 28 camera/13 giây dùng [LIVE_COUNTS_RUNBOOK.md](LIVE_COUNTS_RUNBOOK.md):
+config weights/ROI đã pin, service worker GPU và gate PostgreSQL → Silver → Gold readback.
+Phần dưới là hướng dẫn cấu hình detector tổng quát.
+
 Copy code repo, weights thật và ROI đã duyệt đến GPU server. Copy
 `config/detector.example.json` thành `config/detector.json`, sửa paths và SHA256.
 Giữ chính xác class mapping, thresholds, ROI/count rule tương ứng bộ dữ liệu huấn luyện.

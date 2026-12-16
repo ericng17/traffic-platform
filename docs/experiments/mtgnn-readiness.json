@@ -1,0 +1,223 @@
+{
+  "status": "gpu_training_in_progress",
+  "model": "mtgnn",
+  "gpu_checked": true,
+  "full_training_on_real_dataset": true,
+  "real_dataset_test_evaluated": false,
+  "upstream": {
+    "repository": "https://github.com/nnzhan/MTGNN",
+    "commit": "f811746fa7022ebf336f9ecd2434af5f365ecbf6",
+    "files": {
+      "LICENSE": "7d6e241d8ec968616ec8ef1bb2cebdc9b741c34fac55419b3b3fe4c00d7fe676",
+      "README.md": "07fececda87446b4e68c00da871961cf287e19b9a4ed4fec18e54a8bb7909c6b",
+      "net.py": "b13f7d2544db5da1681f12073cde0942ea08dcddeef689fa8ec4c0d4473b3422",
+      "layer.py": "560058365e678654435b4141bb30775607c54a25e51c3f682bd5b9d181be71ef",
+      "trainer.py": "6fba72379bc4810c525a53c461518a211a1fda81f43846a7e83c026219a68d2f",
+      "train_multi_step.py": "ce9d6a1619e6e5d74ea9524936cb24f72e313c1c4ef6078fd74c6d5f5b9565be"
+    },
+    "license": "MIT"
+  },
+  "reference_parity": {
+    "passed": true,
+    "commit": "f811746fa7022ebf336f9ecd2434af5f365ecbf6",
+    "device": "cpu",
+    "torch": "2.6.0+cpu",
+    "reference_dimensions": "12 steps, 2 input features, 1 target",
+    "cases": [
+      {
+        "learned_graph": false,
+        "forward_max_abs_error": 0.0,
+        "input_gradient_max_abs_error": 0.0
+      },
+      {
+        "learned_graph": true,
+        "forward_max_abs_error": 0.0,
+        "input_gradient_max_abs_error": 0.0
+      }
+    ],
+    "note": "Same weights/RNG; eval determinism adaptation is tested separately."
+  },
+  "dataset": {
+    "dataset_id": "3ff01b6a916b9243ece0cff19eb44fac5b47626fa442a846bc3e8bf23cd0a081",
+    "graph_id": "f673bb1b47cea4d870599cb0239cfdefde19ddaa6445d21507004b838b00204f",
+    "shape": [
+      39650,
+      28,
+      4
+    ],
+    "windows": {
+      "train": 24616,
+      "validation": 4528,
+      "test": 4143
+    },
+    "undirected_edges": 64
+  },
+  "model_contract": {
+    "history_minutes": 60,
+    "horizon_minutes": 60,
+    "step_seconds": 60,
+    "classes": 4,
+    "parameters": 749248,
+    "convolution_receptive_field": 19,
+    "head_uses_all_history": true
+  },
+  "graph_modes": {
+    "primary": "learned_directed; walking prior recorded but unused",
+    "ablation": "fixed_walking"
+  },
+  "checks": {
+    "real_data_cpu_preflight": {
+      "passed": true,
+      "steps": 2,
+      "output_shape": [
+        2,
+        60,
+        28,
+        4
+      ]
+    },
+    "real_data_cpu_smoke": {
+      "state": "smoke_complete",
+      "best_epoch": 1,
+      "best_validation_total_mae": 12.39710453578404,
+      "test_evaluated": false
+    },
+    "real_data_fixture_bundle": {
+      "passed": true,
+      "fixture": true,
+      "output_shape": [
+        60,
+        28,
+        4
+      ],
+      "eval_repeatable": true,
+      "production_smoke_export_blocked": true,
+      "model_id": "f06e93d61dfb56f773dcee9052b85912f54e8ce97412e27b590b2e8bf6181e6e",
+      "checkpoint_sha256": "f2df836189b581ee10bab271e6c65c02632bf0d12d01c4b8ad6d041b6790840e",
+      "test_evaluated": false
+    },
+    "portable_package_verification": true,
+    "portable_learned_smoke": {
+      "state": "smoke_complete",
+      "best_epoch": 1,
+      "best_validation_total_mae": 12.39710453578404,
+      "test_evaluated": false
+    },
+    "portable_fixed_smoke": {
+      "state": "smoke_complete",
+      "best_epoch": 1,
+      "best_validation_total_mae": 12.351527259463355,
+      "test_evaluated": false
+    },
+    "existing_dstfgcn_fingerprint_unchanged": true,
+    "previous_dstfgcn_bundle_inference_passed": true,
+    "pytest": {
+      "passed": 39,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "command": "PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_mtgnn.py tests/test_dstfgcn.py tests/test_dstfgcn_ops.py tests/test_models.py tests/test_preprocessing.py"
+    },
+    "ruff": "passed",
+    "compileall": "passed",
+    "shell_syntax": "passed"
+  },
+  "source_sha256": {
+    "scripts/train_mtgnn.py": "d0149b0a9727d9926512c153bbc48d3b079528852c533eba4533b46d14022df3",
+    "src/traffic_platform/experiments/mtgnn/__init__.py": "f86c0408b4a92ef19fcb2671e94c2cb060efe0a1c267f41744700eefd867e6d7",
+    "src/traffic_platform/experiments/mtgnn/engine.py": "c83dae3326a81f509bcf76fc5b04b7d93211809ef334d85e18651b19b6e8aa0a",
+    "src/traffic_platform/experiments/mtgnn/packaging.py": "d320d34785e62904ce044ed8902143a2729a8e7be0add5b51af979c265ac0c30",
+    "src/traffic_platform/experiments/mtgnn/train.py": "edc88d3ab20c882af632e26fd9eb6e167ef5e86bec19b01fa73c11e7b8ca2d70",
+    "src/traffic_platform/models/dstfgcn.py": "350e97b1034bf7314a578cd790f32187a2804625d31cb2f68ed84f599714dc78",
+    "src/traffic_platform/models/mtgnn.py": "4b92e19b474fa70179b72f40390c6f40acbfc6af304f0e3d7f5226efed491877",
+    "src/traffic_platform/models/mtgnn_vendor/__init__.py": "72de7f876f03f140c5df1938d401f78e742f8a67da82ddb1039f823dc176d4c0",
+    "src/traffic_platform/models/mtgnn_vendor/layer.py": "39409eb875f640caa62d26fab766048eaa363c9fa3fbb1a147c89be3deec64a0",
+    "src/traffic_platform/models/mtgnn_vendor/net.py": "9da178c44628137a58fb101c2771281892ebb6e76c19478688997c930b5e600e",
+    "src/traffic_platform/training/__init__.py": "d713b6061b6549f53619aba9218644c5900a850e26584a60a9e388490c9702a6",
+    "src/traffic_platform/training/common.py": "6c86d749ab3e15bcf5a833f7dad9346e2f500e80e1a430e389f308f3ad33bf47",
+    "src/traffic_platform/training/data.py": "45aa3f059a60efc1d1c2a6bcb002203e3a5924890d928356be0bcd05685673ea",
+    "src/traffic_platform/training/dstfgcn.py": "9bfdcdec14aecc3325d0aad45d818ca685ba38e8cc13bb6b0120937e04494d9c",
+    "src/traffic_platform/training/engine.py": "26d8647c5bdcf98590d9bd3c60386fd3570efe4cf9fd3f6567c2147c6cef74cd",
+    "src/traffic_platform/training/metrics.py": "f01db6d8305ae8a34de2404c13cd7df3796790b45c19ae658de993e7e69b480c",
+    "src/traffic_platform/training/packaging.py": "fd9682be06f178361ad1af15b53683881dd9ea904c91e982d4129ef2b55fdaf7"
+  },
+  "gpu_package": {
+    "path": "artifacts/packages/mtgnn-28-gpu-ready.zip",
+    "bytes": 14098767,
+    "sha256": "464f623fbf5d161c2e03c66da51e4de4f66a6432d2e7084d1d3d09b3f6848c1e"
+  },
+  "limits": [
+    "Full training in progress; final test quality not yet available",
+    "Final evaluation/backup and automatic Stop run after training completes"
+  ],
+  "gpu_entrypoint": "bash training/mtgnn/run_gpu.sh",
+  "supervised_entrypoint": "python training/mtgnn/gpu_workflow.py --help",
+  "gpu_execution": {
+    "pod_id": "zucwejcrn9p8h9",
+    "repo": "ericng17/traffic-mtgnn-28cam",
+    "run_name": "mtgnn-learned-seed42-v1",
+    "experiment_id": "0d86e22d23e4e6d753d069a51ddfeec49b80d0357440235b9dcd79aa2131d6d3",
+    "gpu_preflight": {
+      "passed": true,
+      "device": "cuda",
+      "gpu_checked": true,
+      "torch": "2.8.0+cu129",
+      "cuda": "12.9",
+      "gpu": "NVIDIA RTX A4000",
+      "parameters": 749248,
+      "batch_size": 32,
+      "steps": 2,
+      "seconds": 1.807795041007921,
+      "peak_gpu_bytes": 357643264,
+      "output_shape": [
+        32,
+        60,
+        28,
+        4
+      ],
+      "finite_loss": 0.622291088104248,
+      "dataset_id": "3ff01b6a916b9243ece0cff19eb44fac5b47626fa442a846bc3e8bf23cd0a081",
+      "graph_id": "f673bb1b47cea4d870599cb0239cfdefde19ddaa6445d21507004b838b00204f",
+      "windows": {
+        "train": 24616,
+        "validation": 4528,
+        "test": 4143
+      },
+      "code": {
+        "scripts/train_mtgnn.py": "d0149b0a9727d9926512c153bbc48d3b079528852c533eba4533b46d14022df3",
+        "src/traffic_platform/experiments/mtgnn/__init__.py": "f86c0408b4a92ef19fcb2671e94c2cb060efe0a1c267f41744700eefd867e6d7",
+        "src/traffic_platform/experiments/mtgnn/engine.py": "c83dae3326a81f509bcf76fc5b04b7d93211809ef334d85e18651b19b6e8aa0a",
+        "src/traffic_platform/experiments/mtgnn/packaging.py": "d320d34785e62904ce044ed8902143a2729a8e7be0add5b51af979c265ac0c30",
+        "src/traffic_platform/experiments/mtgnn/train.py": "edc88d3ab20c882af632e26fd9eb6e167ef5e86bec19b01fa73c11e7b8ca2d70",
+        "src/traffic_platform/models/dstfgcn.py": "350e97b1034bf7314a578cd790f32187a2804625d31cb2f68ed84f599714dc78",
+        "src/traffic_platform/models/mtgnn.py": "4b92e19b474fa70179b72f40390c6f40acbfc6af304f0e3d7f5226efed491877",
+        "src/traffic_platform/models/mtgnn_vendor/__init__.py": "72de7f876f03f140c5df1938d401f78e742f8a67da82ddb1039f823dc176d4c0",
+        "src/traffic_platform/models/mtgnn_vendor/layer.py": "39409eb875f640caa62d26fab766048eaa363c9fa3fbb1a147c89be3deec64a0",
+        "src/traffic_platform/models/mtgnn_vendor/net.py": "9da178c44628137a58fb101c2771281892ebb6e76c19478688997c930b5e600e",
+        "src/traffic_platform/training/__init__.py": "d713b6061b6549f53619aba9218644c5900a850e26584a60a9e388490c9702a6",
+        "src/traffic_platform/training/common.py": "6c86d749ab3e15bcf5a833f7dad9346e2f500e80e1a430e389f308f3ad33bf47",
+        "src/traffic_platform/training/data.py": "45aa3f059a60efc1d1c2a6bcb002203e3a5924890d928356be0bcd05685673ea",
+        "src/traffic_platform/training/dstfgcn.py": "9bfdcdec14aecc3325d0aad45d818ca685ba38e8cc13bb6b0120937e04494d9c",
+        "src/traffic_platform/training/engine.py": "26d8647c5bdcf98590d9bd3c60386fd3570efe4cf9fd3f6567c2147c6cef74cd",
+        "src/traffic_platform/training/metrics.py": "f01db6d8305ae8a34de2404c13cd7df3796790b45c19ae658de993e7e69b480c",
+        "src/traffic_platform/training/packaging.py": "fd9682be06f178361ad1af15b53683881dd9ea904c91e982d4129ef2b55fdaf7"
+      },
+      "test_evaluated": false,
+      "full_training_run": false
+    },
+    "verified_checkpoint": {
+      "verified_at": "2026-12-14T11:14:12.163989+00:00",
+      "repo": "ericng17/traffic-mtgnn-28cam",
+      "run_name": "mtgnn-learned-seed42-v1",
+      "epoch": 1,
+      "best_epoch": 1,
+      "checkpoint_prefix": "runs/mtgnn-learned-seed42-v1/checkpoints/epoch-0001",
+      "checkpoint_revision": "1f8d5753d03825a07373000d8a0db40ec36cc0be",
+      "snapshot_sha256": "e7a16085d7d823df2d3fd8e13daa0512edc9861c7ae02d0b40c0518c66b95c4e",
+      "verified": true,
+      "pointer_revision": "da010bd9c99947703056757737f92cf6f341cc3c"
+    },
+    "auto_stop_after_verified_final_backup": true,
+    "progress": "data/deploy/mtgnn-runpod-20261214/deployment.json"
+  }
+}

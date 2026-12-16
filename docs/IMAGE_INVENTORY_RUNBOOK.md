@@ -200,7 +200,9 @@ Index `lake_image_index` phục vụ frozen campaign. Luồng mới đã có inc
 `image_records`/`image_count_records`, ghi cùng transaction với ingress/counts; xem
 [runbook crawler](CRAWLER_RUNBOOK.md). Index/API/writers đã deploy/migrate trên VPS ngày 2026-12-10,
 HTTP và retry/count-join cô lập đã nghiệm thu; xem [baseline deploy](baselines/image-index-vps-20261210.json).
-Crawler chưa bật, nên các bảng incremental production chưa có ảnh; nghiệm thu upload HF thật còn riêng.
+Ngày 2026-12-14 crawler đã có ảnh mới trong incremental index và Bronze; upload/readback/drain
+đã có [bằng chứng vận hành](baselines/lake-operations-20261214.json). Incremental counts vẫn 0;
+nghiệm thu GPU → Silver → Gold liên tục còn riêng.
 
 Bằng chứng thực thi, giới hạn và query/readback nằm trong
 [baseline image inventory](baselines/image-inventory-20261209.json).

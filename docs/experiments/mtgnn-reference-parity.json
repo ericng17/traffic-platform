@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "commit": "f811746fa7022ebf336f9ecd2434af5f365ecbf6",
+  "device": "cpu",
+  "torch": "2.6.0+cpu",
+  "reference_dimensions": "12 steps, 2 input features, 1 target",
+  "cases": [
+    {
+      "learned_graph": false,
+      "forward_max_abs_error": 0.0,
+      "input_gradient_max_abs_error": 0.0
+    },
+    {
+      "learned_graph": true,
+      "forward_max_abs_error": 0.0,
+      "input_gradient_max_abs_error": 0.0
+    }
+  ],
+  "note": "Same weights/RNG; eval determinism adaptation is tested separately."
+}

@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "status": "DEPLOYED_STORAGE_BATCH_DRAIN_AND_BACKUP_VERIFIED",
+  "checked_at": "2026-12-14T11:39:44.421068+00:00",
+  "tests": {
+    "passed": 75,
+    "failures": 0,
+    "errors": 0
+  },
+  "storage": {
+    "cleanup": {
+      "container": "traffic-camera-crawler-crawler-1",
+      "free_bytes_before": 1103441920,
+      "hf_xet_cache_bytes": 1268530743,
+      "applied": true,
+      "wal_checkpoint": [
+        0,
+        0,
+        0
+      ],
+      "free_bytes_after": 2487971840
+    },
+    "apt_download_cache_cleaned": true,
+    "free_bytes_final": 3113893888,
+    "no_volumes_or_database_or_pending_jpegs_manually_deleted": true,
+    "crawler_tmpfs_bytes": 268435456
+  },
+  "uploader": {
+    "workers": 2,
+    "batch_images": 128,
+    "batch_bytes": 8388608,
+    "drain": {
+      "passed": true,
+      "seconds": 995.4,
+      "initial_pending": 6416,
+      "final_pending": 46,
+      "original_pending_remaining": 0,
+      "acked_per_second": 8.367,
+      "backpressure_delta": 0
+    },
+    "post_backup": {
+      "states": {
+        "accepted": 45985,
+        "backpressure": 88589,
+        "captured": 24,
+        "fetch_error": 6313,
+        "missed": 11667,
+        "planned": 1,
+        "unchanged": 1275,
+        "uploaded": 6
+      },
+      "pending": 30,
+      "accepted_last_300_seconds": 589
+    },
+    "preview": {
+      "image_id": "8899733900cb45a39cf3ac3bb3f8b14644eb30f0216a61d628aaab3c56934eb9",
+      "state": "accepted",
+      "local_file_exists": false,
+      "bytes": 50616,
+      "sha256_matches": true,
+      "sdk": "1.33.0",
+      "hf_xet": "1.8.0"
+    }
+  },
+  "backup": {
+    "resumed_receipt": {
+      "backup_id": "e29cff1b9cfc46bab4046d951d531044",
+      "bucket_uri": "hf://buckets/ericng17/traffic-platform-backups",
+      "bytes": 802551036,
+      "ciphertext_sha256": "4375fffe4f97fa392d28100876c1776119f87c3302d0535f37def88924cc44a2",
+      "descriptor_key": "operational/v1/e29cff1b9cfc46bab4046d951d531044/dc4363eb08ca58c11947d385184f9b38036fef48f0eaad9cd271e44648fda14e.json",
+      "descriptor_sha256": "dc4363eb08ca58c11947d385184f9b38036fef48f0eaad9cd271e44648fda14e",
+      "schema_version": 1,
+      "state": "COMMITTED"
+    },
+    "fresh_receipt": {
+      "backup_id": "d59ba11aa5644092b91db95fb038e02c",
+      "bucket_uri": "hf://buckets/ericng17/traffic-platform-backups",
+      "bytes": 422748040,
+      "ciphertext_sha256": "3dc1165e38601147f8d2bc8b340a99e947fc03c4b8fb65b350934dd3e17138c7",
+      "descriptor_key": "operational/v1/d59ba11aa5644092b91db95fb038e02c/1c82f4bca84424ad42a2d367392325ea7d09c5291dd5fe62e1e6162b62633a0b.json",
+      "descriptor_sha256": "1c82f4bca84424ad42a2d367392325ea7d09c5291dd5fe62e1e6162b62633a0b",
+      "schema_version": 1,
+      "state": "COMMITTED"
+    },
+    "captured_at": "2026-12-14T11:31:19.441915+00:00",
+    "fenced_capture_seconds": 122.66502022743225,
+    "unit": {
+      "Result": "success",
+      "ExecMainStatus": "0",
+      "ActiveState": "inactive"
+    },
+    "timers": {
+      "traffic-lake.timer": true,
+      "traffic-backup.timer": true
+    },
+    "local_committed_ids": [
+      "e29cff1b9cfc46bab4046d951d531044",
+      "d59ba11aa5644092b91db95fb038e02c"
+    ],
+    "remote_descriptors_independently_read_via_hf_mcp": true
+  },
+  "images": {
+    "crawler": "sha256:7857f2b150cdbab83af6a46157d9fb991f124110b19af31f471c44df0d12cd8f",
+    "backup": "sha256:a34e36842e5f007dcf392a7da25fef41db93abcd65e90312ce9386a9c55f5f73"
+  },
+  "services": [
+    {
+      "name": "/traffic-platform-spark-1",
+      "service": "spark",
+      "state": "running",
+      "health": null,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    {
+      "name": "/traffic-platform-api-1",
+      "service": "api",
+      "state": "running",
+      "health": "healthy",
+      "oom_killed": false,
+      "restarts": 0
+    },
+    {
+      "name": "/traffic-platform-forecast-1",
+      "service": "forecast",
+      "state": "running",
+      "health": null,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    {
+      "name": "/traffic-platform-dispatch-1",
+      "service": "dispatch",
+      "state": "running",
+      "health": null,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    {
+      "name": "/traffic-platform-postgres-1",
+      "service": "postgres",
+      "state": "running",
+      "health": "healthy",
+      "oom_killed": false,
+      "restarts": 0
+    },
+    {
+      "name": "/traffic-platform-kafka-1",
+      "service": "kafka",
+      "state": "running",
+      "health": "healthy",
+      "oom_killed": false,
+      "restarts": 0
+    },
+    {
+      "name": "/traffic-camera-crawler-crawler-1",
+      "service": "crawler",
+      "state": "running",
+      "health": null,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    {
+      "name": "/traffic-camera-crawler-crawler-ui-1",
+      "service": "crawler-ui",
+      "state": "running",
+      "health": null,
+      "oom_killed": false,
+      "restarts": 0
+    }
+  ],
+  "memory_snapshot": [
+    "traffic-camera-crawler-crawler-1|192.6MiB / 1GiB",
+    "traffic-camera-crawler-crawler-ui-1|58.59MiB / 256MiB",
+    "traffic-dozzle|16.36MiB / 3.824GiB",
+    "traffic-platform-spark-1|404.7MiB / 1.5GiB",
+    "traffic-platform-api-1|57.4MiB / 256MiB",
+    "traffic-platform-forecast-1|178.2MiB / 768MiB",
+    "traffic-platform-dispatch-1|42.84MiB / 192MiB",
+    "traffic-platform-postgres-1|187.9MiB / 256MiB",
+    "traffic-platform-kafka-1|323.9MiB / 640MiB"
+  ],
+  "database": {
+    "historical_index_rows": 2544857,
+    "incremental_images": 46482,
+    "incremental_counts": 0,
+    "bronze_images": 45922,
+    "retention_apply": 0
+  },
+  "config_changed_keys": {
+    "config/crawler-28.json": [
+      "upload_batch_bytes",
+      "upload_batch_images",
+      "upload_workers"
+    ],
+    "config/backup-hf.json": [
+      "upload_timeout_seconds"
+    ]
+  },
+  "source_sha256": {
+    "src/traffic_platform/lake_storage.py": "78caf7b01226193d1234da6de13fa1627197c813c078b5deb11e75547d4860fc",
+    "src/traffic_platform/crawler_runtime.py": "376b0cf10c4895d32185b425ad86a2323f61bc7128bf3f6ecd6f0ca362f19c9d",
+    "src/traffic_platform/crawler_config.py": "ce318cbb24c1d57ac35cd38aa4391890824f27dfeb7897d9b814bffe1e41c0ba",
+    "src/traffic_platform/crawler_spool.py": "113e03690c73b2d6d45e1f2fde5a4642f3d1bc14d1a9bce54d1c27a40bc70c42",
+    "src/traffic_platform/crawler_transport.py": "e50554f205f798d7c5343eb49d6c7dbabf7c0f5472537c616b9c59c60110e4d2",
+    "src/traffic_platform/backup_cli.py": "e00dc3714349a18c6654ef9d4294011d61793f691a4f4c0070b98de2330f4709",
+    "src/traffic_platform/backup_capture.py": "7c7f8bb8b97681cb72afbeea6d62f0b877c186c4c3fdef3bdacb144e1c2fe961",
+    "config/crawler-28.json": "a256e18b0ed0ce3e741527fb9b50e067d099ca401d80f3f66bd2681acb9f9179",
+    "config/backup-hf.json": "34d500ad97569bf7b8ca74dcffec58028f4472ae255fca9dc0dfec57cb466d2d",
+    "infra/compose.crawler.yaml": "a8a7900c58baa193a7346d259a32bc06c2706e7c8a183a0d4905b87cbd45d555",
+    "scripts/ops/lake_storage_maintenance.py": "ff11f2ee69383beff77e9fad91a3716f126084ea28f64b3925f3f0ac93d68c71"
+  },
+  "evidence_sha256": {
+    "data/validation/lake-operations-20261214/backup-fresh-receipt.json": "06e402cf9804babd2d715375dd1a05e2674b7027d8b5935bbe6bd67960395052",
+    "data/validation/lake-operations-20261214/backup-resumed-receipt.json": "983f6d1c06c47d680bcf7bcaaa4c47b3f3f88666418740245de8ce6ebe8d58df",
+    "data/validation/lake-operations-20261214/drain-progress.json": "769c78d5e4b546a0aa08177fde68fc9f69127475f6e86e57fce0cf0d8fcc7e81",
+    "data/validation/lake-operations-20261214/drain-summary.json": "d27a164fc0697f08c2c9df0c329f7cb2397c565df930c98fb3ab226a4417fd6b",
+    "data/validation/lake-operations-20261214/integrity.json": "2c4910cee9055e5c8e90a6d07a65e599b2320c2886ea20c9ee2d702a24a9071e",
+    "data/validation/lake-operations-20261214/postflight.json": "3a1640ccef5d3e2a964f02ebd3c98746127604ed3f710b58281f1ab7346908eb",
+    "data/validation/lake-operations-20261214/preview-proof.json": "fe2a62a9d8a0241e33b235913856a630ad1c4c382b88311e9c49d399539274d5",
+    "data/validation/lake-operations-20261214/public-descriptor-fresh.json": "1c82f4bca84424ad42a2d367392325ea7d09c5291dd5fe62e1e6162b62633a0b",
+    "data/validation/lake-operations-20261214/public-descriptor-resumed.json": "dc4363eb08ca58c11947d385184f9b38036fef48f0eaad9cd271e44648fda14e",
+    "data/validation/lake-operations-20261214/storage-cleanup.json": "0c142b0ff592ae77fce88c8cb6f23da65c32efa8d883a7a83d5c6ad928c0d541",
+    "data/validation/lake-operations-20261214/tests.xml": "7111de472e75096ce40d200b0f3c0a641e5bba83565562a5a6672a97e2025819"
+  },
+  "limits": [
+    "Short drain/steady acceptance, not a 24-hour soak or 144-camera capacity result",
+    "Cold backup intentionally pauses writers/Kafka; fenced capture duration excludes surrounding stop/start time",
+    "New ciphertext remote-readback verified; no additional full PostgreSQL/Kafka restore drill in this task",
+    "HF remains the same provider/account; decryption identity stays off VPS",
+    "No GPU inference/Silver/Gold live acceptance; incremental counts remain zero and hot retention remains dry-run",
+    "tmpfs uses container RAM and is bounded; no absolute no-OOM guarantee",
+    "Working-tree changes are not automatically committed or pushed to GitHub"
+  ]
+}

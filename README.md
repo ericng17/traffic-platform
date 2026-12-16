@@ -1,8 +1,17 @@
 # Traffic Platform
 
 Hạ tầng từ ảnh giao thông trên Hugging Face đến counts, chuỗi thời gian và API dự báo.
+
+Thực nghiệm bổ sung: [MTGNN cho 28 camera](docs/experiments/MTGNN_28.md),
+kèm [gói và hướng dẫn GPU](training/mtgnn/README.md). Đã chuẩn bị hai chế độ:
+learned directed graph và fixed walking graph.
+Lượt GPU hiện tại: [MTGNN RunPod, backup và tự Stop](docs/experiments/MTGNN_RUNPOD.md).
 Đây là repository chính của hệ thống: ingestion, data lake, inference, forecasting, API,
 triển khai và nghiệm thu. Dùng lại các kiến trúc STGCN, DCRNN, Graph WaveNet của khóa luận.
+
+Thực nghiệm bổ sung: [DSTFGCN trên graph và time series 28 camera](docs/experiments/DSTFGCN_28.md),
+kèm [hướng dẫn chạy GPU](training/README.md), cấu hình và gói dữ liệu độc lập.
+Lượt GPU hiện tại: [RunPod, artifact và tự động Stop](docs/experiments/DSTFGCN_RUNPOD.md).
 
 Đã kiểm chứng trên VPS 2 vCPU / 4 GB: luồng fixture 144 camera và STGCN/DCRNN thật 28 camera.
 Xem [runbook VPS đang phục vụ](docs/VPS_RUNBOOK.md) và [kết quả kiểm chứng](docs/VALIDATION.md).
@@ -92,7 +101,7 @@ uv run --frozen --extra forecast traffic-platform export-bundle \
   --output artifacts/active
 ```
 
-`--kind` cũng nhận `dcrnn`, `graphwavenet`. `detector-id` phải trùng với counts được đưa vào,
+`--kind` cũng nhận `dcrnn`, `graphwavenet`, `dstfgcn`. `detector-id` phải trùng với counts được đưa vào,
 và chính sách YOLO/ROI phải tương ứng dữ liệu huấn luyện. Bundle bị chặn khi checksum,
 dataset ID, kiến trúc, graph, source code hoặc thứ tự node không khớp.
 Checkpoint smoke không được export bằng lệnh production.

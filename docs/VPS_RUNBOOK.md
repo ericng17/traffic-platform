@@ -1,5 +1,9 @@
 # VPS đã triển khai
 
+Cập nhật 2026-12-14: crawler đã chạy, batch uploader đã drain hết backlog cũ và backup đã phục hồi.
+Xem [runbook vận hành](LAKE_OPERATIONS_RUNBOOK.md) và
+[baseline mới](baselines/lake-operations-20261214.json) để lấy số đo hiện tại.
+
 Ngày 2026-12-13: đã có operational backup **mã hóa age** lên public
 `ericng17/traffic-platform-backups`, nightly 03:30 giờ Việt Nam (jitter tối đa 5 phút).
 Backup đầu 392.988.241 bytes COMMITTED, anonymous download/decrypt và checksum 607 files đạt.
@@ -90,8 +94,9 @@ Nối crawler sau upload qua POST `/images` hoặc ready manifest; nối GPU qua
 detector ID lịch sử cho một backend mới nếu chưa kiểm chứng parity.
 
 Crawler độc lập mới dùng `config/crawler-28.json`, bucket `ericng17/28node_hcm_traffic`,
-spool SQLite và API ingress đã sẵn sàng. Chưa chạy service này trên VPS; triển khai theo
-[runbook crawler](CRAWLER_RUNBOOK.md), không chạy trùng với profile collector.
+spool SQLite và API ingress đã chạy trên VPS. Ngày 2026-12-14 đã nghiệm thu batch upload,
+drain backlog và backup; xem [runbook vận hành](LAKE_OPERATIONS_RUNBOOK.md).
+Không chạy trùng với profile collector PostgreSQL.
 
 Không khởi chạy lại các job GPU cũ đang được quản lý ở repo khác chỉ để thử kết nối VPS.
 

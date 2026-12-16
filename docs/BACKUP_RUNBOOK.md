@@ -1,5 +1,8 @@
 # Backup operational mã hóa lên HF Bucket public
 
+Cập nhật vận hành 2026-12-14: [dung lượng, retry bundle và preflight](LAKE_OPERATIONS_RUNBOOK.md).
+Lượt retry một bundle sealed kết thúc sau COMMITTED, không capture thêm snapshot trong cùng lượt.
+
 Bucket riêng: `hf://buckets/ericng17/traffic-platform-backups`.
 Bucket chỉ chứa `*.tar.gz.age` và descriptor JSON tối thiểu (ID, kích thước, checksum ciphertext,
 fingerprint recipient). Danh sách file, PostgreSQL globals/password hashes, `.env`, HF tokens,

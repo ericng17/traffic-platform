@@ -1,0 +1,43 @@
+name: traffic-yolo
+services:
+  worker:
+    image: traffic-platform-yolo:0.1.0
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+      target: yolo
+    network_mode: host
+    env_file: ../.secrets/worker.env
+    environment:
+      LANE: live
+      HF_HOME: /tmp/hf
+      HF_HUB_DISABLE_PROGRESS_BARS: "1"
+      HF_HUB_DOWNLOAD_TIMEOUT: "30"
+      YOLO_CONFIG_DIR: /data/ultralytics
+      OMP_NUM_THREADS: "2"
+    command: [worker, --detector-config, /app/config/detector-28.json,
+              --cohort, /app/config/cameras/cohort-28.json, --batch-size, "16",
+              --download-workers, "4", --cache, /data/images, --cache-max-bytes, "536870912",
+              --detector-report-output, /data/detector-runtime.json]
+    volumes:
+      - ../config:/app/config:ro
+      - ../artifacts/yolo:/app/artifacts/yolo:ro
+      - worker-data:/data
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${YOLO_GPU_ID:-0}"]
+              capabilities: [gpu]
+    restart: unless-stopped
+    stop_grace_period: 180s
+    mem_limit: 4g
+    cpus: 2.0
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+volumes:
+  worker-data:

@@ -1,0 +1,847 @@
+{
+  "schema_version": 1,
+  "name": "yolov8-138cam-bucket-roi-v2",
+  "camera_count": 138,
+  "source_bucket": "hf://buckets/ericng17/144node_hcm_traffic",
+  "node_ids": [
+    "5deb576d1dc17d7c5515acf5",
+    "5d8cd2a3766c88001718893c",
+    "5d8cd326766c88001718893e",
+    "5deb576d1dc17d7c5515ad13",
+    "5b632a79fd4edb0019c7dc0f",
+    "56de42f611f398ec0c481287",
+    "5deb576d1dc17d7c5515ad0b",
+    "5a606dbc8576340017d0662b",
+    "5deb576d1dc17d7c5515ad14",
+    "5b632b60fd4edb0019c7dc12",
+    "5deb576d1dc17d7c5515ad1e",
+    "56de42f611f398ec0c481297",
+    "56de42f611f398ec0c481291",
+    "56de42f611f398ec0c481289",
+    "56de42f611f398ec0c481288",
+    "5a823ba75058170011f6ea9e",
+    "5ad0621c98d8fc001102e268",
+    "5deb576d1dc17d7c5515ad21",
+    "5deb576d1dc17d7c5515ad22",
+    "56de42f611f398ec0c48128f",
+    "5deb576d1dc17d7c5515ad1a",
+    "5deb576d1dc17d7c5515ad1c",
+    "5b6329fdfd4edb0019c7dc0b",
+    "5b632950fd4edb0019c7dc07",
+    "5deb576d1dc17d7c5515ad18",
+    "5deb576d1dc17d7c5515ad0c",
+    "5b0b7aba0e517b00119fd800",
+    "5d9ddf49766c880017188ca0",
+    "56de42f611f398ec0c481293",
+    "5b0e1faacddcc80011ceb449",
+    "5deb576d1dc17d7c5515ad16",
+    "5822adbbedeb6c0012a2d65f",
+    "5d9dde1f766c880017188c98",
+    "5deb576d1dc17d7c5515ad15",
+    "5b19d34faf4ff60011d6ea52",
+    "5d9ddec9766c880017188c9c",
+    "5a82439f5058170011f6eaa9",
+    "5d9ddd49766c880017188c94",
+    "56de42f611f398ec0c48128b",
+    "586e2995f9fab7001111b0b5",
+    "5deb576d1dc17d7c5515ad23",
+    "5deb576d1dc17d7c5515ad19",
+    "5a8253615058170011f6eabf",
+    "5d9ddf0f766c880017188c9e",
+    "5b5995a3fd4edb0019c7d9ab",
+    "587470c2b807da0011e33ce4",
+    "5a606a958576340017d06621",
+    "5deb576d1dc17d7c5515ad10",
+    "5a8253bc5058170011f6eac1",
+    "56de42f611f398ec0c481295",
+    "58af9a07bd82540010390c3b",
+    "5990ffdbbec3b90016d2ad2d",
+    "58af99abbd82540010390c39",
+    "5d9dddb9766c880017188c96",
+    "5deb576d1dc17d7c5515acfa",
+    "5deb576d1dc17d7c5515acf9",
+    "5deb576d1dc17d7c5515acf2",
+    "56de42f611f398ec0c481296",
+    "5deb576d1dc17d7c5515ad0e",
+    "56de42f611f398ec0c481292",
+    "5deb576d1dc17d7c5515ad01",
+    "5a606c758576340017d06626",
+    "5a8256315058170011f6eac9",
+    "5a823e425058170011f6eaa4",
+    "5a8241105058170011f6eaa6",
+    "5a8256df5058170011f6eacb",
+    "5a8255a55058170011f6eac7",
+    "5822b5ededeb6c0012a2d66a",
+    "5deb576d1dc17d7c5515acff",
+    "56de42f611f398ec0c481286",
+    "5a606a0f8576340017d0661e",
+    "5701e22bc4350a1100e26f6c",
+    "662b85031afb9c00172dd0dc",
+    "662b85481afb9c00172dd0f1",
+    "66b1c34d779f74001867409e",
+    "662b4d781afb9c00172d8571",
+    "6623e7526f998a001b252407",
+    "662b4efc1afb9c00172d86bc",
+    "662b862a1afb9c00172dd1ff",
+    "66b1c190779f740018673ed4",
+    "662b85bf1afb9c00172dd149",
+    "63ae76ddbfd3d90017e8f11b",
+    "65e0552f6b18080018db6647",
+    "662b843d1afb9c00172dd02d",
+    "6623e7076f998a001b2523ea",
+    "5deb576d1dc17d7c5515ad1f",
+    "5deb576d1dc17d7c5515ad20",
+    "662b7f251afb9c00172dc8bc",
+    "66b1c1bf779f740018673ef2",
+    "662b867b1afb9c00172dd250",
+    "662b86551afb9c00172dd227",
+    "63ae7a08bfd3d90017e8f285",
+    "63ae7a26bfd3d90017e8f29a",
+    "63ae7709bfd3d90017e8f135",
+    "63ae7759bfd3d90017e8f162",
+    "63ae7727bfd3d90017e8f14a",
+    "662b84771afb9c00172dd076",
+    "631812e6c9eae60017a19567",
+    "63ae777cbfd3d90017e8f177",
+    "66b1c426779f74001867415e",
+    "662b7d8a1afb9c00172dc71f",
+    "66b1c3fa779f740018674146",
+    "6623e6706f998a001b25239b",
+    "66b1c158779f740018673eb4",
+    "58abc0cbbd82540010390ba6",
+    "63ae768dbfd3d90017e8f0f1",
+    "66f1266f538c780017c93579",
+    "63b3c2fbbfd3d90017e9abbf",
+    "65e0556b6b18080018db665e",
+    "5b6005b6fd4edb0019c7db25",
+    "5a6081428576340017d06675",
+    "649da72ca6068200171a6dbb",
+    "56de42f611f398ec0c481290",
+    "649da77ea6068200171a6dd4",
+    "649da419a6068200171a6c90",
+    "662b85f51afb9c00172dd1c2",
+    "63ae7893bfd3d90017e8f1e1",
+    "66b1c1f2779f740018673f0d",
+    "662b83ff1afb9c00172dcffb",
+    "662b80b91afb9c00172dcb5b",
+    "5b0b7bbe0e517b00119fd806",
+    "63ae7a9cbfd3d90017e8f303",
+    "58744fb0b807da0011e33cc0",
+    "5deb576d1dc17d7c5515acf6",
+    "662b811d1afb9c00172dcc1d",
+    "58b5752e17139d0010f35d5f",
+    "58af8eb2bd82540010390c30",
+    "58744f1fb807da0011e33cbd",
+    "662b84c11afb9c00172dd0b5",
+    "56de42f611f398ec0c481284",
+    "66b1c311779f740018674083",
+    "6623e3ea6f998a001b2522ae",
+    "56de42f611f398ec0c48128c",
+    "56de42f611f398ec0c48128e",
+    "5deb576d1dc17d7c5515ad17",
+    "5deb576d1dc17d7c5515ad0f",
+    "662b4e8e1afb9c00172d865c",
+    "662b7ce71afb9c00172dc676"
+  ],
+  "node_order_sha256": "eba6e4e888cd29873fd033129b4d3b18e34124c5bf6bd6d7f49bf31174c22d99",
+  "roi_sha256": "cc8d302eb006f61c537e76c061d4f53b11fe7d209e9218175e88fb43e2f07299",
+  "class_order": [
+    "2-wheel vehicles",
+    "bus",
+    "car",
+    "truck"
+  ],
+  "cameras": [
+    {
+      "node_index": 0,
+      "camera_id": "5deb576d1dc17d7c5515acf5",
+      "display_name": "Nút Giao Ngã Bảy Lý Thái Tổ 2"
+    },
+    {
+      "node_index": 1,
+      "camera_id": "5d8cd2a3766c88001718893c",
+      "display_name": "Nút giao Cây Gõ 1"
+    },
+    {
+      "node_index": 2,
+      "camera_id": "5d8cd326766c88001718893e",
+      "display_name": "Nút giao Cây Gõ 3"
+    },
+    {
+      "node_index": 3,
+      "camera_id": "5deb576d1dc17d7c5515ad13",
+      "display_name": "Pasteur - Lê Thánh Tôn"
+    },
+    {
+      "node_index": 4,
+      "camera_id": "5b632a79fd4edb0019c7dc0f",
+      "display_name": "Nguyễn Tri Phương - Trần Hưng Đạo"
+    },
+    {
+      "node_index": 5,
+      "camera_id": "56de42f611f398ec0c481287",
+      "display_name": "Võ Văn Kiệt - Ký Con"
+    },
+    {
+      "node_index": 6,
+      "camera_id": "5deb576d1dc17d7c5515ad0b",
+      "display_name": "Nam Kỳ Khởi Nghĩa - Lý Tự Trọng"
+    },
+    {
+      "node_index": 7,
+      "camera_id": "5a606dbc8576340017d0662b",
+      "display_name": "Điện Biên Phủ - Nguyễn Hữu Cảnh"
+    },
+    {
+      "node_index": 8,
+      "camera_id": "5deb576d1dc17d7c5515ad14",
+      "display_name": "Lý Tự Trọng - Đồng Khởi"
+    },
+    {
+      "node_index": 9,
+      "camera_id": "5b632b60fd4edb0019c7dc12",
+      "display_name": "Hồng Bàng - Ngô Quyền 1"
+    },
+    {
+      "node_index": 10,
+      "camera_id": "5deb576d1dc17d7c5515ad1e",
+      "display_name": "Pasteur - Hàm Nghi"
+    },
+    {
+      "node_index": 11,
+      "camera_id": "56de42f611f398ec0c481297",
+      "display_name": "Võ Văn Kiệt - Nguyễn Tri Phương 2"
+    },
+    {
+      "node_index": 12,
+      "camera_id": "56de42f611f398ec0c481291",
+      "display_name": "Võ Văn Kiệt - Nguyễn Tri Phương 1"
+    },
+    {
+      "node_index": 13,
+      "camera_id": "56de42f611f398ec0c481289",
+      "display_name": "Võ Văn Kiệt - Cầu Ông Lãnh 2"
+    },
+    {
+      "node_index": 14,
+      "camera_id": "56de42f611f398ec0c481288",
+      "display_name": "Võ Văn Kiệt - Cầu Ông Lãnh 1"
+    },
+    {
+      "node_index": 15,
+      "camera_id": "5a823ba75058170011f6ea9e",
+      "display_name": "Trần Hưng Đạo - Nguyễn Thái Học 1"
+    },
+    {
+      "node_index": 16,
+      "camera_id": "5ad0621c98d8fc001102e268",
+      "display_name": "Lý Tự Trọng - Hai Bà Trưng 2"
+    },
+    {
+      "node_index": 17,
+      "camera_id": "5deb576d1dc17d7c5515ad21",
+      "display_name": "Nút giao Ngã Sáu Nguyễn Tri Phương 2"
+    },
+    {
+      "node_index": 18,
+      "camera_id": "5deb576d1dc17d7c5515ad22",
+      "display_name": "Nút giao Ngã Sáu Nguyễn Tri Phương 1"
+    },
+    {
+      "node_index": 19,
+      "camera_id": "56de42f611f398ec0c48128f",
+      "display_name": "Võ Văn Kiệt - Huỳnh Mẫn Đạt"
+    },
+    {
+      "node_index": 20,
+      "camera_id": "5deb576d1dc17d7c5515ad1a",
+      "display_name": "Lê Duẩn - Pasteur"
+    },
+    {
+      "node_index": 21,
+      "camera_id": "5deb576d1dc17d7c5515ad1c",
+      "display_name": "Nguyễn Tất Thành - Hoàng Diệu"
+    },
+    {
+      "node_index": 22,
+      "camera_id": "5b6329fdfd4edb0019c7dc0b",
+      "display_name": "Nguyễn Trãi - Nguyễn Văn Cừ"
+    },
+    {
+      "node_index": 23,
+      "camera_id": "5b632950fd4edb0019c7dc07",
+      "display_name": "Nguyễn Văn Cừ - Trần Hưng Đạo 3"
+    },
+    {
+      "node_index": 24,
+      "camera_id": "5deb576d1dc17d7c5515ad18",
+      "display_name": "Hai Bà Trưng - Lê Duẩn"
+    },
+    {
+      "node_index": 25,
+      "camera_id": "5deb576d1dc17d7c5515ad0c",
+      "display_name": "Nút Giao Ngã Sáu Phù Đổng"
+    },
+    {
+      "node_index": 26,
+      "camera_id": "5b0b7aba0e517b00119fd800",
+      "display_name": "Nguyễn Văn Cừ - Trần Hưng Đạo 1"
+    },
+    {
+      "node_index": 27,
+      "camera_id": "5d9ddf49766c880017188ca0",
+      "display_name": "Nút Giao Hàng Xanh 7 (Hàng Xanh - Cầu Văn Thánh)"
+    },
+    {
+      "node_index": 28,
+      "camera_id": "56de42f611f398ec0c481293",
+      "display_name": "Võ Văn Kiệt - Hải Thượng Lãng Ông 1"
+    },
+    {
+      "node_index": 29,
+      "camera_id": "5b0e1faacddcc80011ceb449",
+      "display_name": "Nút Giao Hàng Xanh 8 (Hàng Xanh - Cầu Văn Thánh)"
+    },
+    {
+      "node_index": 30,
+      "camera_id": "5deb576d1dc17d7c5515ad16",
+      "display_name": "Nguyễn Thị Minh Khai - Pasteur"
+    },
+    {
+      "node_index": 31,
+      "camera_id": "5822adbbedeb6c0012a2d65f",
+      "display_name": "Võ Văn Kiệt - Cầu Chữ Y 1"
+    },
+    {
+      "node_index": 32,
+      "camera_id": "5d9dde1f766c880017188c98",
+      "display_name": "Nút Giao Hàng Xanh 3 (Cầu Thị Nghè - Hàng Xanh)"
+    },
+    {
+      "node_index": 33,
+      "camera_id": "5deb576d1dc17d7c5515ad15",
+      "display_name": "Lý Tự Trọng - Chu Mạnh Trinh"
+    },
+    {
+      "node_index": 34,
+      "camera_id": "5b19d34faf4ff60011d6ea52",
+      "display_name": "Nguyễn Tất Thành - Tôn Đản"
+    },
+    {
+      "node_index": 35,
+      "camera_id": "5d9ddec9766c880017188c9c",
+      "display_name": "Nút Giao Hàng Xanh 5 (Hàng Xanh - Bạch Đằng)"
+    },
+    {
+      "node_index": 36,
+      "camera_id": "5a82439f5058170011f6eaa9",
+      "display_name": "Nguyễn Biểu - Cầu Chữ Y"
+    },
+    {
+      "node_index": 37,
+      "camera_id": "5d9ddd49766c880017188c94",
+      "display_name": "Nút Giao Hàng Xanh 1 (Viện Máy Tính)"
+    },
+    {
+      "node_index": 38,
+      "camera_id": "56de42f611f398ec0c48128b",
+      "display_name": "Võ Văn Kiệt - Nguyễn Văn Cừ 1"
+    },
+    {
+      "node_index": 39,
+      "camera_id": "586e2995f9fab7001111b0b5",
+      "display_name": "Ung Văn Khiêm - Nguyễn Gia Trí"
+    },
+    {
+      "node_index": 40,
+      "camera_id": "5deb576d1dc17d7c5515ad23",
+      "display_name": "Ba Tháng Hai - Lý Thường Kiệt 1"
+    },
+    {
+      "node_index": 41,
+      "camera_id": "5deb576d1dc17d7c5515ad19",
+      "display_name": "Nguyễn Thị Minh Khai - Mạc Đỉnh Chi"
+    },
+    {
+      "node_index": 42,
+      "camera_id": "5a8253615058170011f6eabf",
+      "display_name": "Đinh Bộ Lĩnh- Bạch Đằng 1"
+    },
+    {
+      "node_index": 43,
+      "camera_id": "5d9ddf0f766c880017188c9e",
+      "display_name": "Nút Giao Hàng Xanh 6 (Cầu Điện Biên Phủ - Hàng Xanh)"
+    },
+    {
+      "node_index": 44,
+      "camera_id": "5b5995a3fd4edb0019c7d9ab",
+      "display_name": "Võ Văn Kiệt - Cầu Chà Và 2"
+    },
+    {
+      "node_index": 45,
+      "camera_id": "587470c2b807da0011e33ce4",
+      "display_name": "Nguyễn Hữu Cảnh - Ngô Tất Tố 1"
+    },
+    {
+      "node_index": 46,
+      "camera_id": "5a606a958576340017d06621",
+      "display_name": "Đinh Bộ Lĩnh - Bạch Đằng 3"
+    },
+    {
+      "node_index": 47,
+      "camera_id": "5deb576d1dc17d7c5515ad10",
+      "display_name": "Cách Mạng Tháng Tám - Nguyễn Thị Minh Khai"
+    },
+    {
+      "node_index": 48,
+      "camera_id": "5a8253bc5058170011f6eac1",
+      "display_name": "Đinh Bộ Lĩnh - Bạch Đằng 2"
+    },
+    {
+      "node_index": 49,
+      "camera_id": "56de42f611f398ec0c481295",
+      "display_name": "Võ Văn Kiệt - Cầu Chà Và 1"
+    },
+    {
+      "node_index": 50,
+      "camera_id": "58af9a07bd82540010390c3b",
+      "display_name": "Tôn Đức Thắng - Lê Duẩn"
+    },
+    {
+      "node_index": 51,
+      "camera_id": "5990ffdbbec3b90016d2ad2d",
+      "display_name": "Đường Hầm - Tp Thủ Đức 1"
+    },
+    {
+      "node_index": 52,
+      "camera_id": "58af99abbd82540010390c39",
+      "display_name": "Nguyễn Hữu Cảnh - Nguyễn Bỉnh Khiêm"
+    },
+    {
+      "node_index": 53,
+      "camera_id": "5d9dddb9766c880017188c96",
+      "display_name": "Nút Giao Hàng Xanh 2 (ĐH Hồng Bàng)"
+    },
+    {
+      "node_index": 54,
+      "camera_id": "5deb576d1dc17d7c5515acfa",
+      "display_name": "Nút Giao Công Trường Dân Chủ 1"
+    },
+    {
+      "node_index": 55,
+      "camera_id": "5deb576d1dc17d7c5515acf9",
+      "display_name": "Nút Giao Công Trường Dân Chủ 2"
+    },
+    {
+      "node_index": 56,
+      "camera_id": "5deb576d1dc17d7c5515acf2",
+      "display_name": "Điện Biên Phủ - Cách Mạng Tháng Tám"
+    },
+    {
+      "node_index": 57,
+      "camera_id": "56de42f611f398ec0c481296",
+      "display_name": "Võ Văn Kiệt - Cao Văn Lầu"
+    },
+    {
+      "node_index": 58,
+      "camera_id": "5deb576d1dc17d7c5515ad0e",
+      "display_name": "Cách Mạng Tháng Tám - Nguyễn Đình Chiểu"
+    },
+    {
+      "node_index": 59,
+      "camera_id": "56de42f611f398ec0c481292",
+      "display_name": "Võ Văn Kiệt - Phạm Phú Thứ"
+    },
+    {
+      "node_index": 60,
+      "camera_id": "5deb576d1dc17d7c5515ad01",
+      "display_name": "Võ Thị Sáu - Hai Bà Trưng"
+    },
+    {
+      "node_index": 61,
+      "camera_id": "5a606c758576340017d06626",
+      "display_name": "Quốc Lộ 13 - BX Miền Đông 1"
+    },
+    {
+      "node_index": 62,
+      "camera_id": "5a8256315058170011f6eac9",
+      "display_name": "Đinh Bộ Lĩnh - Nguyễn Xí"
+    },
+    {
+      "node_index": 63,
+      "camera_id": "5a823e425058170011f6eaa4",
+      "display_name": "Đinh Tiên Hoàng - Võ Thị Sáu 1"
+    },
+    {
+      "node_index": 64,
+      "camera_id": "5a8241105058170011f6eaa6",
+      "display_name": "Đinh Tiên Hoàng - Võ Thị Sáu 2"
+    },
+    {
+      "node_index": 65,
+      "camera_id": "5a8256df5058170011f6eacb",
+      "display_name": "Quốc Lộ 13 - BX Miền Đông 2"
+    },
+    {
+      "node_index": 66,
+      "camera_id": "5a8255a55058170011f6eac7",
+      "display_name": "Đinh Bộ Lĩnh - BX Miền Đông 1"
+    },
+    {
+      "node_index": 67,
+      "camera_id": "5822b5ededeb6c0012a2d66a",
+      "display_name": "Mai Chí Thọ - Nguyễn Cơ Thạch 1"
+    },
+    {
+      "node_index": 68,
+      "camera_id": "5deb576d1dc17d7c5515acff",
+      "display_name": "Hai Bà Trưng - Lý Chính Thắng"
+    },
+    {
+      "node_index": 69,
+      "camera_id": "56de42f611f398ec0c481286",
+      "display_name": "Mai Chí Thọ - Nguyễn Cơ Thạch 2"
+    },
+    {
+      "node_index": 70,
+      "camera_id": "5a606a0f8576340017d0661e",
+      "display_name": "Nơ Trang Long - Nguyễn Xí"
+    },
+    {
+      "node_index": 71,
+      "camera_id": "5701e22bc4350a1100e26f6c",
+      "display_name": "Nguyễn Công Trứ - Calmette 1"
+    },
+    {
+      "node_index": 72,
+      "camera_id": "662b85031afb9c00172dd0dc",
+      "display_name": "Lê Lợi - Phan Bội Châu"
+    },
+    {
+      "node_index": 73,
+      "camera_id": "662b85481afb9c00172dd0f1",
+      "display_name": "Võ Văn Kiệt - Pasteur"
+    },
+    {
+      "node_index": 74,
+      "camera_id": "66b1c34d779f74001867409e",
+      "display_name": "Ba Tháng Hai - Thành Thái"
+    },
+    {
+      "node_index": 75,
+      "camera_id": "662b4d781afb9c00172d8571",
+      "display_name": "An Dương Vương - Lê Hồng Phong"
+    },
+    {
+      "node_index": 76,
+      "camera_id": "6623e7526f998a001b252407",
+      "display_name": "Ba Tháng Hai - cầu vượt Nguyễn Tri Phương"
+    },
+    {
+      "node_index": 77,
+      "camera_id": "662b4efc1afb9c00172d86bc",
+      "display_name": "Trần Hưng Đạo - Trần Phú"
+    },
+    {
+      "node_index": 78,
+      "camera_id": "662b862a1afb9c00172dd1ff",
+      "display_name": "Hàm Nghi - Phó Đức Chính"
+    },
+    {
+      "node_index": 79,
+      "camera_id": "66b1c190779f740018673ed4",
+      "display_name": "Nguyễn Trãi - Trần Phú"
+    },
+    {
+      "node_index": 80,
+      "camera_id": "662b85bf1afb9c00172dd149",
+      "display_name": "Nam Kỳ Khởi Nghĩa - Hàm Nghi"
+    },
+    {
+      "node_index": 81,
+      "camera_id": "63ae76ddbfd3d90017e8f11b",
+      "display_name": "Khánh Hội -  Hoàng Diệu"
+    },
+    {
+      "node_index": 82,
+      "camera_id": "65e0552f6b18080018db6647",
+      "display_name": "Lê Lai - Phan Chu Trinh"
+    },
+    {
+      "node_index": 83,
+      "camera_id": "662b843d1afb9c00172dd02d",
+      "display_name": "Lê Thánh Tôn - Đồng Khởi"
+    },
+    {
+      "node_index": 84,
+      "camera_id": "6623e7076f998a001b2523ea",
+      "display_name": "Lý Thái Tổ - Sư Vạn Hạnh"
+    },
+    {
+      "node_index": 85,
+      "camera_id": "5deb576d1dc17d7c5515ad1f",
+      "display_name": "Hùng Vương - Ngô Gia Tự"
+    },
+    {
+      "node_index": 86,
+      "camera_id": "5deb576d1dc17d7c5515ad20",
+      "display_name": "Hồng Bàng - Ngô Quyền 2"
+    },
+    {
+      "node_index": 87,
+      "camera_id": "662b7f251afb9c00172dc8bc",
+      "display_name": "Nam Kỳ Khởi Nghĩa - Nguyễn Du"
+    },
+    {
+      "node_index": 88,
+      "camera_id": "66b1c1bf779f740018673ef2",
+      "display_name": "An Dương Vương - Trần Phú"
+    },
+    {
+      "node_index": 89,
+      "camera_id": "662b867b1afb9c00172dd250",
+      "display_name": "Trần Hưng Đạo - Ký Con"
+    },
+    {
+      "node_index": 90,
+      "camera_id": "662b86551afb9c00172dd227",
+      "display_name": "Trần Hưng Đạo - Calmette"
+    },
+    {
+      "node_index": 91,
+      "camera_id": "63ae7a08bfd3d90017e8f285",
+      "display_name": "Ba Tháng Hai - Lê Hồng Phong 1"
+    },
+    {
+      "node_index": 92,
+      "camera_id": "63ae7a26bfd3d90017e8f29a",
+      "display_name": "Ba Tháng Hai - Lê Hồng Phong 2"
+    },
+    {
+      "node_index": 93,
+      "camera_id": "63ae7709bfd3d90017e8f135",
+      "display_name": "Hoàng Diệu - Đoàn Văn Bơ 1"
+    },
+    {
+      "node_index": 94,
+      "camera_id": "63ae7759bfd3d90017e8f162",
+      "display_name": "Nguyễn Tất Thành - Cầu Khánh Hội"
+    },
+    {
+      "node_index": 95,
+      "camera_id": "63ae7727bfd3d90017e8f14a",
+      "display_name": "Hoàng Diệu - Đoàn Văn Bơ 2"
+    },
+    {
+      "node_index": 96,
+      "camera_id": "662b84771afb9c00172dd076",
+      "display_name": "Nguyễn Du - Công xã Paris"
+    },
+    {
+      "node_index": 97,
+      "camera_id": "631812e6c9eae60017a19567",
+      "display_name": "Cầu Sài Gòn 11 (Bình Thạnh)"
+    },
+    {
+      "node_index": 98,
+      "camera_id": "63ae777cbfd3d90017e8f177",
+      "display_name": "Nguyễn Tất Thành - Đoàn Như Hài"
+    },
+    {
+      "node_index": 99,
+      "camera_id": "66b1c426779f74001867415e",
+      "display_name": "Điện Biên Phủ - Nguyễn Gia Trí"
+    },
+    {
+      "node_index": 100,
+      "camera_id": "662b7d8a1afb9c00172dc71f",
+      "display_name": "Lê Lai - Phạm Hồng Thái"
+    },
+    {
+      "node_index": 101,
+      "camera_id": "66b1c3fa779f740018674146",
+      "display_name": "Nguyễn Hữu Cảnh - Ung Văn Khiêm"
+    },
+    {
+      "node_index": 102,
+      "camera_id": "6623e6706f998a001b25239b",
+      "display_name": "Hùng Vương - Trần Nhân Tôn"
+    },
+    {
+      "node_index": 103,
+      "camera_id": "66b1c158779f740018673eb4",
+      "display_name": "Hùng Vương - Lê Hồng Phong"
+    },
+    {
+      "node_index": 104,
+      "camera_id": "58abc0cbbd82540010390ba6",
+      "display_name": "Cầu Sài Gòn 3 (Dạ cầu Bình Thạnh)"
+    },
+    {
+      "node_index": 105,
+      "camera_id": "63ae768dbfd3d90017e8f0f1",
+      "display_name": "Khánh Hội - Vĩnh Hội"
+    },
+    {
+      "node_index": 106,
+      "camera_id": "66f1266f538c780017c93579",
+      "display_name": "Hùng Vương - Nguyễn Chí Thanh"
+    },
+    {
+      "node_index": 107,
+      "camera_id": "63b3c2fbbfd3d90017e9abbf",
+      "display_name": "Cầu Sài Gòn 1 (dạ cầu Bình Thạnh)"
+    },
+    {
+      "node_index": 108,
+      "camera_id": "65e0556b6b18080018db665e",
+      "display_name": "Nguyễn Thái Học - Phạm Ngũ Lão"
+    },
+    {
+      "node_index": 109,
+      "camera_id": "5b6005b6fd4edb0019c7db25",
+      "display_name": "Trần Hưng Đạo - Nguyễn Biểu"
+    },
+    {
+      "node_index": 110,
+      "camera_id": "5a6081428576340017d06675",
+      "display_name": "Pasteur - Lê Duẩn"
+    },
+    {
+      "node_index": 111,
+      "camera_id": "649da72ca6068200171a6dbb",
+      "display_name": "Tôn Đức Thắng - Hàm Nghi"
+    },
+    {
+      "node_index": 112,
+      "camera_id": "56de42f611f398ec0c481290",
+      "display_name": "Võ Văn Kiệt - An Bình"
+    },
+    {
+      "node_index": 113,
+      "camera_id": "649da77ea6068200171a6dd4",
+      "display_name": "Tôn Đức Thắng - Công trường Mê Linh"
+    },
+    {
+      "node_index": 114,
+      "camera_id": "649da419a6068200171a6c90",
+      "display_name": "Nguyễn Chí Thanh - Ngô Quyền"
+    },
+    {
+      "node_index": 115,
+      "camera_id": "662b85f51afb9c00172dd1c2",
+      "display_name": "Nguyễn Thị Nghĩa - Lê Lai"
+    },
+    {
+      "node_index": 116,
+      "camera_id": "63ae7893bfd3d90017e8f1e1",
+      "display_name": "Nguyễn Tất Thành - Lê Văn Linh"
+    },
+    {
+      "node_index": 117,
+      "camera_id": "66b1c1f2779f740018673f0d",
+      "display_name": "An Dương Vương - Nguyễn Văn Cừ"
+    },
+    {
+      "node_index": 118,
+      "camera_id": "662b83ff1afb9c00172dcffb",
+      "display_name": "Lê Duẩn - Phạm Ngọc Thạch"
+    },
+    {
+      "node_index": 119,
+      "camera_id": "662b80b91afb9c00172dcb5b",
+      "display_name": "Nút giao Ngã sáu Phù Đổng 2"
+    },
+    {
+      "node_index": 120,
+      "camera_id": "5b0b7bbe0e517b00119fd806",
+      "display_name": "Nguyễn Văn Cừ - Trần Hưng Đạo 2"
+    },
+    {
+      "node_index": 121,
+      "camera_id": "63ae7a9cbfd3d90017e8f303",
+      "display_name": "Điện Biên Phủ – Cao Thắng"
+    },
+    {
+      "node_index": 122,
+      "camera_id": "58744fb0b807da0011e33cc0",
+      "display_name": "Hưng Phú - Chánh Hưng 2"
+    },
+    {
+      "node_index": 123,
+      "camera_id": "5deb576d1dc17d7c5515acf6",
+      "display_name": "Nút giao Ngã sáu Cộng Hòa"
+    },
+    {
+      "node_index": 124,
+      "camera_id": "662b811d1afb9c00172dcc1d",
+      "display_name": "Trần Hưng Đạo - Nguyễn Cư Trinh"
+    },
+    {
+      "node_index": 125,
+      "camera_id": "58b5752e17139d0010f35d5f",
+      "display_name": "Nam Kỳ Khởi Nghĩa -Nguyễn Thị Minh Khai 2"
+    },
+    {
+      "node_index": 126,
+      "camera_id": "58af8eb2bd82540010390c30",
+      "display_name": "Nam Kỳ Khởi Nghĩa -Nguyễn Thị Minh Khai 1"
+    },
+    {
+      "node_index": 127,
+      "camera_id": "58744f1fb807da0011e33cbd",
+      "display_name": "Hưng Phú - Chánh Hưng 1"
+    },
+    {
+      "node_index": 128,
+      "camera_id": "662b84c11afb9c00172dd0b5",
+      "display_name": "Nguyễn Thị Minh Khai - Phạm Ngọc Thạch"
+    },
+    {
+      "node_index": 129,
+      "camera_id": "56de42f611f398ec0c481284",
+      "display_name": "Nguyễn Thị Minh Khai - Nguyễn Thiện Thuật"
+    },
+    {
+      "node_index": 130,
+      "camera_id": "66b1c311779f740018674083",
+      "display_name": "Vòng xoay Phú Lâm (1)"
+    },
+    {
+      "node_index": 131,
+      "camera_id": "6623e3ea6f998a001b2522ae",
+      "display_name": "Nguyễn Đình Chiểu - Cao Thắng"
+    },
+    {
+      "node_index": 132,
+      "camera_id": "56de42f611f398ec0c48128c",
+      "display_name": "Võ Văn Kiệt - Nguyễn Văn Cừ 2"
+    },
+    {
+      "node_index": 133,
+      "camera_id": "56de42f611f398ec0c48128e",
+      "display_name": "Võ Văn Kiệt - Cầu Chữ Y 2"
+    },
+    {
+      "node_index": 134,
+      "camera_id": "5deb576d1dc17d7c5515ad17",
+      "display_name": "Nguyễn Thị Minh Khai - Hai Bà Trưng"
+    },
+    {
+      "node_index": 135,
+      "camera_id": "5deb576d1dc17d7c5515ad0f",
+      "display_name": "Nguyễn Thị Minh Khai - Trương Định"
+    },
+    {
+      "node_index": 136,
+      "camera_id": "662b4e8e1afb9c00172d865c",
+      "display_name": "Lý Thường Kiệt - Nguyễn Chí Thanh"
+    },
+    {
+      "node_index": 137,
+      "camera_id": "662b7ce71afb9c00172dc676",
+      "display_name": "Cách Mạng Tháng Tám - Bùi Thị Xuân"
+    }
+  ],
+  "cohort_id": "56bd99e6a5849fe68ad978bd0dbedfaf521799ae35d03a391cdd1106e01ebc67"
+}

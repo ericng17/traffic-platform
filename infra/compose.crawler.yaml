@@ -11,6 +11,12 @@ services:
     env_file: ../.secrets/crawler.env
     environment:
       HF_HOME: /data/hf
+      HF_XET_CACHE: /tmp/xet
+      HF_XET_CHUNK_CACHE_SIZE_BYTES: "0"
+      HF_XET_SHARD_CACHE_SIZE_LIMIT: "67108864"
+      HF_HUB_DISABLE_PROGRESS_BARS: "1"
+    tmpfs:
+      - /tmp:size=256m,mode=1777
     command: [crawl, --config, /app/config/crawler-28.json, --spool, /data/spool]
     volumes:
       - crawler-data:/data
@@ -33,6 +39,7 @@ services:
       HF_HOME: /tmp/hf
       HF_HUB_DISABLE_PROGRESS_BARS: "1"
       HF_HUB_DOWNLOAD_TIMEOUT: "15"
+      HF_XET_CHUNK_CACHE_SIZE_BYTES: "0"
     command: [crawl-ui, --spool, /data/spool, --host, "0.0.0.0", --port, "8000"]
     ports: ["127.0.0.1:28001:8000"]
     volumes:

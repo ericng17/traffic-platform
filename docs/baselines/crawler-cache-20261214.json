@@ -1,0 +1,258 @@
+{
+  "schema_version": 1,
+  "status": "DEPLOYED_PER_BATCH_PROCESS_CACHE_AND_QUARANTINE_RECOVERY_VERIFIED",
+  "checked_at": "2026-12-14T17:04:20.735179+00:00",
+  "image": "sha256:fdea8059f921193fea72e32221b5035732f6b4fde505c7fcf3e5f82eeccbf24f",
+  "cause": "Shared Xet cache exhausted 256 MiB tmpfs after extended runtime; partial readback could be misclassified as checksum failure",
+  "fix": "Per-batch child process with private HF_HOME/Xet/temp directory, parent deadline, wait/cleanup on return or timeout; transport failure preserves retry semantics",
+  "tests": {
+    "passed": 80,
+    "failures": 0,
+    "errors": 0
+  },
+  "recovered_images": 41,
+  "final_probe": {
+    "passed": true,
+    "samples": [
+      {
+        "states": {
+          "accepted": 83756,
+          "backpressure": 88589,
+          "captured": 32,
+          "fetch_error": 7994,
+          "missed": 11695,
+          "unchanged": 1660,
+          "uploaded": 6
+        },
+        "pending": 38,
+        "recovered": 41,
+        "expected_recovered": 41,
+        "tmp_used_bytes": 126976,
+        "active_batch_directories": 2,
+        "shared_xet_cache_exists": false,
+        "at": "2026-12-14T16:48:22.538799+00:00"
+      },
+      {
+        "states": {
+          "accepted": 83768,
+          "backpressure": 88589,
+          "captured": 52,
+          "fetch_error": 7995,
+          "missed": 11695,
+          "unchanged": 1661
+        },
+        "pending": 52,
+        "recovered": 41,
+        "expected_recovered": 41,
+        "tmp_used_bytes": 364544,
+        "active_batch_directories": 2,
+        "shared_xet_cache_exists": false,
+        "at": "2026-12-14T16:48:32.675170+00:00"
+      },
+      {
+        "states": {
+          "accepted": 83794,
+          "backpressure": 88589,
+          "captured": 53,
+          "fetch_error": 7996,
+          "missed": 11695,
+          "unchanged": 1661
+        },
+        "pending": 53,
+        "recovered": 41,
+        "expected_recovered": 41,
+        "tmp_used_bytes": 516096,
+        "active_batch_directories": 2,
+        "shared_xet_cache_exists": false,
+        "at": "2026-12-14T16:48:42.831258+00:00"
+      }
+    ]
+  },
+  "database": {
+    "lane": "live",
+    "bucket": "hf://buckets/ericng17/traffic-lake-28-public",
+    "minute_reader": "minute_series_v1",
+    "retention_apply": 0,
+    "duckdb_installed": false,
+    "platform": {
+      "pending_events": 0,
+      "pending_minutes": 0,
+      "latest_minute_end": 1796014260,
+      "latest_forecast_origin": 1796014260,
+      "dead_letters": 0,
+      "server_time": "2026-12-14T17:04:20.735179+00:00"
+    },
+    "tables": {
+      "image_records": 85718,
+      "image_count_records": 0,
+      "lake_image_index": 2544857,
+      "minute_features": 488,
+      "forecasts": 2
+    },
+    "incremental_images": {
+      "images": 85718,
+      "bronze_published": 84900,
+      "latest_image": "2026-12-14 17:04:02.959016+00:00"
+    },
+    "incremental_counts": {
+      "counts": 0,
+      "silver_published": 0,
+      "latest_count": null
+    },
+    "lake_commits": [
+      {
+        "dataset": "counts",
+        "lane": "backfill",
+        "state": "COMMITTED",
+        "commits": 41,
+        "latest_commit": "2026-12-09 18:19:34.219640+00:00"
+      },
+      {
+        "dataset": "image_manifests",
+        "lane": "backfill",
+        "state": "COMMITTED",
+        "commits": 41,
+        "latest_commit": "2026-12-09 18:15:55.508874+00:00"
+      },
+      {
+        "dataset": "minute_features",
+        "lane": "backfill",
+        "state": "COMMITTED",
+        "commits": 4,
+        "latest_commit": "2026-12-09 18:22:50.225845+00:00"
+      },
+      {
+        "dataset": "minute_series_v1",
+        "lane": "backfill",
+        "state": "COMMITTED",
+        "commits": 4,
+        "latest_commit": "2026-12-09 18:24:38.869906+00:00"
+      },
+      {
+        "dataset": "counts",
+        "lane": "live",
+        "state": "COMMITTED",
+        "commits": 2,
+        "latest_commit": "2026-12-09 18:24:03.286344+00:00"
+      },
+      {
+        "dataset": "forecast_inputs",
+        "lane": "live",
+        "state": "COMMITTED",
+        "commits": 2,
+        "latest_commit": "2026-12-09 18:24:53.983389+00:00"
+      },
+      {
+        "dataset": "forecasts",
+        "lane": "live",
+        "state": "COMMITTED",
+        "commits": 2,
+        "latest_commit": "2026-12-09 18:25:09.475137+00:00"
+      },
+      {
+        "dataset": "image_manifests",
+        "lane": "live",
+        "state": "COMMITTED",
+        "commits": 614,
+        "latest_commit": "2026-12-14 16:57:56.416064+00:00"
+      },
+      {
+        "dataset": "minute_features",
+        "lane": "live",
+        "state": "COMMITTED",
+        "commits": 3,
+        "latest_commit": "2026-12-09 18:24:28.882217+00:00"
+      },
+      {
+        "dataset": "minute_series_v1",
+        "lane": "live",
+        "state": "COMMITTED",
+        "commits": 1,
+        "latest_commit": "2026-12-09 18:24:42.558370+00:00"
+      }
+    ],
+    "lake_jobs": [
+      {
+        "job_id": 757,
+        "state": "SUCCEEDED",
+        "started_at": "2026-12-14 16:55:20.826333+00:00",
+        "finished_at": "2026-12-14 16:58:07.994529+00:00"
+      },
+      {
+        "job_id": 756,
+        "state": "SUCCEEDED",
+        "started_at": "2026-12-14 16:37:29.963447+00:00",
+        "finished_at": "2026-12-14 16:39:48.159140+00:00"
+      },
+      {
+        "job_id": 755,
+        "state": "SUCCEEDED",
+        "started_at": "2026-12-14 16:18:08.343500+00:00",
+        "finished_at": "2026-12-14 16:21:54.567683+00:00"
+      }
+    ]
+  },
+  "crawler": {
+    "collector_id": "hcm-28-bucket-13s-v1",
+    "bucket_uri": "hf://buckets/ericng17/28node_hcm_traffic",
+    "camera_count": 28,
+    "capture_interval_seconds": 13,
+    "reported_at": "2026-12-14T17:04:24.296164+00:00",
+    "window_seconds": 3600,
+    "states": [
+      {
+        "state": "accepted",
+        "images": 7305
+      },
+      {
+        "state": "captured",
+        "images": 50
+      },
+      {
+        "state": "fetch_error",
+        "images": 290
+      },
+      {
+        "state": "missed",
+        "images": 2
+      },
+      {
+        "state": "unchanged",
+        "images": 81
+      }
+    ],
+    "pending": {
+      "images": 50,
+      "bytes": 2060279,
+      "oldest_slot": 1797267836
+    },
+    "pauses": [],
+    "schedule_age_seconds": 15.29616379737854,
+    "stale": false
+  },
+  "source_sha256": {
+    "src/traffic_platform/crawler_upload.py": "66f8985d3629eb3ce6d450f4ca5805eca39f5aa2ac8c0a01eca1d32ced25b529",
+    "src/traffic_platform/crawler_runtime.py": "f0f69a8cc45a6386c8f63bf3aee102abfa17f01ef9f6a87d005c05ddb292dd5a",
+    "src/traffic_platform/crawler_transport.py": "e8fd82096fb443f1ececcbcf78dc02309aab9a0dd2b00655a916cbcdda14ad56",
+    "src/traffic_platform/lake_storage.py": "726cbff89918512afcfcae220ffe7dbc0e63862a50caee252d143876f24ea26f",
+    "src/traffic_platform/crawler_config.py": "4d5663e7ecdf28953d5c00ea8baf892dd41098d9dc972e85aeab53fae07b0a82",
+    "config/crawler-28.json": "b7550198659ceb49e26bcb355ade6b663af821cc66cd38c5e21e8978eccdde54",
+    "tests/test_crawler_upload.py": "747c21b5508ebf4be5875f92614273c2f9a269a4da367c4af58f9bb5aea48e68",
+    "tests/test_crawler_batch.py": "9ef22cc7e2af6465c50b05dddd952fb45b1729b84d95e7cfd62630e7c4ae955e"
+  },
+  "evidence_sha256": {
+    "data/validation/crawler-cache-20261214/final-probe.json": "40402c34e714f21adc3778b2fc81f5320ff059eb090a5761d6c09eb8e3d80186",
+    "data/validation/crawler-cache-20261214/lake-status.jsonl": "3444455660428bf33379b3ac729e656984d8f0d3299977379f5b28605f748ee0",
+    "data/validation/crawler-cache-20261214/quarantine-recheck.json": "4bebffd4bda21fb403e549ad63df39f1d42680c2e5921b5a58181997835e1097",
+    "data/validation/crawler-cache-20261214/tests.xml": "3e3baaebbf10bd885c1bcf57166d6e905453d4095260b94864dc2e1284e2322b",
+    "data/validation/crawler-cache-20261214/initial-observation.json": "77f13a6564befbf238d2e00a635fb9428ac40ed8c948d305d9b3e286dce6c7c0",
+    "data/validation/crawler-cache-20261214/quarantine-retry.json": "32338ba423ea19f0e6ea3673a22ea466f5a03f3c9a5da9eadfcc17ef7168c91a"
+  },
+  "limits": [
+    "Earlier long observation intentionally failed the original pending gate while one HTTP_422 image was held for independent verification; that image was subsequently verified/retried and all 41 recovered images accepted",
+    "No 24-hour soak or 144-camera capacity acceptance",
+    "No live GPU/counts/Silver/Gold acceptance; incremental counts remain zero",
+    "Backup/lake service success and timers checked separately; new full restore not run",
+    "Working-tree changes not automatically committed or pushed to GitHub"
+  ]
+}

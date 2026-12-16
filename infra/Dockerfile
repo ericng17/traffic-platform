@@ -12,6 +12,11 @@ COPY config ./config
 RUN mkdir -p /data /artifacts
 ENTRYPOINT ["traffic-platform"]
 
+FROM core AS yolo
+RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+RUN uv sync --frozen --no-dev --extra gpu
+
 FROM core AS forecast
 RUN uv sync --frozen --no-dev --extra forecast
 

@@ -74,7 +74,7 @@ def run_once(store, settings, bundle, now=None):
                               (deployment_id, latest)).fetchone()
         result = {"state": "up_to_date", "deployment_id": deployment_id, "origin": latest}
         if not exists and processor.age.min() <= 30:
-            counts, tensor_sha, tensor = bundle.predict(window, qualities)
+            counts, tensor_sha, tensor = bundle.predict(window, qualities, origin=int(latest))
             from .lake import save_input
             input_path = save_input(Path(settings.lake_dir), deployment_id, latest, tensor_sha, tensor)
             current = grouped.get(latest, {})

@@ -2,6 +2,7 @@
 
 import json
 import random
+import re
 import time
 from datetime import timezone
 from email.utils import parsedate_to_datetime
@@ -34,9 +35,15 @@ class Ingress:
 
 
 def retry_policy(error, attempts, config):
-    code = error_code(error)
+    code = getattr(error, 'safe_code', None) or error_code(error)
     response = getattr(error, 'response', None)
     status = error.code if isinstance(error, HTTPError) else getattr(response, 'status_code', None)
+    if status is None and isinstance(error, ConnectionError):
+        # hf_xet wraps HTTP failures without exposing a response object. Extract only
+        # the numeric status; signed URLs/tokens in its message never enter logs/ledger.
+        match = re.search(r'HTTP status (?:client|server) error\s*\((\d{3})\b', str(error))
+        if match:
+            status = int(match[1])
     if status is not None:
         code = 'HTTP_' + str(status)
     headers = error.headers if isinstance(error, HTTPError) else getattr(response, 'headers', {})

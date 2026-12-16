@@ -1,0 +1,29 @@
+[Unit]
+Description=Verified YOLO image counts to traffic Kafka outbox
+After=network-online.target traffic-yolo-tunnel.service
+Wants=network-online.target
+Requires=traffic-yolo-tunnel.service
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/traffic-platform
+EnvironmentFile=/etc/traffic-yolo.env
+Environment=PYTHONUNBUFFERED=1
+Environment=HF_HOME=/var/lib/traffic-yolo/hf
+Environment=YOLO_CONFIG_DIR=/var/lib/traffic-yolo/ultralytics
+Environment=HF_HUB_DISABLE_PROGRESS_BARS=1
+Environment=OMP_NUM_THREADS=2
+ExecStart=/opt/traffic-platform/.venv/bin/traffic-platform worker --detector-config config/detector-28.json --cohort config/cameras/cohort-28.json --batch-size 16 --download-workers 4 --cache /var/lib/traffic-yolo/images --cache-max-bytes 536870912 --detector-report-output /var/lib/traffic-yolo/detector-runtime.json
+Restart=on-failure
+RestartSec=15
+TimeoutStopSec=180
+StateDirectory=traffic-yolo
+StateDirectoryMode=0700
+UMask=0077
+MemoryMax=4G
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

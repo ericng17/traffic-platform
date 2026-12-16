@@ -1,0 +1,16 @@
+[Unit]
+Description=Private Kafka/PostgreSQL forwarding from YOLO host to traffic VPS
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/traffic-yolo-tunnel.env
+ExecStart=/usr/bin/ssh -NT -o BatchMode=yes -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -i ${YOLO_SSH_KEY} -p ${YOLO_VPS_PORT} -L 127.0.0.1:29092:127.0.0.1:29092 -L 127.0.0.1:56432:127.0.0.1:56432 ${YOLO_VPS_TARGET}
+Restart=on-failure
+RestartSec=15
+TimeoutStopSec=20
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

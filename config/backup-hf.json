@@ -16,5 +16,6 @@
   "required_project_paths": [".env", "infra/compose.yaml", "config/cameras/cohort-28.json", "src/traffic_platform/store.py", "pyproject.toml", "uv.lock"],
   "extra_paths": ["/var/lib/traffic-crawler/spool", "/opt/traffic-platform/data/crawler-28", "/etc/traffic-crawler.env", "/etc/traffic-backup/recipients.txt"],
   "min_free_bytes": 1073741824,
+  "upload_timeout_seconds": 1800,
   "keep_local_committed": 2
 }

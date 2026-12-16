@@ -27,7 +27,8 @@ script Dataset cũ hoặc profile `collector` cho cùng cohort.
   Cooldown lưu SQLite và áp dụng toàn bộ stage upload hoặc gửi metadata, kể cả sau restart;
   không để hàng nghìn pending images lần lượt gọi endpoint đang rate-limit/hết quyền.
 - Capture/upload/sender chạy độc lập. Số fetch workers, upload workers và pending ảnh/bytes đều hữu hạn.
-  Default 16 fetch workers, 4 upload workers, spool 1 GiB/10.000 ảnh, reserve disk 512 MiB.
+  Default 16 fetch workers, 2 upload workers, mỗi lô tối đa 128 ảnh/8 MiB;
+  spool 1 GiB/10.000 ảnh, reserve disk 512 MiB.
   Spool đầy ghi `backpressure`, không tự xóa pending hoặc giả vờ đã chụp được ảnh của khoảng thiếu.
 - Lịch dựa monotonic; slot là epoch UTC chia cadence, cursor bền vững. Camera bận hoặc lượt đã hết
   hạn được ghi missed. Downtime dài lưu range gap, không dựng hàng triệu job để chụp bù ảnh quá khứ.
@@ -189,6 +190,9 @@ Restore catalog lake không thay cho operational restore. Full index restore t�
 và diễn tập mất máy vẫn là nghiệm thu riêng, chưa được đóng bởi kiểm thử restart local.
 
 ## Nghiệm thu
+
+Vận hành dung lượng, batch upload và phục hồi backup ngày 2026-12-14:
+xem [LAKE_OPERATIONS_RUNBOOK.md](LAKE_OPERATIONS_RUNBOOK.md).
 
 Tests dùng SQLite thật/filesystem thật, backend object local và PostgreSQL cô lập:
 crash ở file/ledger, upload mất ACK, API mất ACK, unchanged, đầy spool/reserve, conflict, concurrency,
