@@ -2,7 +2,8 @@
 
 Trạng thái 2026-12-16: **đã kiểm CUDA/YOLO trên ảnh thật của đủ 138 camera**, chia
 69 camera/GPU. A4500 và A4000 dùng cùng detector ID, YOLOv8 fine-tuned và ROI v2.
-Trạng thái worker và bản sao lưu mới nhất xem `data/inference/138cam-v2/`.
+Trạng thái worker xem http://127.0.0.1:8791. Bằng chứng snapshot HF đã kiểm
+chứng xem `data/validation/inference138-cloud-clean-20261218/REPORT.md`.
 ROI v2 được người dùng chấp nhận qua tin nhắn “oke lấy roi đó cũng được”. Bản
 approved riêng nằm ở `config/cameras/roi-138.approved.json`; cấu hình 28 camera
 và các bản nháp/trang duyệt cũ giữ nguyên.
@@ -79,8 +80,9 @@ cầu. Worker không cần token write HF, mật khẩu crawler, DB DSN hoặc k
 ảnh chỉ giữ batch đang đọc và được dọn sau decode; SQLite/output tiếp tục lớn
 theo số ảnh. Dữ liệu trên disk tạm của pod không chịu được việc provider xóa pod.
 Chuyển checkpoint nhất quán và các outputs sang nơi lưu bền vững trước khi
-terminate. Run hiện tại có controller trên máy local sao lưu về local và repository HF
-riêng tư; xem phần vận hành bên dưới. Chưa xác nhận có volume bền vững ở pod.
+terminate. Snapshot đã được publish lên repository HF riêng tư; xem phạm vi và
+commit đã xác minh bên dưới. Controller mirror qua máy cá nhân đã bị tắt sau
+sự cố đầy đĩa ngày 2026-12-18. Chưa xác nhận có volume bền vững ở pod.
 
 Ví dụ hai GPU cùng host, chạy ở hai terminal/session riêng:
 
@@ -123,25 +125,33 @@ glob cả thư mục counts hoặc mặc định dùng weights forecast 28 camer
 Đây là kiểm thử vận hành và hình học ROI; chất lượng đếm cần đánh giá riêng.
 
 
-## Sao lưu local và Hugging Face
+## Lưu trữ trên Hugging Face
 
 Repository riêng tư: https://huggingface.co/datasets/ericng17/traffic-yolov8-138cam-inference
 
-Controller `scripts/inference/runpod_138_ops.py mirror` chạy trên máy local.
-Mỗi vòng: lấy snapshot nhất quán bằng SQLite backup API trên từng pod, tải
-checkpoint cùng các Parquet được outputs table chọn, kiểm SHA-256, upload lên
-HF bằng một commit, tải lại và kiểm checksum. Sau cả hai shard, nghỉ 600 giây.
-Khoảng cách giữa hai snapshot thực tế gồm cả thời gian truyền và kiểm tra;
-không đảm bảo RPO đúng 10 phút. Lỗi một shard được ghi lại, shard còn lại vẫn
-được thử. Worker GPU tiếp tục hoạt động khi controller mất kết nối.
+HF là nơi lưu snapshot counts/checkpoint để phục hồi. Không dùng máy cá nhân
+làm nơi mirror dữ liệu định kỳ. Ngày 2026-12-18 đã xác minh 3.302.656 counts,
+5.284 file, gồm checkpoint của cả hai shard tại commit
+`6e10b0aa57ec59d2ffc11322e898e7391755bfe8`. Counts được tải lại và kiểm SHA256;
+checkpoint được kiểm toàn bộ bytes của bản HF readback cache, khớp SHA256 LFS
+tại commit đã pin và bản local. SQLite quick_check đạt.
 
-Các file vận hành tại `data/inference/138cam-v2/`:
+Biên bản đầy đủ nằm trên HF tại commit
+`274b6ea974852f43715bad4984854eb9b03e0d43`, đường dẫn
+`audits/local-clean-20261218/full-verification.json`. Phạm vi là snapshot local
+hiện có; hai lần lấy snapshot mới hơn từ GPU timeout. Không suy ra rằng mọi
+kết quả mới sinh trên GPU đã được sao lưu.
 
-- `controller.pid`, `controller.log`, `controller-status.json`: PID, tiến trình
-  của từng bước và bản sao lưu HF thành công gần nhất.
-- `shard-00/`, `shard-01/`: checkpoint, counts và manifest bản sao local.
-- `shard-XX/backup-check.json`: checksum snapshot local.
-- `shard-XX/hf-backup-check.json`: commit HF và kết quả tải lại kiểm tra.
+Controller cũ `scripts/inference/runpod_138_ops.py mirror` tải snapshot qua máy
+cá nhân rồi upload HF. Readback cache và staging bị tích tụ khi backup bị ngắt,
+gây đầy đĩa. `traffic138-backup.service` hiện đã stop/disable. Không khởi động
+lại cơ chế mirror này trên máy cá nhân. Dashboard đã bật lại riêng, chỉ đọc
+trạng thái GPU và giữ số liệu trong bộ nhớ; không tạo lại thư mục mirror.
+Luồng tự động GPU → HF cho kết quả tiếp theo chưa được thiết lập trong lần
+offload này; inference trên GPU tiếp tục độc lập.
+
+Tiến độ dọn và bằng chứng offload:
+[REPORT.md](../data/validation/inference138-cloud-clean-20261218/REPORT.md).
 
 HF lưu `runs/138cam-v2/shard-00/` và `shard-01/`, mỗi shard có
 `snapshot-manifest.json`. `artifacts/` lưu config, approved ROI, lockfile, source
@@ -150,32 +160,12 @@ và SHA-256. Weights gốc có SHA
 `097a040cb0a61f0d5e6836a890640b63c15b833b43d756261b5a6ad7745c4412`.
 Ảnh đầu vào tiếp tục nằm trong bucket, không sao chép lại vào repo counts này.
 
-Controller cần máy local chạy, SSH tới cả hai pod và token HF của ericng17 còn
-quyền ghi. Token nằm trên controller, không đưa token ghi lên GPU. Khi máy
-local tắt, inference trên GPU vẫn chạy nhưng sao lưu định kỳ tạm ngừng. Đã
-cài `traffic138-backup.service` bằng systemd user, tự restart khi lỗi và enabled
-trong user session. Sau reboot cần user manager hoạt động. Kiểm PID và heartbeat
-trước khi mở controller mới; flock chặn hai controller cùng chạy.
-
-Khởi chạy lại ở terminal hoặc session chạy dài:
-
-```bash
-python3 scripts/inference/runpod_138_ops.py mirror
-```
-
-Chỉ chạy lệnh sau khi xác nhận controller cũ đã dừng. Để sao lưu thủ công một
-shard, dừng controller trước, tránh cùng cập nhật thư mục snapshot:
-
-```bash
-python3 scripts/inference/runpod_138_ops.py fetch --shard 0
-.venv/bin/python scripts/inference/hf_backup_138.py --shard 0
-```
-
 ## Khôi phục khi thay pod
 
 1. Giữ pod mới tách biệt, không để hai worker cùng shard chạy đồng thời.
-2. Chọn một commit HF đã có `hf-backup-check.json` báo thành công. Tải các file
-   của đúng shard ở cùng revision, đọc snapshot-manifest và kiểm tất cả SHA.
+2. Chọn commit HF có biên bản xác minh thành công, ví dụ commit dữ liệu đã pin
+   ở trên. Tải các file của đúng shard ở cùng revision, đọc snapshot-manifest
+   và kiểm tất cả SHA.
    Chỉ chọn các counts part trong `committed_outputs.json`; không glob thư mục.
 3. Khôi phục source archive, config, approved ROI và đúng weights theo
    weights-reference ở revision cố định; kiểm SHA model trước khi nạp.
@@ -192,24 +182,26 @@ Chưa thực hiện diễn tập thay pod hoàn chỉnh. Checksum và SQLite qui
 
 ## Dashboard giám sát 138 camera
 
-Mở http://127.0.0.1:8791 trên máy local. Dashboard này đọc hai pod của run 138,
+Dashboard đã được bật lại và kiểm tra HTTP 200 cùng kết nối đủ hai worker
+ngày 2026-12-18. Dashboard tại http://127.0.0.1:8791 đọc hai pod của run 138,
 tách khỏi dashboard chiến dịch cũ tại 8790. Không cần nhập token HF vào browser.
 Backend lấy snapshot SQLite read-only và trạng thái GPU qua SSH mỗi 30 giây;
 UI cập nhật mỗi 10 giây. Có số ảnh ok/error/pending, tốc độ thực đo theo cửa sổ
-tối đa 5 phút, VRAM, disk, thời điểm quét nguồn, từng camera và backup HF.
+tối đa 5 phút, VRAM, disk, thời điểm quét nguồn và từng camera. Phần HF hiển
+thị snapshot đã xác minh từ biên bản offload, cùng số counts mới hơn chưa có
+backup kiểm chứng. UI ghi rõ backup tự động GPU → HF chưa được thiết lập.
 Mất kết nối được hiển thị riêng, không suy ra worker đã dừng. Queue bị giới hạn
 100.000 ảnh/GPU nên không hiển thị phần trăm hoặc ETA giả cho toàn bucket.
 
 ```bash
 systemctl --user status traffic138-dashboard.service traffic138-backup.service
-systemctl --user restart traffic138-dashboard.service
 journalctl --user -u traffic138-backup.service -n 30
 ```
 
-Hai unit được enable trong systemd user, chạy độc lập với phiên chat và restart
-khi process lỗi. Dashboard và backup nằm trên local, vẫn cần máy local hoạt động;
-worker GPU chạy độc lập. Log backup mới nằm trong journal của unit. Snapshot UI
-được lưu vào `data/inference/138cam-v2/dashboard-status.json` để kiểm chứng.
+`traffic138-dashboard.service` được enable; `traffic138-backup.service` vẫn
+disable. Dashboard giữ trạng thái trong RAM và không ghi snapshot, checkpoint
+hay counts vào `data/inference/138cam-v2/`. Biên bản HF được đọc từ thư mục
+validation. Worker GPU chạy độc lập, không bị restart khi khôi phục dashboard.
 
 
 ## Tối ưu transport 2026-12-17

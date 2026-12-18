@@ -2,6 +2,11 @@
 
 Hạ tầng từ ảnh giao thông trên Hugging Face đến counts, chuỗi thời gian và API dự báo.
 
+Để hiểu hệ thống từ đầu: [cẩm nang tiếng Việt, 28 phần](docs/SYSTEM_DEEP_DIVE_VI.md)
+và [phòng mô phỏng tương tác chạy offline](docs/diagrams/system-learning-lab.html).
+Đi theo một ảnh qua crawler, index PostgreSQL, Kafka, YOLO, Spark, lake và forecast;
+có ví dụ late correction, snapshot publication, tensor shapes và bài tập tự kiểm tra.
+
 Thực nghiệm bổ sung: [MTGNN cho 28 camera](docs/experiments/MTGNN_28.md),
 kèm [gói và hướng dẫn GPU](training/mtgnn/README.md). Đã chuẩn bị hai chế độ:
 learned directed graph và fixed walking graph.

@@ -11,7 +11,7 @@ from pathlib import Path
 import runpod_138_ops as ops
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / 'data/inference/138cam-v2'
+VERIFICATION = ROOT / 'data/validation/inference138-cloud-clean-20261218/full-verification.json'
 STATE = {'workers': [], 'updated_at': None}
 LOCK = threading.Lock()
 HISTORY = {0: [], 1: []}
@@ -33,7 +33,16 @@ gpu=subprocess.run(['nvidia-smi','--query-gpu=name,utilization.gpu,memory.used,m
 if gpu.returncode:raise RuntimeError('NVIDIA_SMI_FAILED')
 name,util,used,total=[v.strip() for v in gpu.stdout.strip().split(',')]
 disk=shutil.disk_usage(folder)
-print(json.dumps({'shard':index,'sampled_at':time.time(),'session_running':session,'counts':counts,'cameras':cameras,'state':state,'exported_parts':outputs[0],'exported_rows':outputs[1],'source_alerts':alerts,'gpu':{'name':name,'utilization':float(util),'memory_used_mib':int(used),'memory_total_mib':int(total)},'disk_free_gib':round(disk.free/1024**3,2)}))
+backup_root=folder.parent/'.hf-backup'/f'shard-{index:02d}'
+backup={}
+for filename,key in [('supervisor.json','supervisor'),('status.json','status'),('last-success.json','last_success')]:
+ try:backup[key]=json.loads((backup_root/filename).read_text())
+ except (OSError,ValueError):backup[key]={}
+try:
+ command=Path(f"/proc/{int(backup['supervisor']['pid'])}/cmdline").read_bytes()
+ backup['process_running']=b'hf_direct_backup_138.py' in command and b'watch' in command
+except (OSError,ValueError,TypeError,KeyError):backup['process_running']=False
+print(json.dumps({'shard':index,'sampled_at':time.time(),'session_running':session,'counts':counts,'cameras':cameras,'state':state,'exported_parts':outputs[0],'exported_rows':outputs[1],'source_alerts':alerts,'gpu':{'name':name,'utilization':float(util),'memory_used_mib':int(used),'memory_total_mib':int(total)},'disk_free_gib':round(disk.free/1024**3,2),'backup':backup}))
 '''
 
 
@@ -61,11 +70,6 @@ def poll():
             workers = list(executor.map(collect, [0, 1]))
             with LOCK:
                 STATE.update(workers=workers, updated_at=time.time())
-                payload = json.dumps(STATE, ensure_ascii=False)
-            target = DATA / 'dashboard-status.json'
-            temporary = target.with_suffix('.partial')
-            temporary.write_text(payload)
-            temporary.replace(target)
             time.sleep(30)
 
 
@@ -76,18 +80,62 @@ def read_json(path):
         return None
 
 
+def backup_status(workers, verification, now=None):
+    now = time.time() if now is None else now
+    verified_shards = {s['shard']: s for s in verification.get('shards', [])}
+    by_shard = {w['shard']: w for w in workers}
+    reports, statuses = [], {}
+    for index in [0, 1]:
+        worker = by_shard.get(index, {})
+        backup = worker.get('backup') or {}
+        supervisor, status = backup.get('supervisor') or {}, backup.get('status') or {}
+        age = now - supervisor.get('heartbeat_at', 0)
+        active = bool(worker.get('reachable') and backup.get('process_running')
+                      and supervisor.get('enabled') and -15 <= age <= 120)
+        failed = status.get('phase') == 'error' or supervisor.get('last_exit_code') not in (None, 0)
+        statuses[index] = {'active': active, 'phase': status.get('phase', 'not_configured'),
+                           'files_verified': status.get('files_verified'),
+                           'files_total': status.get('files_total'), 'error': status.get('error'),
+                           'next_run_at': supervisor.get('next_run_at'), 'failed': failed}
+        report = backup.get('last_success') or {}
+        valid = (report.get('passed') is True and report.get('mode') == 'direct_gpu_to_hf'
+                 and report.get('shard') == index
+                 and report.get('repository') == 'ericng17/traffic-yolov8-138cam-inference'
+                 and report.get('private') is True
+                 and isinstance(report.get('committed_rows'), int) and report['committed_rows'] > 0
+                 and isinstance(report.get('snapshot_commit'), str) and len(report['snapshot_commit']) == 40
+                 and all(c in '0123456789abcdef' for c in report['snapshot_commit']))
+        if not valid:
+            report = ({'passed': True, 'committed_rows': verified_shards[index]['rows'],
+                       'verified_at': verification.get('finished_at'),
+                       'source_snapshot_at': verified_shards[index].get('snapshot_created_at'),
+                       'snapshot_commit': verification.get('revision'), 'mode': 'verified_local_offload'}
+                      if verification.get('passed') and index in verified_shards else None)
+        reports.append(report)
+    active = sum(s['active'] for s in statuses.values())
+    has_direct = all(r and r.get('mode') == 'direct_gpu_to_hf' for r in reports)
+    failed = any(s['failed'] for s in statuses.values())
+    healthy = active == 2 and has_direct and not failed
+    if healthy:
+        label = 'Backup GPU → HF đang chạy'
+    elif active == 2:
+        label = 'Backup đang retry' if failed else 'Đang xác minh backup GPU → HF'
+    elif active:
+        label = f'Backup GPU → HF: {active}/2 tiến trình khả dụng'
+    else:
+        label = 'Chưa xác nhận backup GPU → HF đang chạy'
+    controller = {'process_running': active == 2, 'healthy': healthy, 'mode': 'direct_gpu_to_hf',
+                  'label': label, 'shards': statuses,
+                  'note': 'Snapshot và readback chạy trên từng GPU; không mirror counts/checkpoint qua máy cá nhân. '
+                          'Nghỉ 10 phút sau mỗi cycle thành công; thời gian upload/verify cộng thêm.'}
+    return controller, reports
+
+
 def snapshot():
     with LOCK:
         result = copy.deepcopy(STATE)
-    controller = read_json(DATA / 'controller-status.json') or {}
-    pid = controller.get('pid')
-    try:
-        command = Path(f'/proc/{int(pid)}/cmdline').read_bytes()
-        controller['process_running'] = b'runpod_138_ops.py' in command and b'mirror' in command
-    except (OSError, ValueError, TypeError):
-        controller['process_running'] = False
-    result['backup_controller'] = controller
-    result['hf_backups'] = [read_json(DATA / f'shard-{index:02d}/hf-backup-check.json') for index in [0, 1]]
+    verification = read_json(VERIFICATION) or {}
+    result['backup_controller'], result['hf_backups'] = backup_status(result['workers'], verification)
     result['served_at'] = time.time()
     result['poll_seconds'] = 30
     return result
@@ -118,7 +166,6 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == '__main__':
-    DATA.mkdir(parents=True, exist_ok=True)
     threading.Thread(target=poll, daemon=True).start()
     print('138-camera inference dashboard: http://127.0.0.1:8791', flush=True)
     ThreadingHTTPServer(('127.0.0.1', 8791), Handler).serve_forever()
