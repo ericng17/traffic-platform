@@ -21,7 +21,7 @@ BASE=Path('/home/eric/personal/traffic-platform/data/deploy/inference138-runpod-
 REMOTE='/workspace/traffic-platform-138'
 WORK='/workspace/traffic-138-results'
 BACKUP=LOCAL/'data/inference/138cam-v2'
-HOSTS=[('213.173.98.71',14649),('77.93.143.96',10684)]
+HOSTS=[('213.173.110.201',35296),('213.173.99.24',26481)]
 BASE.mkdir(exist_ok=True)
 
 

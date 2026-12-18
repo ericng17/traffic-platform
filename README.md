@@ -16,6 +16,9 @@ Lượt GPU hiện tại: [RunPod, artifact và tự động Stop](docs/experime
 Đã kiểm chứng trên VPS 2 vCPU / 4 GB: luồng fixture 144 camera và STGCN/DCRNN thật 28 camera.
 Xem [runbook VPS đang phục vụ](docs/VPS_RUNBOOK.md) và [kết quả kiểm chứng](docs/VALIDATION.md).
 Data lake: [thiết kế](docs/DATA_LAKE_DESIGN.md) và [triển khai/vận hành](docs/DATA_LAKE_RUNBOOK.md).
+
+[Tiến độ 28 camera](docs/DATA_LAKE_PROGRESS.md) ·
+[Dashboard, coverage, backup và restore drill](docs/LAKE_COMPLETION_RUNBOOK.md).
 Không phụ thuộc đường dẫn hoặc môi trường Python của repo huấn luyện.
 
 ## Kế hoạch hoàn thiện

@@ -1,0 +1,1089 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-18T08:22:48.452892+00:00",
+  "checked_at_vietnam": "2026-12-18T15:22:48.452892+07:00",
+  "scope": {
+    "source_cameras": 28,
+    "cadence_seconds": 13,
+    "aggregate_window": "UTC minute",
+    "gpu_accessed": false,
+    "source_138_changed": false
+  },
+  "completion": {
+    "backup_capacity": "PASS_50_GIB_DISK",
+    "backup_capture_publish_readback": "PASS_COMMITTED",
+    "retention": "ENABLED_AND_VERIFIED",
+    "coverage_implementation": "DEPLOYED",
+    "coverage_acceptance": "FAIL_EXTERNAL_SOURCE_UNAVAILABLE_AND_TOTAL_BELOW_95",
+    "live_counts": "WAITING_FOR_GPU",
+    "current_infrastructure_soak": "FAIL"
+  },
+  "backup": {
+    "receipt": {
+      "backup_id": "b259c0b4a71b4d47a8d399505bfcb67b",
+      "bucket_uri": "hf://buckets/ericng17/traffic-platform-backups",
+      "bytes": 829514175,
+      "ciphertext_sha256": "a78a613947184c755ea33ad630abd353a8b64e20ad5d3d0b86d7c365f57cdab3",
+      "descriptor_key": "operational/v1/b259c0b4a71b4d47a8d399505bfcb67b/8d511596dad8bb1c7cde3524464902b15d50c38c5dfb3fc643ab732b5b7c4f98.json",
+      "descriptor_sha256": "8d511596dad8bb1c7cde3524464902b15d50c38c5dfb3fc643ab732b5b7c4f98",
+      "schema_version": 1,
+      "state": "COMMITTED"
+    },
+    "capture": {
+      "backup_id": "b259c0b4a71b4d47a8d399505bfcb67b",
+      "captured_at": "2026-12-18T07:26:36.589501+00:00",
+      "state": "SEALED"
+    },
+    "capacity": {
+      "free_bytes": 23744856064,
+      "required_bytes": 3916799452,
+      "sufficient": true,
+      "headroom_bytes": 19828056612
+    },
+    "disk": {
+      "total": 52721094656,
+      "used": 26275385344,
+      "free": 23744856064
+    },
+    "last_backup_is_pre_retention_snapshot": true,
+    "latest_backup_full_restore_drill": false
+  },
+  "retention": {
+    "apply": 1,
+    "hot_hours": 48,
+    "cache_hours": 24,
+    "fresh_remote_readback_required_before_raw_and_forecast_purge": true,
+    "remote_hf_readback_proof": {
+      "remote_readback_verified": true,
+      "files": 6,
+      "datasets": [
+        {
+          "dataset": "counts",
+          "commit_id": "f7f79a1374c3eb01d81d37b088958e780100b962b9321772e5023d7c959cb4b9",
+          "object_sha256": "2ae12722120d544666ab984dfcc3edb42b4b7564d16ad33df3b5c89052aedf1e"
+        },
+        {
+          "dataset": "minute_features",
+          "commit_id": "43edba262b0a50f71881f0f450ca0351df9edbb93537655c955551e643f046d1",
+          "object_sha256": "6479beb4c7ffcdd14c565b391d16cb9e032280ec78dc1a9415c888c6db897a03"
+        },
+        {
+          "dataset": "minute_series_v1",
+          "commit_id": "8e0c383763bbd2546306a104fa32c25c6b8e250261e0d0d38ccb92434ee31269",
+          "object_sha256": "93137e27e6637863da14e4d51d36977b88fbba03ee7eee16304f2a04d7a4fa0d"
+        }
+      ],
+      "dry_run": {
+        "apply": false,
+        "eligible_minutes": 0,
+        "raw_rows": 0,
+        "outbox_rows": 0,
+        "cache_files": 2227,
+        "input_files": 0,
+        "remote_readback_files": 0
+      }
+    },
+    "first_apply": {
+      "bucket_uri": "hf://buckets/ericng17/traffic-lake-28-public",
+      "lane": "live",
+      "commits": [
+        "5d4994005d171176745cc8dd956e685e95f54d8a40970626163ee47391dcb5d6",
+        "dcdd4f56f85ad3296d9984052328a7d9e1364ec436ab61d6e41bf322b5b9e3fe",
+        "a956adf6a37d5d0f07c02b04ea1e3b0c4a06eeeb0e25febc8949512d0071ca4a",
+        "48dbf69c7fc733ddbcecef829eebce3e8c07c445a877ceb373497c4fff0ef80c",
+        "0ca80ccb1c0b3426e5fcce88ba2dda671e8b654f82ff321cff7318f8211ab935",
+        "c44c5b183f43d9239958049e3e5e4c9cfa1241e9399bac8d685c64f7b563567e",
+        "2799440743c1dfccf67af8744df8ec38cae8fac1dd364e336a8d3c8625eb306e",
+        "6838613a089f5b2015cfae467a44932e9577ce894cb06b18fc3d0a4a5d76163e"
+      ],
+      "rows": 3737,
+      "catalog_backup": {
+        "key": "catalog/live/03c3059aefb02cb28eac40081c5547ce36f7755cb9b8ee45bc94d2683388d2df.json",
+        "sha256": "03c3059aefb02cb28eac40081c5547ce36f7755cb9b8ee45bc94d2683388d2df",
+        "datasets": 6
+      },
+      "retention": {
+        "apply": true,
+        "eligible_minutes": 0,
+        "raw_rows": 0,
+        "outbox_rows": 0,
+        "cache_files": 2224,
+        "forecast_rows": 0,
+        "input_files": 0,
+        "remote_readback_files": 0
+      },
+      "job_id": 1033
+    },
+    "automatic_followup_job": {
+      "job_id": 1035,
+      "state": "SUCCEEDED",
+      "finished_at": "2026-12-18 08:22:38.432367+00:00",
+      "retention": {
+        "apply": true,
+        "raw_rows": 0,
+        "cache_files": 8,
+        "input_files": 0,
+        "max_minutes": 1000,
+        "outbox_rows": 0,
+        "forecast_rows": 0,
+        "eligible_minutes": 0,
+        "remote_readback_files": 0
+      }
+    },
+    "indexes_before": {
+      "image_records": 710701,
+      "image_count_records": 0,
+      "lake_image_index": 2544857,
+      "count_events": 1728
+    },
+    "indexes_after": {
+      "lane": "live",
+      "retention_apply": 1,
+      "bucket": "hf://buckets/ericng17/traffic-lake-28-public",
+      "images": {
+        "images": 715382,
+        "bronze_published": 715288,
+        "latest": "2026-12-18 08:22:29.977594+00:00"
+      },
+      "counts": 0,
+      "historical_index": 2544857,
+      "jobs": [
+        {
+          "job_id": 1035,
+          "state": "SUCCEEDED",
+          "finished_at": "2026-12-18 08:22:38.432367+00:00",
+          "retention": {
+            "apply": true,
+            "raw_rows": 0,
+            "cache_files": 8,
+            "input_files": 0,
+            "max_minutes": 1000,
+            "outbox_rows": 0,
+            "forecast_rows": 0,
+            "eligible_minutes": 0,
+            "remote_readback_files": 0
+          }
+        },
+        {
+          "job_id": 1034,
+          "state": "SUCCEEDED",
+          "finished_at": "2026-12-18 08:04:54.369896+00:00",
+          "retention": {
+            "apply": true,
+            "raw_rows": 0,
+            "cache_files": 8,
+            "input_files": 0,
+            "outbox_rows": 0,
+            "forecast_rows": 0,
+            "eligible_minutes": 0,
+            "remote_readback_files": 0
+          }
+        },
+        {
+          "job_id": 1033,
+          "state": "SUCCEEDED",
+          "finished_at": "2026-12-18 07:45:21.794237+00:00",
+          "retention": {
+            "apply": true,
+            "raw_rows": 0,
+            "cache_files": 2224,
+            "input_files": 0,
+            "outbox_rows": 0,
+            "forecast_rows": 0,
+            "eligible_minutes": 0,
+            "remote_readback_files": 0
+          }
+        }
+      ],
+      "pending_outbox": 10
+    },
+    "raw_live_purge_exercised_in_production": false,
+    "raw_live_purge_note": "No live counts exist yet; no fixture counts inserted into production."
+  },
+  "coverage": {
+    "policy": {
+      "schema_version": 1,
+      "collector_id": "hcm-28-bucket-13s-v1",
+      "capture_interval_seconds": 13,
+      "window_seconds": 86400,
+      "settlement_delay_seconds": 60,
+      "metric": "accepted_images/expected_slots",
+      "min_overall_coverage": 0.95,
+      "min_camera_coverage": 0.9,
+      "node_ids": [
+        "56df807bc062921100c143da",
+        "586e1d4ef9fab7001111b0a2",
+        "586e1f18f9fab7001111b0a5",
+        "586e25e1f9fab7001111b0ae",
+        "5874769eb807da0011e33cec",
+        "587476e3b807da0011e33cee",
+        "58747923b807da0011e33cf5",
+        "587c8183b807da0011e33d3f",
+        "587c8661b807da0011e33d43",
+        "58ad6214bd82540010390be2",
+        "59414c883dcfc400106f260b",
+        "5d8cdb0a766c880017188964",
+        "5d8cdbdc766c88001718896a",
+        "5d8cdc57766c88001718896e",
+        "5deb576d1dc17d7c5515ad08",
+        "5deb576d1dc17d7c5515ad09",
+        "5deb576d1dc17d7c5515ad0a",
+        "662b57471afb9c00172d9095",
+        "662b57711afb9c00172d90a7",
+        "662b58401afb9c00172d90f5",
+        "662b58791afb9c00172d9107",
+        "662b5a401afb9c00172d91fc",
+        "662b5a9c1afb9c00172d9240",
+        "662b5b271afb9c00172d9296",
+        "662b5b481afb9c00172d92a8",
+        "66b1c4a2779f74001867418c",
+        "66b1c4e7779f7400186741e4",
+        "5d8cdb4b766c880017188966"
+      ],
+      "approval": "User accepted the proposed 95% overall / 90% per-camera policy on 2026-12-18; no exclusion of unavailable cameras."
+    },
+    "policy_sha256": "fcf468eedb084ea24cf39e8019f9ecab29c7cc436d12091367e87e609bdf205b",
+    "report": {
+      "schema_version": 1,
+      "scope": "crawler offered slots, not counts/GPU/forecast E2E",
+      "collector_id": "hcm-28-bucket-13s-v1",
+      "cohort_id": "3b200c833863f1681d12940e69c49fd5b0f66b8b98dd3ebeda0577f0357c3936",
+      "camera_count": 28,
+      "start": "2026-12-17T08:21:41.046961+00:00",
+      "stop": "2026-12-18T08:21:41.046961+00:00",
+      "window_seconds": 86400.0,
+      "capture_interval_seconds": 13,
+      "retained_window_verified": true,
+      "long_run_window_observed": true,
+      "totals": {
+        "expected_slots": 186088,
+        "recorded_slots": 185052,
+        "unrecorded_slots": 1036,
+        "captured_images": 173866,
+        "accepted_images": 173866,
+        "unchanged_slots": 4188
+      },
+      "capture_coverage": 0.9343213963286188,
+      "cameras": [
+        {
+          "camera_id": "56df807bc062921100c143da",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6437,
+          "accepted_images": 6437,
+          "unchanged_slots": 150,
+          "capture_coverage": 0.9685525127896479,
+          "accepted_coverage": 0.9685525127896479,
+          "states": {
+            "accepted": 6437,
+            "fetch_error": 14,
+            "missed": 8,
+            "unchanged": 150
+          }
+        },
+        {
+          "camera_id": "586e1d4ef9fab7001111b0a2",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6463,
+          "accepted_images": 6463,
+          "unchanged_slots": 138,
+          "capture_coverage": 0.9724646403851941,
+          "accepted_coverage": 0.9724646403851941,
+          "states": {
+            "accepted": 6463,
+            "fetch_error": 3,
+            "missed": 5,
+            "unchanged": 138
+          }
+        },
+        {
+          "camera_id": "586e1f18f9fab7001111b0a5",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6449,
+          "accepted_images": 6449,
+          "unchanged_slots": 151,
+          "capture_coverage": 0.9703581101414385,
+          "accepted_coverage": 0.9703581101414385,
+          "states": {
+            "accepted": 6449,
+            "fetch_error": 4,
+            "missed": 5,
+            "unchanged": 151
+          }
+        },
+        {
+          "camera_id": "586e25e1f9fab7001111b0ae",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6447,
+          "accepted_images": 6447,
+          "unchanged_slots": 146,
+          "capture_coverage": 0.9700571772494734,
+          "accepted_coverage": 0.9700571772494734,
+          "states": {
+            "accepted": 6447,
+            "fetch_error": 10,
+            "missed": 6,
+            "unchanged": 146
+          }
+        },
+        {
+          "camera_id": "5874769eb807da0011e33cec",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6447,
+          "accepted_images": 6447,
+          "unchanged_slots": 144,
+          "capture_coverage": 0.9700571772494734,
+          "accepted_coverage": 0.9700571772494734,
+          "states": {
+            "accepted": 6447,
+            "fetch_error": 12,
+            "missed": 6,
+            "unchanged": 144
+          }
+        },
+        {
+          "camera_id": "587476e3b807da0011e33cee",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6456,
+          "accepted_images": 6456,
+          "unchanged_slots": 132,
+          "capture_coverage": 0.9714113752633163,
+          "accepted_coverage": 0.9714113752633163,
+          "states": {
+            "accepted": 6456,
+            "fetch_error": 13,
+            "missed": 8,
+            "unchanged": 132
+          }
+        },
+        {
+          "camera_id": "58747923b807da0011e33cf5",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 0,
+          "accepted_images": 0,
+          "unchanged_slots": 0,
+          "capture_coverage": 0.0,
+          "accepted_coverage": 0.0,
+          "states": {
+            "fetch_error": 6601,
+            "missed": 8
+          }
+        },
+        {
+          "camera_id": "587c8183b807da0011e33d3f",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6441,
+          "accepted_images": 6441,
+          "unchanged_slots": 150,
+          "capture_coverage": 0.9691543785735781,
+          "accepted_coverage": 0.9691543785735781,
+          "states": {
+            "accepted": 6441,
+            "fetch_error": 9,
+            "missed": 9,
+            "unchanged": 150
+          }
+        },
+        {
+          "camera_id": "587c8661b807da0011e33d43",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6437,
+          "accepted_images": 6437,
+          "unchanged_slots": 151,
+          "capture_coverage": 0.9685525127896479,
+          "accepted_coverage": 0.9685525127896479,
+          "states": {
+            "accepted": 6437,
+            "fetch_error": 13,
+            "missed": 8,
+            "unchanged": 151
+          }
+        },
+        {
+          "camera_id": "58ad6214bd82540010390be2",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6404,
+          "accepted_images": 6404,
+          "unchanged_slots": 188,
+          "capture_coverage": 0.9635871200722239,
+          "accepted_coverage": 0.9635871200722239,
+          "states": {
+            "accepted": 6404,
+            "fetch_error": 10,
+            "missed": 7,
+            "unchanged": 188
+          }
+        },
+        {
+          "camera_id": "59414c883dcfc400106f260b",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6332,
+          "accepted_images": 6332,
+          "unchanged_slots": 260,
+          "capture_coverage": 0.9527535359614806,
+          "accepted_coverage": 0.9527535359614806,
+          "states": {
+            "accepted": 6332,
+            "fetch_error": 12,
+            "missed": 5,
+            "unchanged": 260
+          }
+        },
+        {
+          "camera_id": "5d8cdb0a766c880017188964",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6451,
+          "accepted_images": 6451,
+          "unchanged_slots": 145,
+          "capture_coverage": 0.9706590430334036,
+          "accepted_coverage": 0.9706590430334036,
+          "states": {
+            "accepted": 6451,
+            "fetch_error": 9,
+            "missed": 4,
+            "unchanged": 145
+          }
+        },
+        {
+          "camera_id": "5d8cdbdc766c88001718896a",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6466,
+          "accepted_images": 6466,
+          "unchanged_slots": 133,
+          "capture_coverage": 0.9729160397231418,
+          "accepted_coverage": 0.9729160397231418,
+          "states": {
+            "accepted": 6466,
+            "fetch_error": 6,
+            "missed": 4,
+            "unchanged": 133
+          }
+        },
+        {
+          "camera_id": "5d8cdc57766c88001718896e",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6454,
+          "accepted_images": 6454,
+          "unchanged_slots": 140,
+          "capture_coverage": 0.9711104423713511,
+          "accepted_coverage": 0.9711104423713511,
+          "states": {
+            "accepted": 6454,
+            "fetch_error": 8,
+            "missed": 7,
+            "unchanged": 140
+          }
+        },
+        {
+          "camera_id": "5deb576d1dc17d7c5515ad08",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6415,
+          "accepted_images": 6415,
+          "unchanged_slots": 175,
+          "capture_coverage": 0.9652422509780318,
+          "accepted_coverage": 0.9652422509780318,
+          "states": {
+            "accepted": 6415,
+            "fetch_error": 13,
+            "missed": 6,
+            "unchanged": 175
+          }
+        },
+        {
+          "camera_id": "5deb576d1dc17d7c5515ad09",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6345,
+          "accepted_images": 6345,
+          "unchanged_slots": 251,
+          "capture_coverage": 0.9547095997592537,
+          "accepted_coverage": 0.9547095997592537,
+          "states": {
+            "accepted": 6345,
+            "fetch_error": 9,
+            "missed": 4,
+            "unchanged": 251
+          }
+        },
+        {
+          "camera_id": "5deb576d1dc17d7c5515ad0a",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6410,
+          "accepted_images": 6410,
+          "unchanged_slots": 185,
+          "capture_coverage": 0.9644899187481192,
+          "accepted_coverage": 0.9644899187481192,
+          "states": {
+            "accepted": 6410,
+            "fetch_error": 10,
+            "missed": 4,
+            "unchanged": 185
+          }
+        },
+        {
+          "camera_id": "662b57471afb9c00172d9095",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6439,
+          "accepted_images": 6439,
+          "unchanged_slots": 154,
+          "capture_coverage": 0.968853445681613,
+          "accepted_coverage": 0.968853445681613,
+          "states": {
+            "accepted": 6439,
+            "fetch_error": 11,
+            "missed": 5,
+            "unchanged": 154
+          }
+        },
+        {
+          "camera_id": "662b57711afb9c00172d90a7",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6453,
+          "accepted_images": 6453,
+          "unchanged_slots": 146,
+          "capture_coverage": 0.9709599759253686,
+          "accepted_coverage": 0.9709599759253686,
+          "states": {
+            "accepted": 6453,
+            "fetch_error": 8,
+            "missed": 2,
+            "unchanged": 146
+          }
+        },
+        {
+          "camera_id": "662b58401afb9c00172d90f5",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6453,
+          "accepted_images": 6453,
+          "unchanged_slots": 144,
+          "capture_coverage": 0.9709599759253686,
+          "accepted_coverage": 0.9709599759253686,
+          "states": {
+            "accepted": 6453,
+            "fetch_error": 8,
+            "missed": 4,
+            "unchanged": 144
+          }
+        },
+        {
+          "camera_id": "662b58791afb9c00172d9107",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6466,
+          "accepted_images": 6466,
+          "unchanged_slots": 135,
+          "capture_coverage": 0.9729160397231418,
+          "accepted_coverage": 0.9729160397231418,
+          "states": {
+            "accepted": 6466,
+            "fetch_error": 5,
+            "missed": 3,
+            "unchanged": 135
+          }
+        },
+        {
+          "camera_id": "662b5a401afb9c00172d91fc",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6463,
+          "accepted_images": 6463,
+          "unchanged_slots": 139,
+          "capture_coverage": 0.9724646403851941,
+          "accepted_coverage": 0.9724646403851941,
+          "states": {
+            "accepted": 6463,
+            "fetch_error": 3,
+            "missed": 4,
+            "unchanged": 139
+          }
+        },
+        {
+          "camera_id": "662b5a9c1afb9c00172d9240",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6449,
+          "accepted_images": 6449,
+          "unchanged_slots": 146,
+          "capture_coverage": 0.9703581101414385,
+          "accepted_coverage": 0.9703581101414385,
+          "states": {
+            "accepted": 6449,
+            "fetch_error": 11,
+            "missed": 3,
+            "unchanged": 146
+          }
+        },
+        {
+          "camera_id": "662b5b271afb9c00172d9296",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6468,
+          "accepted_images": 6468,
+          "unchanged_slots": 135,
+          "capture_coverage": 0.9732169726151069,
+          "accepted_coverage": 0.9732169726151069,
+          "states": {
+            "accepted": 6468,
+            "fetch_error": 3,
+            "missed": 3,
+            "unchanged": 135
+          }
+        },
+        {
+          "camera_id": "662b5b481afb9c00172d92a8",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6460,
+          "accepted_images": 6460,
+          "unchanged_slots": 135,
+          "capture_coverage": 0.9720132410472465,
+          "accepted_coverage": 0.9720132410472465,
+          "states": {
+            "accepted": 6460,
+            "fetch_error": 10,
+            "missed": 4,
+            "unchanged": 135
+          }
+        },
+        {
+          "camera_id": "66b1c4a2779f74001867418c",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6460,
+          "accepted_images": 6460,
+          "unchanged_slots": 131,
+          "capture_coverage": 0.9720132410472465,
+          "accepted_coverage": 0.9720132410472465,
+          "states": {
+            "accepted": 6460,
+            "fetch_error": 11,
+            "missed": 7,
+            "unchanged": 131
+          }
+        },
+        {
+          "camera_id": "66b1c4e7779f7400186741e4",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6449,
+          "accepted_images": 6449,
+          "unchanged_slots": 142,
+          "capture_coverage": 0.9703581101414385,
+          "accepted_coverage": 0.9703581101414385,
+          "states": {
+            "accepted": 6449,
+            "fetch_error": 11,
+            "missed": 7,
+            "unchanged": 142
+          }
+        },
+        {
+          "camera_id": "5d8cdb4b766c880017188966",
+          "expected_slots": 6646,
+          "recorded_slots": 6609,
+          "unrecorded_slots": 37,
+          "captured_images": 6452,
+          "accepted_images": 6452,
+          "unchanged_slots": 142,
+          "capture_coverage": 0.970809509479386,
+          "accepted_coverage": 0.970809509479386,
+          "states": {
+            "accepted": 6452,
+            "fetch_error": 8,
+            "missed": 7,
+            "unchanged": 142
+          }
+        }
+      ],
+      "latency": {
+        "slot_to_upload_seconds": {
+          "samples": 173866,
+          "p50": 19.768,
+          "p95": 31.095,
+          "p99": 72.654,
+          "max": 301.29055428504944
+        },
+        "slot_to_ack_seconds": {
+          "samples": 173866,
+          "p50": 21.182,
+          "p95": 32.889,
+          "p99": 79.576,
+          "max": 315.31522703170776
+        }
+      },
+      "negative_clock_latencies": 0,
+      "pending": [
+        {
+          "state": "captured",
+          "images": 22,
+          "oldest_slot": 1797582137
+        }
+      ],
+      "errors": [
+        {
+          "state": "fetch_error",
+          "error": "INVALID_JPEG_SIZE_OR_HEADER",
+          "images": 6442
+        },
+        {
+          "state": "fetch_error",
+          "error": "SOURCE_IMAGE_UNAVAILABLE",
+          "images": 152
+        },
+        {
+          "state": "fetch_error",
+          "error": "TimeoutError",
+          "images": 168
+        },
+        {
+          "state": "fetch_error",
+          "error": "URLError",
+          "images": 83
+        },
+        {
+          "state": "missed",
+          "error": "CAPTURE_WINDOW_ELAPSED",
+          "images": 129
+        },
+        {
+          "state": "missed",
+          "error": "PREVIOUS_CAPTURE_BUSY",
+          "images": 24
+        }
+      ],
+      "downtime": [
+        {
+          "start_slot": 1797578393,
+          "end_slot": 1797578458,
+          "reason": "DOWNTIME"
+        },
+        {
+          "start_slot": 1797578549,
+          "end_slot": 1797578809,
+          "reason": "DOWNTIME"
+        },
+        {
+          "start_slot": 1797578822,
+          "end_slot": 1797578835,
+          "reason": "DOWNTIME"
+        },
+        {
+          "start_slot": 1797580109,
+          "end_slot": 1797580122,
+          "reason": "DOWNTIME"
+        },
+        {
+          "start_slot": 1797580291,
+          "end_slot": 1797580304,
+          "reason": "DOWNTIME"
+        },
+        {
+          "start_slot": 1797580590,
+          "end_slot": 1797580603,
+          "reason": "DOWNTIME"
+        },
+        {
+          "start_slot": 1797580772,
+          "end_slot": 1797580785,
+          "reason": "DOWNTIME"
+        },
+        {
+          "start_slot": 1797580954,
+          "end_slot": 1797580967,
+          "reason": "DOWNTIME"
+        },
+        {
+          "start_slot": 1797581071,
+          "end_slot": 1797581084,
+          "reason": "DOWNTIME"
+        },
+        {
+          "start_slot": 1797581253,
+          "end_slot": 1797581266,
+          "reason": "DOWNTIME"
+        },
+        {
+          "start_slot": 1797581552,
+          "end_slot": 1797581565,
+          "reason": "DOWNTIME"
+        },
+        {
+          "start_slot": 1797581734,
+          "end_slot": 1797581747,
+          "reason": "DOWNTIME"
+        },
+        {
+          "start_slot": 1797581916,
+          "end_slot": 1797581929,
+          "reason": "DOWNTIME"
+        },
+        {
+          "start_slot": 1797582033,
+          "end_slot": 1797582046,
+          "reason": "DOWNTIME"
+        }
+      ],
+      "unexpected_camera_ids": [],
+      "limitations": [],
+      "acceptance": {
+        "state": "FAIL",
+        "metric": "accepted_images/expected_slots",
+        "min_overall_coverage": 0.95,
+        "min_camera_coverage": 0.9,
+        "violations": [
+          {
+            "camera_id": "58747923b807da0011e33cf5",
+            "coverage": 0.0,
+            "required": 0.9
+          }
+        ],
+        "reasons": [
+          "TOTAL_ACK_COVERAGE_BELOW_THRESHOLD",
+          "CAMERA_ACK_COVERAGE_BELOW_THRESHOLD"
+        ],
+        "limitations": [],
+        "note": "All 28 cameras and downtime remain in the denominator; no missing-image zero fill."
+      },
+      "reported_at": "2026-12-18T08:22:41.047003+00:00",
+      "accepted_coverage": 0.9343213963286188,
+      "unavailable_cameras": [
+        "58747923b807da0011e33cf5"
+      ],
+      "policy_sha256": "fcf468eedb084ea24cf39e8019f9ecab29c7cc436d12091367e87e609bdf205b"
+    },
+    "source_probe": {
+      "observations": [
+        {
+          "camera_id": "58747923b807da0011e33cf5",
+          "status": 200,
+          "content_type": null,
+          "bytes": 2638,
+          "prefix_hex": "89504e470d0a1a0a0000000d49484452",
+          "sha256": "1ef51d905a2e9d42678f4a37d5d54ecf9407dfd683ef39607782ddd64ab1aed5",
+          "format": "PNG",
+          "width": 284,
+          "height": 177
+        },
+        {
+          "camera_id": "587476e3b807da0011e33cee",
+          "status": 200,
+          "content_type": "image/jpeg",
+          "bytes": 50876,
+          "prefix_hex": "ffd8ffe000104a464946000101010060",
+          "sha256": "ade7ca62d9cc6f46edef2b21b2c64a989d7a066df473408f5418017e5f5d5b7e",
+          "format": "JPEG",
+          "width": 512,
+          "height": 288
+        }
+      ],
+      "finding": "Official ImageHandler returned IMAGE NOT AVAILABLE PNG for camera 58747923b807da0011e33cf5; inspected visually; no roster substitution.",
+      "placeholder_sha256": "1ef51d905a2e9d42678f4a37d5d54ecf9407dfd683ef39607782ddd64ab1aed5"
+    },
+    "new_source_errors_observed": [
+      [
+        "SOURCE_IMAGE_UNAVAILABLE",
+        43
+      ]
+    ]
+  },
+  "operations": {
+    "units": "Result=success\nId=traffic-backup.service\nActiveState=inactive\n\nResult=success\nId=traffic-backup.timer\nActiveState=active\n\nResult=success\nId=traffic-lake.service\nActiveState=inactive\n\nResult=success\nId=traffic-lake.timer\nActiveState=active\n\nResult=success\nId=traffic-camera-coverage.service\nActiveState=inactive\n\nResult=success\nId=traffic-camera-coverage.timer\nActiveState=active\n\nResult=success\nId=traffic-lake-monitor.service\nActiveState=inactive\n\nResult=success\nId=traffic-lake-monitor.timer\nActiveState=active\n",
+    "timers": "NEXT                         LEFT LAST                              PASSED UNIT                          ACTIVATES\nFri 2026-12-18 15:37:50 +07 15min Fri 2026-12-18 15:00:48 +07    21min ago traffic-camera-coverage.timer traffic-camera-coverage.service\nFri 2026-12-18 15:38:02 +07 15min Fri 2026-12-18 15:18:22 +07 4min 26s ago traffic-lake.timer            traffic-lake.service\nSat 2026-12-19 03:33:14 +07   12h Fri 2026-12-18 03:33:37 +07            - traffic-backup.timer          traffic-backup.service\n\n3 timers listed.\n",
+    "monitor_alerts": [
+      "WARN_CAMERA_COVERAGE_SLO_FAILED",
+      "WARN_CAMERA_SOURCE_UNAVAILABLE"
+    ],
+    "soak": {
+      "state": "FAIL",
+      "scope": "sampled infrastructure soak; not GPU E2E or camera coverage SLO",
+      "samples": 283,
+      "duration_seconds": 86446.530356884,
+      "critical_samples": 125,
+      "max_sample_gap_seconds": 619.9571266174316,
+      "malformed_records": 0,
+      "inference_gate": "WAITING_FOR_GPU"
+    },
+    "reset_monitor_history": false,
+    "crawler": {
+      "camera_count": 28,
+      "capture_interval_seconds": 13,
+      "pending": {
+        "images": 36,
+        "bytes": 1947196,
+        "oldest_slot": 1797582150
+      },
+      "stale": false,
+      "schedule_age_seconds": 11.83210301399231,
+      "source_camera_recent_errors": [
+        [
+          "SOURCE_IMAGE_UNAVAILABLE",
+          43
+        ]
+      ]
+    },
+    "images": [
+      "traffic-platform-api:dashboard-20261216",
+      "traffic-platform-crawler:gaps-20261218",
+      "traffic-platform-crawler:gaps-20261218"
+    ]
+  },
+  "verification": {
+    "test_runs": [
+      {
+        "file": "tests.xml",
+        "tests": 96,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1,
+        "passed": 95
+      },
+      {
+        "file": "tests-crawler.xml",
+        "tests": 38,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 38
+      }
+    ],
+    "passed": 133,
+    "skipped": 1,
+    "skipped_reason": "test_collector_real_kafka_delivery requires isolated Kafka",
+    "scoped_ruff": "PASS",
+    "writer_guards": {
+      "traffic-platform-api-1": {
+        "traffic_platform.store": "8cde8363d0a8dd5c1684003be508b3074caaf54abb373589210d46b0505eb252",
+        "traffic_platform.streaming": "0fc0987fab03c2a7c86524756f6e773987e2468d820288293ba35957a3f7045d",
+        "traffic_platform.live_image_index": "f299c0c6e4add50c1939eaf21529d8763bd67ed51f447da21487c907941e3867",
+        "traffic_platform.lake_receipts": "ed02da6094661a03877a8be63dda7715bf72d6840b6d36af5be4d813463bb8be",
+        "traffic_platform.lake_catalog": "284aacc750ec1db8b9f0f699bd0ca828ddcadbbbccac43ea27cbfe0e94bd465f"
+      },
+      "traffic-platform-spark-1": {
+        "traffic_platform.store": "8cde8363d0a8dd5c1684003be508b3074caaf54abb373589210d46b0505eb252",
+        "traffic_platform.streaming": "0fc0987fab03c2a7c86524756f6e773987e2468d820288293ba35957a3f7045d",
+        "traffic_platform.live_image_index": "f299c0c6e4add50c1939eaf21529d8763bd67ed51f447da21487c907941e3867",
+        "traffic_platform.lake_receipts": "ed02da6094661a03877a8be63dda7715bf72d6840b6d36af5be4d813463bb8be",
+        "traffic_platform.lake_catalog": "284aacc750ec1db8b9f0f699bd0ca828ddcadbbbccac43ea27cbfe0e94bd465f"
+      }
+    },
+    "deployed_source_sha256": {
+      "src/traffic_platform/backup_cli.py": "ba98626bac236525da23f525b0dab693a8c1e40147cbee739e05b7dfde032630",
+      "scripts/ops/backup_capacity.py": "63b4d952558c179f20ab056c70b995c869fc7253cb8cbf2970235df3ba72becc",
+      "src/traffic_platform/lake_retention.py": "158cbf25d5b70e4476ff0bd58f3c1c688a327b69a69641c17932ed2d7cb191da",
+      "src/traffic_platform/lake_job.py": "941a9d61110524e8cd78e6fdae51aaea1a3e2abae536931452b8f7c13e5dd28b",
+      "src/traffic_platform/collector.py": "44b53992141e356bb333734ab291c3304b01e8f57a1d3c0d8b9e35d0d3a77e0d",
+      "src/traffic_platform/crawler_audit.py": "6cb75e16a16764c668c067241d83a145d5054ad3a5780ce11b2338e0178d1b73",
+      "scripts/ops/coverage_check.py": "9c923c5cf032494dc56204ba202c09b6e131930a48a66f293f58fc4b74ee4669",
+      "scripts/ops/lake_monitor.py": "9912442fc38e7de3aa9b03dd242632e20af0a12734d72c923b477e4b8233b17c",
+      "config/coverage-28.json": "fcf468eedb084ea24cf39e8019f9ecab29c7cc436d12091367e87e609bdf205b",
+      "infra/compose.retention.yaml": "50f8191eddeab6b659f05cce5b3946d6efed0a7a68b80d40961838b71702ffdd",
+      "infra/compose.crawler.gaps.yaml": "33e6bbd344fe405b7fc7d41f0229238d4d9cf4d7a515e935b5b1dc3e4663113b",
+      "infra/systemd/traffic-lake.timer": "34f09b753df3b01b0be8c6768833861a14d72d47d1ba25a925236e7c80e6ce46",
+      "infra/systemd/traffic-camera-coverage.timer": "66e63c7f3086d9f29348622d0e766e53f6b123f273e5c5acdcee6257cd105baa",
+      "infra/systemd/traffic-lake.service": "5711684bf9b37efeeafb9a638a6d778b6f1b67367f10b350451dbe7c11edf3e9",
+      "infra/systemd/traffic-lake-monitor.service": "5d69f3721b979861153a501b45a729d46eda0924fc5fe7f3595c7357d917f424",
+      "infra/systemd/traffic-camera-coverage.service": "5be482aae171e8cc9f6242c9558e77eaf3d7d55c46e2d50985784661da01ae1a",
+      "infra/systemd/traffic-backup.service": "af071197494c3f8dd15c1b6a3516f727882ac20f3ecf4788df7cea9268b315a9"
+    },
+    "api_crawler_metadata_cohort_preserved": true
+  },
+  "remaining": [
+    "Restore real images at source camera 58747923b807da0011e33cf5; re-evaluate a full 24-hour window against approved 95%/90% policy.",
+    "Provide a dedicated GPU for 28-camera live inference, reconcile counts/Silver/Gold, verify detector/bundle parity and live forecasting.",
+    "Collect a clean rolling infrastructure-soak window after the earlier capacity incident; do not erase old failures.",
+    "Continue capacity monitoring and periodic recent full operational restore drills."
+  ],
+  "git": {
+    "commit_created": false,
+    "pushed": false
+  },
+  "evidence": {
+    "data/validation/lake-gaps-20261218/preflight.json": {
+      "sha256": "f643dbb1ef9f987e37cb340ff29849d727878692cf4c65fa36a11ea894a51203"
+    },
+    "data/validation/lake-gaps-20261218/images-built.json": {
+      "sha256": "99bc05f83d6347c1b0aa7d4b67d487acff5cfc862be870bce7b9adb20a3dbc53"
+    },
+    "data/validation/lake-gaps-20261218/writer-guards.json": {
+      "sha256": "1601c2a22f17d8771a839bef1909dddfd7d9745f0819ba87cdb697027c192d4c"
+    },
+    "data/validation/lake-gaps-20261218/deployment.json": {
+      "sha256": "765d30fca22bf55745e0e71bd036295144a31c7de6803f6e66dc32dfdc330288"
+    },
+    "data/validation/lake-gaps-20261218/postflight.json": {
+      "sha256": "888ceee9c1eae22a41b4a2cdf34b462af11c330099a3b51e6de08b1b6884797c"
+    },
+    "data/validation/lake-gaps-20261218/postflight-final.json": {
+      "sha256": "3e5ecf731a690ce7a1778700d6843f45fe3f0667f59aee82a52fbad6043318f5"
+    },
+    "data/validation/lake-gaps-20261218/source-probe.json": {
+      "sha256": "6f57ab9574db428419338a1bf5343675860cccaebe26a4871d2d64359d146ca7"
+    },
+    "data/validation/lake-gaps-20261218/build-cache-reclaim.json": {
+      "sha256": "dcdc49239867c64873f41f798a1779c3b81579e722c5e79a090b3d445683800b"
+    },
+    "data/validation/lake-gaps-20261218/timer-restart-fix.json": {
+      "sha256": "f240fab19be07fc85517d307a2fdc7bcc86de25ab9c0a5fb6f7f6795e5996a56"
+    },
+    "data/validation/lake-gaps-20261218/retention-budget.json": {
+      "sha256": "86c2ed6ec7aa292c92582442ec7618075a395c37260e10b4e738ce4adb467aca"
+    },
+    "data/validation/lake-gaps-20261218/tests.xml": {
+      "sha256": "2c3377eda5070390c05cad5fa7e2e8a2036ecbc8a31a3a23f27ef19928bc943e"
+    },
+    "data/validation/lake-gaps-20261218/tests-crawler.xml": {
+      "sha256": "efa1ee33675c9e96a87c1a8ca411dd82b8dba240bf948f9d7ffa6115fc5a7a77"
+    },
+    "data/validation/lake-gaps-20261218/lint.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "data/validation/lake-gaps-20261218/release-manifest.json": {
+      "sha256": "349e4157950f30c3d83d9f9a0dba83e57b18748a78fa819eeb1596d2c5596bcd"
+    }
+  }
+}

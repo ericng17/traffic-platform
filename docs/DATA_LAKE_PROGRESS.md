@@ -1,49 +1,70 @@
-# Tiến độ data lake — kiểm tra lại 15/12/2026
+# Tiến độ data lake 28 camera — 18/12/2026
 
-**Dung lượng, uploader/backlog và backup đã được phục hồi; toàn bộ data lake live chưa nghiệm thu xong.**
-Số liệu dưới đây lấy trực tiếp từ VPS lúc khoảng **00:04 ngày 15/12 giờ Việt Nam**.
+**Đã giải quyết disk/backup và triển khai retention. Coverage đã có policy, lịch đo và cảnh báo;
+chưa PASS vì một camera nguồn không có ảnh và tổng coverage dưới ngưỡng.**
+Luồng counts ảnh mới → Silver → Gold vẫn chờ GPU riêng cho nguồn 28. Không truy cập hai GPU nguồn 138.
 
-| Hạng mục | Kết quả |
+Postflight: **15:22 ngày 18/12/2026 giờ Việt Nam**.
+
+| Hạng mục | Trạng thái đã kiểm chứng |
 |---|---|
-| Dung lượng | Còn khoảng 2,7 GiB trống; không xóa database hoặc JPEG pending |
-| Uploader | Batch + process/cache riêng từng lô; cache được dọn cả khi lỗi/timeout |
-| Pending lúc kiểm tra | 50 ảnh (~2 MiB), không có pause retry; lịch crawler vẫn cập nhật |
-| Quarantine | 0; 41 ảnh trước đó đã được xác minh và ACK, giữ nguyên checksum |
-| Kiểm tra cache sau sửa | 3 mẫu liên tiếp: 38/52/53 pending; tmpfs dùng khoảng 0,1–0,5 MiB |
-| Index ảnh mới | 85.718 ảnh; 84.900 đã có Bronze receipt, phần còn lại chờ chu kỳ lake writer |
-| Lake/backup | Hai job đều success; hai timer active; backup mới nhất COMMITTED |
-| Kiểm thử phạm vi sửa | 80 passed |
-| Dữ liệu lịch sử | 2.544.857 ảnh/counts; 729.716 camera-phút Gold đã publish/readback/restore |
+| Disk | Ổ boot đã nhận **50 GiB** sau restart; filesystem còn **22.11 GiB trống** |
+| Dự phòng backup | PASS; cần 3.65 GiB, dư 18.47 GiB so với guard |
+| Backup HF mới | **COMMITTED**: `b259c0b4a71b4d47a8d399505bfcb67b`, 829,514,175 bytes; upload/readback đạt |
+| Retention | **Đã bật `LAKE_RETENTION_APPLY=1`**, hot 48 giờ/cache 24 giờ; readback trước purge raw/forecast cũ |
+| Nghiệm thu retention | 6 files Silver/Gold lịch sử readback từ HF thật; cycle đầu dọn **2.224 cache files**; timer đã tự chạy thêm job **1035**, apply=true, SUCCEEDED |
+| Index ảnh lịch sử | Vẫn đủ **2.544.857 ảnh**, không bị retention xóa |
+| Index ảnh mới | **715,382 ảnh**, 715,288 có Bronze pointer; pending outbox 10 |
+| Crawler | Đủ roster 28, cadence 13 giây; pending 36 ảnh; lịch vẫn tiến |
+| Coverage 24 giờ | **93.43% ACK**, p95 slot→ACK 32.889 giây; policy đã chốt **≥95% tổng / ≥90% từng camera** |
+| Gate coverage | **FAIL**; camera `58747923b807da0011e33cf5` đạt 0%, nguồn trả IMAGE NOT AVAILABLE |
+| Counts mới → Silver → Gold | **Counts live = 0**; chờ GPU riêng và nghiệm thu inference |
+| DuckDB, Silver/Gold lịch sử | Đã nghiệm thu đợt trước: 2.544.857 counts, 729.716 camera-phút; không quét lại toàn bộ trong đợt này |
+| Forecast/dashboard | Đã triển khai, hiện là forecast lịch sử; chưa có forecast từ phút mới |
 
-Lần kiểm tra lại phát hiện bản giới hạn cache tmpfs trước đó vẫn có thể đầy sau khi chạy lâu.
-Đã sửa vòng đời cache bằng child process cho từng lô; partial download bị lỗi transport
-được retry, không coi là bằng chứng ảnh remote hỏng. Một ảnh HTTP_422 được giữ riêng cho đến
-khi upload/readback bằng cache sạch thành công rồi mới retry qua ledger/ACK.
-Không bỏ qua checksum, đổi identity hoặc tự gán ảnh lỗi thành count bằng 0.
+## Ba gap vừa triển khai
 
-## Các khâu còn thiếu để chốt toàn bộ lake
+**1. Disk/backup:** VPS đã nhận 50 GiB; backup thật đã thành công sau tăng disk.
+Service có preflight dùng chung phép tính với monitor, chỉ thu hồi build cache Docker không dùng
+trên 24 giờ khi thiếu dự phòng. Giữ nguyên guards và mã hóa; không tự xóa data lake hoặc backup HF.
+Snapshot mới là bản trước khi bật retention để rollback; chưa diễn tập full restore snapshot mới này.
 
-1. **Counts ảnh mới → Silver → Gold:** `image_count_records` hiện vẫn 0. Cần nối/triển khai
-   worker inference, đối soát counts ảnh mới và nghiệm thu Gold phút mới chạy xuyên suốt.
-   Counts/Gold lịch sử đã hoàn thành không thay thế gate live này.
-   Cập nhật 15/12: đã hoàn thiện worker retry/dedup/cache, compose/systemd cho GPU và CLI
-   `live-counts-check` đối soát Bronze/counts/Spark/Silver/Gold từ cache trống.
-   55 test passed, 1 Spark test skipped; chưa triển khai GPU và chưa PASS live.
-   Kiểm tra VPS lúc 01:04: 93.154 ảnh mới, counts vẫn 0. Đang chờ cấp máy GPU.
-   Xem [runbook counts live](LIVE_COUNTS_RUNBOOK.md).
-2. **Retention:** `LAKE_RETENTION_APPLY=0`; còn nghiệm thu guards/receipts đúng revision
-   trước khi bật dọn dữ liệu nóng. Không bật chỉ để giải phóng đĩa khi dữ liệu chưa verified.
-3. **DuckDB:** code và kiểm thử local có; chưa nghiệm thu query snapshot HF/catalog thật
-   từ cache trống. Extra query chưa có trong API container hiện tại; có thể chạy trên máy phân tích,
-   không bắt buộc biến API thành SQL server.
-4. **Vận hành/DR:** còn soak 24 giờ, coverage/latency/backlog khi lỗi mạng và Spark thực sự
-   tiếp tục query từ checkpoint sau restore. Backup PostgreSQL/Kafka trước đây đã diễn tập restore;
-   snapshot mới được upload/readback, chưa chạy thêm một full restore drill trong đợt này.
-5. **Đồng bộ source:** code sửa đang ở working tree local/VPS; chưa tự commit/push GitHub.
+**2. Retention:** đã kiểm thử và bật trên VPS. Trước purge, cần đúng receipts/revision/destination/lane,
+không dirty/new event, readback đúng manifest/objects HF, rồi seal và xóa trong một transaction.
+Remote lỗi/hỏng thì rollback. Giữ durable image/count index, minute history, pending staging và
+forecast mới nhất. Counts live hiện 0 nên raw minute đủ điều kiện trên production vẫn 0;
+không dùng dữ liệu giả để tuyên bố purge raw live đạt. Đã kiểm chứng corruption/retry/correction,
+replay sau seal, catalog restore và đọc cold bytes bằng tests; source guards API/Spark khớp bản kiểm thử.
 
-Không cần train lại các model đã có để hoàn thành các bước trên. Không dùng counts test/fixture
-hoặc container đang running thay cho bằng chứng inference ảnh/GPU.
+**3. Coverage:** người vận hành đã chốt ngưỡng 95%/90%. Timer đo 24 giờ mỗi 15 phút,
+spool read-only, đủ 28 camera và downtime trong mẫu số; metric dùng ảnh đã upload và API ACK.
+Cảnh báo SLO/source xuất hiện trong monitor. Camera lỗi trả PNG placeholder 284×177, 2.638 bytes,
+đã xem và xác nhận dòng IMAGE NOT AVAILABLE. Crawler mới ghi `SOURCE_IMAGE_UNAVAILABLE`,
+không upload placeholder, không điền count 0 hoặc đổi roster. Mã lỗi mới đã xuất hiện trong ledger.
 
-Bằng chứng: [sửa cache](baselines/crawler-cache-20261214.json),
-[vận hành/backup](baselines/lake-operations-20261214.json),
-[dữ liệu lịch sử](baselines/history-28-20261210.json).
+**Phần coverage còn chặn:** cần khôi phục ảnh thật tại nguồn camera rồi có cửa sổ 24 giờ đạt
+ngưỡng đã chốt. Code xử lý và kiểm tra tự động đã xong; gate chất lượng dữ liệu hiện vẫn FAIL.
+
+## Vận hành và kiểm thử
+
+Lake timer đã sửa `OnActiveSec=1min` để tự có lịch khi bật lại sau stop/start/reboot;
+đã quan sát một cycle tự chạy thành công. Backup/lake/coverage/monitor timers đều active.
+Monitor hiện có: `WARN_CAMERA_COVERAGE_SLO_FAILED`, `WARN_CAMERA_SOURCE_UNAVAILABLE`.
+
+Rolling soak 24 giờ hiện **FAIL**, có 125 mẫu critical từ giai đoạn
+backup thiếu đĩa trước sửa. Đợt trước từng PASS; không reset lịch sử lỗi để tạo PASS mới.
+Hệ thống tiếp tục thu thập cửa sổ sạch sau sửa; cảnh báo hiện tại xem riêng ở dòng monitor trên.
+
+**133 tests passed, 1 Kafka test skipped** vì không dựng broker test trong đợt này;
+lint file sửa đạt. Không train model, không chạy inference GPU, không sửa luồng 138, chưa commit/push.
+
+## Còn thiếu để hoàn tất hệ thống live
+
+1. Khôi phục ảnh nguồn camera lỗi và nghiệm thu lại coverage 24 giờ.
+2. Cấp GPU riêng cho nguồn 28; chạy/đối soát ảnh→counts→Spark→Silver→Gold, sau đó kiểm detector/bundle
+   parity và forecast từ phút mới.
+3. Theo dõi cửa sổ soak sạch sau sửa, dung lượng dài hạn và tiếp tục full restore định kỳ.
+
+[Hướng dẫn backup/retention/coverage](LAKE_GAPS_RUNBOOK.md) ·
+[Baseline triển khai và bằng chứng](baselines/lake-gaps-20261218.json) ·
+[Chuẩn bị GPU nguồn 28](LIVE_COUNTS_RUNBOOK.md).

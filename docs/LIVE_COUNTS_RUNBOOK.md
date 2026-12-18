@@ -2,7 +2,7 @@
 
 **15/12/2026: code đã implement và kiểm thử trong working tree; chưa bật worker GPU, chưa PASS live.**
 Máy GPU sẽ được người vận hành cung cấp sau. Không cần train lại model.
-Hai địa chỉ RunPod trước đây từ chối kết nối; chưa có xác nhận bật lại Pod tính phí.
+Hai GPU đang inference nguồn 138 nằm ngoài phạm vi tác vụ này; không truy cập hoặc thay đổi chúng.
 Máy GPU cần để chạy YOLO đếm xe trên ảnh mới; VPS tiếp tục chạy crawler, PostgreSQL,
 Kafka, Spark và lake writer. Khi có máy GPU đang hoạt động, cung cấp host/port/user SSH
 để triển khai worker và chạy nghiệm thu. Trước thời điểm đó chưa phát sinh counts live mới từ thay đổi này.
@@ -11,6 +11,10 @@ Kiểm tra VPS lúc `2026-12-14T18:04:36Z` (01:04 ngày 15/12 giờ Việt Nam):
 93.154 `image_records`, 91.603 có Bronze pointer, **0 `image_count_records`**.
 Spark, dispatch, API, PostgreSQL, Kafka và crawler đang chạy. Đây là mốc trước triển khai inference,
 không phải bằng chứng số counts hiện tại sau khi worker được bật.
+
+Cập nhật 17/12: chưa bật worker GPU nguồn 28, counts live vẫn 0. CPU preflight cả ba forecast
+bundle đã đạt kiểm tra artifacts, binding vẫn `WAITING_FOR_GPU_RUNTIME`.
+Xem [nghiệm thu CPU/dashboard/restore](LAKE_COMPLETION_RUNBOOK.md).
 
 ## Luồng và tính đúng đắn
 

@@ -1,0 +1,8 @@
+services:
+  crawler:
+    image: traffic-platform-crawler:gaps-20261218
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.crawler-gaps
+  crawler-ui:
+    image: traffic-platform-crawler:gaps-20261218

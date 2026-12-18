@@ -100,6 +100,10 @@ def load_config(path):
 
 
 def validate_jpeg(body, limit):
+    # Official endpoint's PNG placeholder, verified 2026-12-18; never treat it as an observation.
+    if len(body) < 5000 and hashlib.sha256(body).hexdigest() == (
+            '1ef51d905a2e9d42678f4a37d5d54ecf9407dfd683ef39607782ddd64ab1aed5'):
+        raise ValueError('SOURCE_IMAGE_UNAVAILABLE')
     if not 5000 <= len(body) <= limit or not body.startswith(b'\xff\xd8'):
         raise ValueError('INVALID_JPEG_SIZE_OR_HEADER')
     with Image.open(io.BytesIO(body)) as image:

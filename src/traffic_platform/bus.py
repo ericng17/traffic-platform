@@ -23,11 +23,15 @@ def init_topics(settings):
                 raise
 
 
-def dispatch_once(store, settings, producer=None):
-    producer = producer or Producer({
+def make_producer(settings):
+    return Producer({
         "bootstrap.servers": settings.kafka_servers, "enable.idempotence": True,
         "acks": "all", "delivery.timeout.ms": 60000,
     })
+
+
+def dispatch_once(store, settings, producer=None):
+    producer = producer or make_producer(settings)
     errors = []
 
     def delivered(error, message):
@@ -57,8 +61,11 @@ def dispatch_once(store, settings, producer=None):
 
 
 def dispatch(store, settings, once=False):
+    # Reuse the client/producer ID across batches and idle polls. A new producer each
+    # loop leaves many short-lived IDs in every broker partition's producer-state map.
+    producer = make_producer(settings)
     while True:
-        n = dispatch_once(store, settings)
+        n = dispatch_once(store, settings, producer)
         print(json.dumps({"stage": "outbox", "published": n}), flush=True)
         if once:
             return n

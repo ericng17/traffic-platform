@@ -1,0 +1,21 @@
+# CPU-only overlay for stable dispatch, bounded broker recovery, and a JVM-free health probe.
+services:
+  kafka:
+    environment:
+      KAFKA_HEAP_OPTS: -Xms128m -Xmx512m
+    mem_limit: 1g
+    volumes:
+      - ../scripts/kafka_health.sh:/opt/traffic-health/kafka_health.sh:ro
+    healthcheck:
+      test: [CMD, timeout, "5", bash, /opt/traffic-health/kafka_health.sh]
+      interval: 10s
+      timeout: 8s
+      retries: 30
+      start_period: 90s
+  dispatch:
+    image: traffic-platform-dispatch:stable-producer-20261216
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.operations
+      args:
+        BASE_IMAGE: ${OPERATIONS_BASE_IMAGE:-traffic-platform-core:0.1.0}

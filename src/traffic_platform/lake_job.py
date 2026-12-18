@@ -15,7 +15,9 @@ def run_job(store, settings, backend=None):
         lake = Lake(store, settings, backend)
         result = lake.cycle()
         result['catalog_backup'] = backup(lake)
-        result['retention'] = retire(store, settings, apply=bool(settings.lake_retention_apply))
+        # 28 cameras produce 756 camera-minutes during a worst-case 12m job + 15m timer gap.
+        result['retention'] = retire(store, settings, apply=bool(settings.lake_retention_apply),
+                                     max_minutes=1000, backend=backend)
     except Exception as error:
         with store.connect() as conn:
             conn.execute("UPDATE lake_jobs SET state='FAILED',finished_at=now(),summary=%s WHERE job_id=%s",

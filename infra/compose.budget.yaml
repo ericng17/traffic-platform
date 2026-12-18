@@ -6,8 +6,8 @@ services:
     cpus: 0.5
   kafka:
     environment:
-      KAFKA_HEAP_OPTS: -Xms128m -Xmx256m
-    mem_limit: 640m
+      KAFKA_HEAP_OPTS: -Xms128m -Xmx512m
+    mem_limit: 1g
     cpus: 0.5
   init:
     mem_limit: 256m

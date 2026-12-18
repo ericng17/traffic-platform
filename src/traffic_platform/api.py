@@ -162,4 +162,6 @@ def create_app(settings=None, store=None):
         except ValueError as error:
             raise HTTPException(422, str(error))
 
+    from .forecast_dashboard import attach
+    attach(app, store, settings, authenticated)
     return app

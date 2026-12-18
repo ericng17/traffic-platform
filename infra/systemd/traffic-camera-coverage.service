@@ -1,0 +1,14 @@
+[Unit]
+Description=Read-only 24-hour coverage SLO for all 28 traffic cameras
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/traffic-platform/scripts/ops/coverage_check.py
+StateDirectory=traffic-camera-coverage
+StateDirectoryMode=0700
+UMask=0077
+TimeoutStartSec=150
+MemoryMax=128M
+CPUQuota=20%

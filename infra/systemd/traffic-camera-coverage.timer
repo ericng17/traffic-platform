@@ -1,0 +1,11 @@
+[Unit]
+Description=Evaluate 28-camera coverage every 15 minutes
+
+[Timer]
+OnActiveSec=1min
+OnUnitInactiveSec=15min
+RandomizedDelaySec=15
+Unit=traffic-camera-coverage.service
+
+[Install]
+WantedBy=timers.target

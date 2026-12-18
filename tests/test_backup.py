@@ -26,6 +26,15 @@ def test_capture_preflight_rejects_low_disk_before_stopping_services(tmp_path, m
         capture_preflight({'min_free_bytes': 1024**3}, tmp_path)
 
 
+def test_capture_preflight_uses_measured_source_when_compression_hides_disk_need(tmp_path, monkeypatch):
+    save_json(tmp_path / 'latest.json', {'bytes': 100 * 1024**2})
+    save_json(tmp_path / 'capture-capacity.json', {'source_bytes': 2 * 1024**3, 'files': 100})
+    monkeypatch.setattr('traffic_platform.backup_cli.shutil.disk_usage', lambda _: shutil._ntuple_diskusage(
+        8 * 1024**3, 5 * 1024**3, 3 * 1024**3))
+    with pytest.raises(ValueError, match='CAPTURE_PREFLIGHT_DISK_RESERVE'):
+        capture_preflight({'min_free_bytes': 1024**3}, tmp_path)
+
+
 def test_resume_existing_backup_does_not_capture_a_second_snapshot(tmp_path, monkeypatch):
     from traffic_platform import backup_cli
     config = load_config('config/backup-hf.json')
@@ -257,6 +266,22 @@ def test_capture_copy_resolves_only_symlinks_inside_selected_root(tmp_path):
     (root / 'bad').symlink_to('/etc/passwd')
     with pytest.raises(ValueError, match='ESCAPES'):
         copy_source(root / 'bad', tmp_path / 'bad-copy', root)
+
+
+def test_offsets_helper_has_own_memory_budget_and_always_cleans_up(monkeypatch):
+    from traffic_platform.backup_capture import kafka_offsets
+    calls = []
+    def failed(command, **kwargs):
+        calls.append(command)
+        raise TimeoutError('test timeout')
+    monkeypatch.setattr('traffic_platform.backup_capture.run', failed)
+    monkeypatch.setattr('traffic_platform.backup_capture.subprocess.run', lambda args, **kwargs: calls.append(args))
+    with pytest.raises(TimeoutError):
+        kafka_offsets('broker-id', 'pinned-image')
+    assert calls[0][:2] == ['docker', 'run'] and '--memory' in calls[0]
+    assert 'container:broker-id' in calls[0]
+    assert calls[1][:3] == ['docker', 'rm', '-f']
+    assert calls[1][-1].startswith('traffic-backup-offsets-')
 
 
 @pytest.mark.parametrize('failure', ['capture', 'stop'])

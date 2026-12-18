@@ -1,5 +1,7 @@
 # Dung lượng, uploader và backup
 
+Cập nhật 18/12: [disk 50 GiB, backup mới, retention và coverage](LAKE_GAPS_RUNBOOK.md).
+
 **Cập nhật kiểm tra lại đêm 14–15/12:** phát hiện cache Xet dùng chung làm đầy tmpfs sau
 khi chạy lâu. Đã chuyển sang process/cache riêng cho từng lô, có deadline và cleanup khi
 thành công/lỗi/timeout; đọc dở do lỗi transport không còn bị phân loại thành checksum conflict.
@@ -51,7 +53,7 @@ Index lịch sử vẫn 2.544.857 ảnh; retention vẫn dry-run, incremental co
 - Trước capture mới, kiểm free ít nhất `max(min_free_bytes, 3 × bytes_backup_trước + 512 MiB)`.
   Đây là ước lượng; các guard khi dump/copy/seal/readback vẫn giữ nguyên.
 - Timeout upload backup 30 phút. Khi quá hạn chỉ dừng container upload riêng của lượt đó;
-  giữ bundle để retry. Giữ hai bản local COMMITTED; không auto-prune remote backup.
+  giữ bundle để retry. Cập nhật 17/12: giữ một bản local COMMITTED; không auto-prune remote backup.
 
 Không đổi token, cohort, destination, PostgreSQL schema, hot retention hoặc inference.
 JPEG local vẫn chỉ xóa sau verified upload và API ACK index + outbox.

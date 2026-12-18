@@ -7,7 +7,7 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 WorkingDirectory=/opt/traffic-platform
-ExecStart=/usr/bin/docker compose --env-file .env -f infra/compose.yaml -f infra/compose.budget.yaml --profile lake run --rm --no-deps lake
+ExecStart=/usr/bin/docker compose --env-file .env -f infra/compose.yaml -f infra/compose.budget.yaml -f infra/compose.retention.yaml --profile lake run --rm --no-deps lake
 TimeoutStartSec=12min
 Nice=10
 # Docker enforces 512 MB / half a CPU on the lake process itself.

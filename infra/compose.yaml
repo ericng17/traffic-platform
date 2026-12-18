@@ -58,15 +58,18 @@ services:
       KAFKA_LOG_DIRS: /var/lib/kafka/data
       CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
     ports: ["127.0.0.1:${KAFKA_PORT:-29092}:29092"]
-    volumes: [kafka-data:/var/lib/kafka/data]
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+      - ../scripts/kafka_health.sh:/opt/traffic-health/kafka_health.sh:ro
     mem_limit: 1g
     cpus: 1.0
     restart: unless-stopped
     healthcheck:
-      test: [CMD-SHELL, "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null"]
+      test: [CMD, timeout, "5", bash, /opt/traffic-health/kafka_health.sh]
       interval: 10s
       timeout: 10s
       retries: 30
+      start_period: 90s
   init:
     <<: *runtime
     command: [init]
@@ -157,7 +160,13 @@ services:
       LAKE_CACHE_HOURS: ${LAKE_CACHE_HOURS:-24}
       LAKE_RETENTION_APPLY: ${LAKE_RETENTION_APPLY:-0}
       LAKE_MINUTE_DATASET: ${LAKE_MINUTE_DATASET:-minute_features}
+      HF_HOME: /tmp/hf-lake
+      HF_XET_CHUNK_CACHE_SIZE_BYTES: "0"
+      HF_XET_SHARD_CACHE_SIZE_LIMIT: "67108864"
     command: [lake-cycle]
+    # Each --rm lake job gets a fresh bounded cache; pending staging remains in /data.
+    tmpfs:
+      - /tmp/hf-lake:size=134217728,mode=1777
     restart: "no"
     mem_limit: 512m
     cpus: 0.5

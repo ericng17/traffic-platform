@@ -11,6 +11,7 @@ WorkingDirectory=/opt/traffic-platform
 Environment=PYTHONPATH=/opt/traffic-platform/src
 Environment=PYTHONUNBUFFERED=1
 EnvironmentFile=/opt/traffic-platform/.secrets/hf-backup.env
+ExecStartPre=/usr/bin/python3 /opt/traffic-platform/scripts/ops/backup_capacity.py --reclaim-build-cache
 ExecStart=/usr/bin/python3 -m traffic_platform.backup_cli run --config /opt/traffic-platform/config/backup-hf.json
 UMask=0077
 TimeoutStartSec=45min

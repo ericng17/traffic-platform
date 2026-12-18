@@ -1,5 +1,13 @@
 # Plan encoder và graph learner cho camera chưa tham gia training
 
+> **Cập nhật phạm vi 2026-12-17:** mục tiêu chính hiện là chuyển giữa hai mạng
+> độc lập **28 nguồn → 138 đích**, không yêu cầu camera nguồn xuất hiện lúc infer.
+> Dùng [protocol chuyển mạng](CROSS_NETWORK_28_TO_138_BENCHMARK.md) và
+> [cấu hình mới](../../config/experiments/cross-network-28-to-138.yaml) cho scope
+> này. Phần split 20→28 bên dưới là thiết kế cũ/tham khảo, không phải final test
+> của nghiên cứu chuyển mạng.
+
+
 Ngày lập: **2026-12-15**. Repository chính: **`traffic-platform/`**.
 
 **Trạng thái: thiết kế nghiên cứu, chưa triển khai hoặc train.** Đây là bản chi tiết

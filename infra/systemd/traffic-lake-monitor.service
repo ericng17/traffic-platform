@@ -1,0 +1,14 @@
+[Unit]
+Description=Read-only 28-camera lake infrastructure monitor
+After=docker.service
+
+[Service]
+Type=oneshot
+Environment=PYTHONPATH=/opt/traffic-platform/src
+ExecStart=/usr/bin/python3 /opt/traffic-platform/scripts/ops/lake_monitor.py --output-dir /var/lib/traffic-lake-monitor
+StateDirectory=traffic-lake-monitor
+StateDirectoryMode=0700
+UMask=0077
+TimeoutStartSec=90
+MemoryMax=128M
+CPUQuota=20%

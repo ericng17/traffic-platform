@@ -1,0 +1,4 @@
+ARG BASE_IMAGE=traffic-platform-crawler:0.1.0
+FROM ${BASE_IMAGE}
+WORKDIR /app
+COPY src/traffic_platform/collector.py src/traffic_platform/crawler_audit.py /app/src/traffic_platform/

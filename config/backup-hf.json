@@ -17,5 +17,5 @@
   "extra_paths": ["/var/lib/traffic-crawler/spool", "/opt/traffic-platform/data/crawler-28", "/etc/traffic-crawler.env", "/etc/traffic-backup/recipients.txt"],
   "min_free_bytes": 1073741824,
   "upload_timeout_seconds": 1800,
-  "keep_local_committed": 2
+  "keep_local_committed": 1
 }

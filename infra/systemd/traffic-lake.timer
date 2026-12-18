@@ -2,7 +2,7 @@
 Description=Publish traffic data lake snapshots every fifteen minutes
 
 [Timer]
-OnBootSec=3min
+OnActiveSec=1min
 OnUnitInactiveSec=15min
 RandomizedDelaySec=30
 Persistent=true

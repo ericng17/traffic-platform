@@ -1,0 +1,6 @@
+ARG BASE_IMAGE=traffic-platform-core:0.1.0
+FROM ${BASE_IMAGE}
+WORKDIR /app
+COPY src/traffic_platform/api.py src/traffic_platform/forecast_dashboard.py /app/src/traffic_platform/
+COPY src/traffic_platform/forecast_web /app/src/traffic_platform/forecast_web
+COPY config/cameras/cohort-28.json /app/config/cameras/cohort-28.json

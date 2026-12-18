@@ -1,9 +1,10 @@
 # Trạng thái kiểm chứng
 
-Cập nhật mới nhất: triển khai Silver counts/Gold 28 camera ngày 2026-12-10 theo giờ Việt Nam,
-đã publish HF, restore/readback dữ liệu thật và chuyển lake reader trên VPS. Xem các đợt
-kiểm chứng collector, acceptance, image inventory và Silver/Gold bên dưới;
-các số liệu VPS bên dưới thuộc các đợt triển khai được ghi ngày riêng.
+Cập nhật mới nhất ngày 17/12/2026: [tiến độ 28 camera](DATA_LAKE_PROGRESS.md) và
+[baseline CPU/dashboard/coverage/DuckDB/restore](baselines/lake-completion-20261217.json).
+98 tests passed; dashboard đã nghiệm thu bằng browser thật, DuckDB đọc HF từ cache trống,
+Spark resume/replay sau restore giữ cùng query ID. GPU nguồn 28 chưa được cấp;
+counts live vẫn 0, soak 24 giờ chưa PASS. Các số liệu bên dưới thuộc từng đợt được ghi ngày riêng.
 
 Ngày kiểm tra: 2026-12-05. Đã triển khai trên VPS Ubuntu 24.04, 2 vCPU / 3,8 GiB RAM.
 Không chạy Spark trên laptop.

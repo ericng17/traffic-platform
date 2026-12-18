@@ -1,0 +1,308 @@
+schema_version: 1
+experiment_id: cross_network_28_to_138_v1
+status: design_only
+runner_implemented: false
+task: frozen_weight_transfer_between_separate_camera_networks
+purpose: Measure the remaining transfer gap after fair normalization controls, then
+  isolate encoder and graph-learning gains.
+paths_relative_to: traffic-platform_repository_root
+data:
+  source:
+    directory: ../traffic_inference/data/forecasting/yolov8-28cam-1min-v1
+    dataset_id: 3ff01b6a916b9243ece0cff19eb44fac5b47626fa442a846bc3e8bf23cd0a081
+    nodes: 28
+    graph: ../traffic_inference/data/graphs/walking-20261201/weights_gaussian_knn4.npy
+    graph_sha256: ab3bf7c08f16645c69bcf8863e15d8519af5cfc7538ca9812dabc4f0e1bc167c
+    distance_matrix: ../traffic_inference/data/graphs/walking-20261201/distance_matrix_m.npy
+    splits:
+      train:
+      - 0
+      - 27755
+      validation:
+      - 27755
+      - 33702
+      test:
+      - 33702
+      - 39650
+    split_intervals: half_open_minute_indices
+    every_supervised_future_must_lie_inside_assigned_time_split: true
+  target:
+    graph_nodes: 138
+    graph: ../traffic_inference/data/graphs/walking-138cam-20261202-final/connected/adjacency_weighted.npy
+    graph_sha256: 11e940acf35caa4173477e1b035eed51c7038ce3a66b66874fc14fe6734a0826
+    distance_matrix: ../traffic_inference/data/graphs/walking-138cam-20261202-final/distance_matrix_m.npy
+    pilot_dataset: ../traffic_inference/reports/stgcn_transfer_138cam_482k_20261217/dataset
+    pilot_dataset_id: 3599a4f249856103bbf3836f71e96fb91e3ee43c400c6d182c6da66cc54d36b1
+    pilot_status: already_inspected_exploratory_only
+    prospective_evaluation:
+      status: pending_data_and_scope_audit
+      calibration_first_minute_end_utc: '2026-12-16T23:00:00Z'
+      calibration_last_minute_end_utc: '2026-12-16T23:59:00Z'
+      first_target_minute_end_utc: '2026-12-17T00:00:00Z'
+      target_stop_exclusive_utc: '2026-12-20T00:00:00Z'
+      eligibility: Use only if no outcomes in this interval have previously informed
+        model or protocol selection; otherwise reserve a later interval before reading
+        outcomes.
+      origin_stride_minutes: 5
+      minimum_origin_input_minutes: 60
+      horizon_must_be_fully_inside_test_interval: true
+      coverage_rule: Every minute of input and future must cover at least ceil(0.90
+        * graph_nodes) cameras according to the respective input-observation and target-eligibility
+        masks.
+      do_not_stitch_disconnected_time_blocks: true
+      minimum_scoreable_time_span_hours: 24
+      confirmatory_uncertainty_requires_distinct_days: 7
+      if_data_insufficient: report_insufficient_data_or_exploratory_without_shifting_dates_to_improve_scores
+  disjoint_camera_ids_required: true
+  node_manifest: config/experiments/cross-network-28-to-138.nodes.json
+  runtime_topology:
+    source_and_target_are_separate_graph_instances: true
+    source_nodes_available_at_target_inference: false
+    source_to_target_edges: forbidden
+    target_node_histories_used_during_source_training: false
+    target_node_histories_used_for_checkpoint_selection: false
+    target_graph_used_during_training_or_selection: false
+    geographic_claim: Separate camera IDs and runtime graphs in HCMC; geographic independence
+      or cross-city transfer requires a separate location audit.
+  controlled_fixed_graph_recipe:
+    role: primary_for_retrained_controls_and_factorial
+    formula: exp(-(walking_distance_m / 852.2374593838192)^2)
+    sigma_m: 852.2374593838192
+    sigma_selected_from: Pinned source static geometry only; no target count statistics.
+    k: 4
+    symmetrization: union_of_k_nearest_reachable_neighbors
+    self_loops: false
+    distance_cap_m: null
+    build_independently_for_each_runtime_node_set: true
+    tie_break: distance_then_camera_id
+    original_138_connected_graph_role: legacy_replication_and_explicit_topology_recipe_sensitivity_only
+forecast:
+  time_step_seconds: 60
+  history_minutes: 60
+  horizon_minutes: 60
+  report_horizons:
+  - 15
+  - 30
+  - 60
+  classes:
+  - count_2wheel
+  - count_bus
+  - count_car
+  - count_truck
+  count_semantics: Mean per-image detected vehicle counts in a minute, not vehicles
+    crossing a road section per minute.
+  input_repair_for_retrained_controls_and_new_models: causal_locf_in_original_units
+  initial_fallback: source_training_pooled_mean
+  preserve_existing_source_labels_and_target_masks: true
+  prediction_postprocessing: inverse_scale_then_clip_at_zero
+normalization_tracks:
+  source_shared:
+    role: primary_controlled_architecture_comparison
+    fit: eligible_source_training_targets_only
+    mean_std_shape:
+    - 4
+    std_floor_original_units: 1.0
+    apply_same_frozen_scaler_to_source_and_target: true
+    recompute_with_fit_nodes_only_during_source_development: true
+  window_causal:
+    role: matched_normalization_control
+    statistics: Per-node/class mean and std of the exact 60 input minutes at each
+      origin.
+    std_floor_original_units: 1.0
+    refit_learned_parameters_on_target: false
+    train_and_infer_with_same_transform: true
+    prediction_inverse: Use the same input-window mean and std that normalized that
+      forecast.
+    give_identical_window_statistics_to_all_compared_architectures: true
+  fixed_target_calibration:
+    role: secondary_deployment_sensitivity
+    calibration_minutes: 60
+    calibration_interval: data.target.prospective_evaluation.calibration_first_minute_end_utc..calibration_last_minute_end_utc
+    apply_to: every_retrained_architecture_and_legacy_checkpoint_when_supported
+    model_weights_frozen: true
+    refit_after_calibration: false
+    missing_camera_fallback: source_training_pooled_mean
+    do_not_mix_with_primary_zero_target_fit_results: true
+model_groups:
+  legacy_checkpoint:
+    role: operational_reference_not_matched_architecture_control
+    checkpoint: ../traffic_inference/reports/stgcn_transfer_138cam_482k_20261217/checkpoint-best.pt
+    sha256: 0bb2ac9e1a11f912c5e183676e5b4fd5de325e561fc3653268e8f38b2bf1065e
+    best_epoch_one_based: 66
+    variants:
+    - source_pooled_scaler
+    - fixed_target_calibration
+    replace_only_graph_support_buffers: true
+    learned_tensors_bitwise_unchanged: true
+    caveat: Originally trained with per-node scaling; source-pooled transfer changes
+      its normalization convention.
+  nonlearned:
+  - id: persistence
+    forecast: Last available input value repeated for all 60 future steps.
+  - id: source_training_mean
+    forecast: Source training pooled class mean broadcast to target nodes.
+  retrained_controls:
+  - id: stgcn_shared
+    architecture: Existing STGCN temporal/spatial/head structure with runtime graph
+      supports.
+    train_on: source_28_train_only
+    normalization: source_shared
+    role: Remove legacy per-node-scaler mismatch as an explanation.
+  - id: stgcn_window
+    architecture: Same STGCN architecture as stgcn_shared.
+    normalization: window_causal
+    role: Test whether causal normalization alone explains the transfer gain.
+  - id: temporal_only
+    encoder: E0
+    graph: identity
+    head: shared_60_by_4
+    normalization: source_shared
+    role: Test whether cross-node information is needed at all.
+  ablation_factorial:
+    shared_backbone: Shared temporal encoder, residual message-passing block and per-node
+      decoder; no node-ID parameters or source-sized affine tensors.
+    normalization: source_shared
+    variants:
+    - id: E0_G0
+      encoder: standard_shared_tcn
+      graph: fixed_walking_knn4
+    - id: E1_G0
+      encoder: proposed_shape_level_encoder
+      graph: fixed_walking_knn4
+    - id: E0_G1
+      encoder: standard_shared_tcn
+      graph: shared_pairwise_graph_learner
+    - id: E1_G1
+      encoder: proposed_shape_level_encoder
+      graph: shared_pairwise_graph_learner
+    encoder_E1:
+      shape_branch: Normalize each node's input-window shape, then apply a shared
+        temporal encoder.
+      level_branch: Preserve window mean, scale, last value and slope through a shared
+        projection.
+      std_floor_in_source_standardized_units: 0.001
+      statistics_use_only_current_input_window: true
+      output_contract_same_as_E0: true
+      normalization_novelty_claim: None; compare against stgcn_window before attributing
+        gains to the proposed encoder.
+    graph_G1:
+      inputs: Encoded histories of nodes in the current runtime graph; optional fixed
+        prior available to every graph-aware model.
+      pair_scorer: Shared query/key or pair MLP trained on source only.
+      candidate_nodes: All nodes within the current graph instance, excluding self
+        before top-k.
+      top_k: 4
+      clip_k_to_nodes_minus_one: true
+      self_loop: true
+      combination: Row-normalized learned affinity mixed with row-normalized fixed
+        prior using a shared learned gate.
+      no_parameter_indexed_by_camera_id_or_node_count: true
+      recompute_at_each_origin_without_gradient_updates: true
+      not_a_claim_of_physical_vehicle_flow: true
+    shared_decoder: Same decoder family and output size per node for all four variants.
+    model_width: 64
+    match_parameter_budget_percent: 10
+    if_budget_cannot_be_matched: Add a wider E0_G0 control and report parameters,
+      FLOPs and latency.
+selection:
+  target_metrics_used_for_selection: false
+  source_development:
+    fit_nodes: 20
+    dev_nodes: 8
+    node_split_seed: 20261217
+    split_algorithm: PCG64 permutation of source metadata node order; first 20 fit
+      and remaining 8 dev; IDs pinned in node manifest.
+    fit_time_split: train
+    dev_time_split: validation
+    dev_graph_contains_only_dev_nodes: true
+    dev_graph_construction: Recompute kNN4 among dev nodes from source distance matrix
+      using data.controlled_fixed_graph_recipe.
+    fit_graph_construction: Recompute kNN4 among fit nodes using the same rule; no
+      dev histories or dev nodes in fitting graph.
+    topology_recipe_must_be_pinned_before_execution: true
+    training_seed: 42
+    max_configurations_per_variant: 4
+    checkpoint_metric: Equal-camera MAE of total vehicles, averaged across horizons
+      15/30/60 on source dev only.
+    development_decision: Choose configuration and epoch count using source dev; freeze
+      choices before new target scoring.
+  final_fit:
+    source_nodes: 28
+    time_split: train
+    reinitialize_models: true
+    seeds:
+    - 17
+    - 42
+    - 2026
+    epochs: Fixed per variant from source development; no target early stopping.
+    refit_scaler: Source train with all 28 nodes only.
+    report_source_test_as_reference: true
+  optimizer:
+    name: Adam
+    learning_rate: 0.001
+    weight_decay: 0.0005
+    gradient_clip_norm: 5.0
+    batch_size: 32
+    max_epochs: 100
+    development_patience: 15
+    fp32: true
+  loss: Masked mean absolute error in the model's declared normalized units, identical
+    within each comparison track.
+evaluation:
+  same_origin_list_and_target_mask_for_all_methods: true
+  do_not_drop_hard_windows_per_model: true
+  failed_prediction: Record failure and coverage; never silently improve metrics by
+    skipping a window.
+  primary_endpoint: Equal-camera MAE of total vehicles at horizon 60 in original units.
+  secondary_endpoints:
+  - mae_15
+  - mae_30
+  - per_class_mae
+  - pooled_mae
+  - rmse
+  - wape
+  - prediction_coverage
+  - source_relative_skill
+  - per_day_per_block_metrics
+  persistence_relative_skill: 1 - model_MAE / persistence_MAE, with undefined value
+    when persistence_MAE equals zero.
+  average_across_seeds: Report every seed and mean/std; never select best seed by
+    target score.
+  paired_uncertainty:
+    method: Resample contiguous calendar-day blocks, keeping all cameras, origins
+      and paired method errors together.
+    replicates: 2000
+    random_seed: 20261217
+    minimum_distinct_days_for_confirmatory_interval: 7
+    if_fewer_days: Exploratory point estimates and day/block breakdowns; no confirmatory
+      significance claim.
+  topology_diagnostic: Compare fixed prior vs identity and a seeded shuffled prior
+    without permuting data; keep weights and origins fixed, label this a sensitivity
+    test.
+  target_runtime:
+    only_target_network_histories_and_target_graph: true
+    weight_updates: false
+    graph_or_embedding_recomputation_is_not_training: true
+    report_inference_latency_and_peak_memory: true
+interpretation:
+  motivation: The inspected legacy-checkpoint pilot has a transfer gap; its cause
+    remains unresolved.
+  require_normalization_control_before_encoder_claim: true
+  require_E1_G1_vs_E1_G0_before_graph_learner_claim: true
+  require_E1_G1_vs_E0_G1_before_encoder_claim: true
+  full_model_beating_each_component_does_not_establish_synergy_by_itself: true
+  preregistered_practical_mae_reduction_fraction: 0.05
+  practical_threshold_scope: Research decision criterion, not evidence of statistical
+    significance or an already achieved result.
+  no_gain_outcome: Retain the simpler method and report the negative result; do not
+    search target-test settings until the proposed model wins.
+  originality_claim_requires_literature_review: true
+artifacts_required:
+- node_manifest_and_geographic_scope_audit
+- source_and_target_dataset_hashes
+- frozen_target_counts_manifests_and_origin_list
+- source_only_scaler_and_development_decisions
+- training_config_code_hashes_and_each_seed_checkpoint
+- per_origin_node_class_predictions_and_truth_references
+- metrics_runtime_failure_and_coverage_reports
+- learned_tensor_digests_before_after_target_inference

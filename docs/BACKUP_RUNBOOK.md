@@ -1,6 +1,9 @@
 # Backup operational mã hóa lên HF Bucket public
 
+Cập nhật 18/12: [disk 50 GiB, backup mới, retention và coverage](LAKE_GAPS_RUNBOOK.md).
+
 Cập nhật vận hành 2026-12-14: [dung lượng, retry bundle và preflight](LAKE_OPERATIONS_RUNBOOK.md).
+Cập nhật 2026-12-17: [cache có giới hạn, preflight theo source và Spark restore drill](LAKE_COMPLETION_RUNBOOK.md).
 Lượt retry một bundle sealed kết thúc sau COMMITTED, không capture thêm snapshot trong cùng lượt.
 
 Bucket riêng: `hf://buckets/ericng17/traffic-platform-backups`.
@@ -75,7 +78,7 @@ nghiệm thu khóa/restore. Backup daily có thể mất khoảng một ngày th
 không tuyên bố RPO=0. Nếu cần PITR phải triển khai base backup/WAL riêng.
 
 Workdir `/var/lib/traffic-backup` quyền 700. `latest.json` chứa receipt cần giữ ngoài VPS để pin
-descriptor SHA256. `sealed-*` chỉ giữ ciphertext/descriptor/receipt. Local cleanup giữ hai bản
+descriptor SHA256. `sealed-*` chỉ giữ ciphertext/descriptor/receipt. Local cleanup giữ một bản
 COMMITTED; không xóa pending. Backup chưa COMMITTED không được tính là một bản ngoài VPS hợp lệ.
 Không bật remote delete/prune tự động trong bản đầu; cần chốt retention HF theo quota và giữ
 các recovery roots đã nghiệm thu. Không dùng `sync --delete` lên bucket backup.

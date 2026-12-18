@@ -1,0 +1,9 @@
+# Overlay on infra/compose.yaml; update only the API, retaining volumes and the other services.
+services:
+  api:
+    image: traffic-platform-api:dashboard-20261216
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.dashboard
+      args:
+        BASE_IMAGE: ${DASHBOARD_BASE_IMAGE:-traffic-platform-core:0.1.0}

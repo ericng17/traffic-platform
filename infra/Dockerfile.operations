@@ -1,0 +1,3 @@
+ARG BASE_IMAGE=traffic-platform-core:0.1.0
+FROM ${BASE_IMAGE}
+COPY src/traffic_platform/bus.py /app/src/traffic_platform/bus.py

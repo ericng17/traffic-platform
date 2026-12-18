@@ -7,6 +7,7 @@ import shutil
 import stat
 import subprocess
 import time
+import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -21,6 +22,20 @@ def run(command, **kwargs):
 def active(unit):
     return subprocess.run(['systemctl', 'is-active', '--quiet', unit],
                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+
+
+def kafka_offsets(identifier, image):
+    # A second JVM inside the broker's cgroup can OOM the CLI/broker under a budget profile.
+    name = 'traffic-backup-offsets-' + uuid.uuid4().hex
+    try:
+        return run(['docker', 'run', '--rm', '--pull=never', '--name', name,
+                    '--memory', '384m', '--cpus', '0.5', '--network', 'container:' + identifier,
+                    '-e', 'KAFKA_HEAP_OPTS=-Xms32m -Xmx96m',
+                    '--entrypoint', '/opt/kafka/bin/kafka-get-offsets.sh', image,
+                    '--bootstrap-server', 'localhost:9092', '--topic', 'traffic\\..*', '--time', '-1'],
+                   timeout=90)
+    finally:
+        subprocess.run(['docker', 'rm', '-f', name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def copy_source(source, destination, allowed, reserve_bytes=512 * 1024**2, ancestors=()):
@@ -98,9 +113,8 @@ class DockerCapture:
                 run(['docker', 'stop', '--time', '30', *writers])
             if kafka:
                 for identifier in kafka:
-                    offsets = run(['docker', 'exec', '-e', 'KAFKA_HEAP_OPTS=-Xms32m -Xmx96m', identifier,
-                                   '/opt/kafka/bin/kafka-get-offsets.sh', '--bootstrap-server', 'localhost:9092',
-                                   '--topic', 'traffic\\..*', '--time', '-1'])
+                    image = next(c for c in running if c['Id'] == identifier).get('Image', 'apache/kafka:3.9.0')
+                    offsets = kafka_offsets(identifier, image)
                     self.kafka_offsets.extend(offsets.splitlines())
                 attempted_kafka = True
                 run(['docker', 'stop', '--time', '30', *kafka])

@@ -1,0 +1,11 @@
+[Unit]
+Description=Sample 28-camera lake health every five minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=5min
+AccuracySec=10s
+Persistent=true
+
+[Install]
+WantedBy=timers.target

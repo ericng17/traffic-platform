@@ -210,3 +210,42 @@ Hai unit được enable trong systemd user, chạy độc lập với phiên ch
 khi process lỗi. Dashboard và backup nằm trên local, vẫn cần máy local hoạt động;
 worker GPU chạy độc lập. Log backup mới nằm trong journal của unit. Snapshot UI
 được lưu vào `data/inference/138cam-v2/dashboard-status.json` để kiểm chứng.
+
+
+## Tối ưu transport 2026-12-17
+
+Hai GPU đã dùng driver tải lô 128/prefetch, YOLO vẫn batch 16 FP32.
+Xem [kết quả đo, provenance và rollback](INFERENCE_138_PERFORMANCE.md).
+
+## Khôi phục hai pod ngày 17/12/2026
+
+Hai worker hiện chạy tại `213.173.110.201:35296` (shard 0) và
+`213.173.99.24:26481` (shard 1), GPU RTX 2000 Ada 16 GB mỗi pod.
+Đây là địa chỉ thay thế hai pod cũ đã dừng, không phải hai shard bổ sung.
+
+Khôi phục từ snapshot local đã kiểm tra checksum: shard 0 có 601.632 ảnh `ok`
+(601.440 dòng đã export), shard 1 có 556.048 ảnh `ok` và đã export.
+Tổng 1.157.680 ảnh `ok`, trong đó 1.157.488 dòng Parquet; 192 dòng còn lại
+được runner export từ SQLite khi khởi động. Số này là mốc snapshot an toàn,
+không khẳng định là tổng cuối cùng trên hai pod cũ trước khi tắt.
+
+Dùng nguyên source archive của deployment 16/12, weights, ROI v2 và lockfile;
+không tạo lại bundle từ source hiện tại. Torch 2.6.0+cu124, Ultralytics 8.3.253,
+FP32, GPU batch 16; driver tải trước batch 128 có API pacing. Job ID, detector ID
+và identity checkpoint được giữ nguyên. Đã kiểm tra 16 ảnh cũ mỗi shard: hash ảnh
+và cả bốn count đều khớp trên phần cứng mới. Đây là kiểm tra mẫu, không phải
+bảo đảm bitwise cho mọi phép toán trên GPU khác. Worker tiếp tục quét ảnh crawl
+mới và không tự dừng khi tạm hết queue.
+
+Bằng chứng và các checkpoint hash ban đầu nằm trong
+`data/deploy/inference138-runpod-20261217-recovery/recovery-report.json`
+và `worker-{0,1}-verified.json`. Dashboard tại http://127.0.0.1:8791 sử dụng
+các endpoint trong `scripts/inference/runpod_138_ops.py`.
+
+## Driver cấp ảnh GPU v3 — 18/12/2026
+
+Hai shard hiện chạy `incoming/bucket_prefetch_v3.py`, transport batch 128, hai
+thread tải trước và GPU batch 16 FP32. Giữ nguyên checkpoint, model và ROI.
+Xem [đo hiệu năng, kiểm tra tính đúng và rollback](INFERENCE_138_GPU_V3.md).
+Dùng `scripts/inference/gpu_prefetch_ops.py` để vận hành phiên bản này; helper
+rollout v2 từ chối worker v3 đang chạy để tránh tạo owner thứ hai.

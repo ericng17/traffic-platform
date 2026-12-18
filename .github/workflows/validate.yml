@@ -30,7 +30,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with: {version: "0.12.21", python-version: "3.12"}
       - run: uv sync --frozen --extra dev --extra query
-      - run: uv run --frozen --extra dev --extra query pytest -q tests/test_lake.py tests/test_lake_gold.py tests/test_lake_query.py tests/test_collector.py tests/test_acceptance.py tests/test_image_inventory.py tests/test_historical_lake.py
+      - run: uv run --frozen --extra dev --extra query pytest -q tests/test_lake.py tests/test_lake_gold.py tests/test_lake_query.py tests/test_retention_readback.py tests/test_collector.py tests/test_acceptance.py tests/test_image_inventory.py tests/test_historical_lake.py tests/test_forecast_dashboard.py tests/test_live_image_index.py tests/test_live_counts.py
         env:
           RUN_INTEGRATION: "1"
           PLATFORM_TEST_DATABASE_URL: postgresql://traffic:traffic_test_fixture@127.0.0.1:5432/traffic_lake_test

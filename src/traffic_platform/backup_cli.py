@@ -57,15 +57,27 @@ def upload_container(config, bundle=None):
     return json.loads(result)
 
 
-def capture_preflight(config, work):
-    """Conservative capacity estimate before stopping writers; inner checks remain mandatory."""
+def capacity_status(config, work):
+    """Conservative capacity estimate shared by the host monitor and backup preflight."""
     latest = Path(work) / 'latest.json'
     previous_bytes = json.loads(latest.read_text()).get('bytes', 0) if latest.exists() else 0
     required = max(config['min_free_bytes'], previous_bytes * 3 + 512 * 1024**2)
+    capacity = Path(work) / 'capture-capacity.json'
+    if capacity.exists():
+        observed = json.loads(capacity.read_text())
+        # Reserve both the plaintext capture and worst-case ciphertext before pausing writers.
+        required = max(required, observed['source_bytes'] * 2 + observed['files'] * 4096 + 513 * 1024**2)
     free = shutil.disk_usage(work).free
-    print(json.dumps({'backup_stage': 'capture_disk_preflight', 'free_bytes': free,
-                      'required_bytes': required}), flush=True)
-    if free < required:
+    return {'free_bytes': free, 'required_bytes': required, 'sufficient': free >= required,
+            'headroom_bytes': free - required}
+
+
+def capture_preflight(config, work):
+    """Check capacity before stopping writers; inner checks remain mandatory."""
+    status = capacity_status(config, work)
+    print(json.dumps({'backup_stage': 'capture_disk_preflight', 'free_bytes': status['free_bytes'],
+                      'required_bytes': status['required_bytes']}), flush=True)
+    if not status['sufficient']:
         raise ValueError('BACKUP_CAPTURE_PREFLIGHT_DISK_RESERVE_REQUIRED')
 
 
@@ -131,6 +143,10 @@ def run_backup(config):
             source = Path(temporary) / 'snapshot'
             capture = DockerCapture(config).capture(source)
             print(json.dumps({'backup_stage': 'captured_writers_resumed'}), flush=True)
+            captured_files = [path for path in source.rglob('*') if path.is_file()]
+            save_json(work / 'capture-capacity.json', {
+                'source_bytes': sum(path.stat().st_size for path in captured_files),
+                'files': len(captured_files), 'captured_at': capture['captured_at']})
             identifier = uuid.uuid4().hex
             bundle = work / ('sealed-' + identifier)
             descriptor = seal(source, bundle, config['recipients_file'], config['age_binary'],

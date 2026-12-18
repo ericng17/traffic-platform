@@ -1,6 +1,7 @@
 # Vận hành data lake
 
 Kiến trúc production: [ARCHITECTURE.md](ARCHITECTURE.md).
+Cập nhật vận hành 18/12: [backup/disk, retention apply và coverage 95%/90%](LAKE_GAPS_RUNBOOK.md).
 Mã nguồn hỗ trợ Gold `minute_series_v1` bên cạnh Silver legacy `minute_features`.
 Reader mặc định vẫn chọn Silver để chạy shadow và đối soát trước khi cutover.
 Production ngày 2026-12-10 đã chuyển lake reader sang Gold sau khi publish/readback và
@@ -49,12 +50,14 @@ Tạo bucket private một lần bằng HF CLI (`hf buckets create ericng17/traf
 Các lệnh dưới dùng Bash và chạy từ repository:
 
 ```bash
-dc=(docker compose --env-file .env -f infra/compose.yaml -f infra/compose.budget.yaml --profile lake)
+dc=(docker compose --env-file .env -f infra/compose.yaml -f infra/compose.budget.yaml -f infra/compose.retention.yaml --profile lake)
+# Với clone mới chưa có core image, build core trước khi build overlay lake.
+docker compose --env-file .env -f infra/compose.yaml build api
 "${dc[@]}" build lake
 "${dc[@]}" run --rm --no-deps lake lake-status
 "${dc[@]}" run --rm --no-deps lake lake-register-source \
-  --source-id cameras-144 --uri hf://buckets/ericng17/144node_hcm_traffic --kind bucket \
-  --metadata-json '{"expected_camera_count":144,"inventory_complete":false}'
+  --source-id cameras-28 --uri hf://buckets/ericng17/28node_hcm_traffic --kind bucket \
+  --metadata-json '{"expected_camera_count":28,"inventory_complete":false}'
 "${dc[@]}" run --rm --no-deps lake lake-cycle
 ```
 
@@ -299,6 +302,9 @@ không event mới; seal trước khi xóa. Replay/late events vào bucket đã 
 `RETIRED_MINUTE`; sửa lịch sử cần workflow rebuild riêng từ lake. Giữ minute history và forecast
 mới nhất mỗi deployment. Xóa input local chỉ khi có remote verified receipt và hết forecast tham chiếu.
 Remote objects, ảnh nguồn, model và Spark checkpoints không bị retention này xóa.
+Từ 18/12, image retention mới còn readback manifest/objects theo snapshot receipt ngay trước khi
+purge raw/forecast cũ; lỗi remote rollback transaction. Durable image/count index vẫn giữ nguyên.
+Đã bật apply trên VPS sau nghiệm thu; không dùng image lake cũ với apply=1.
 
 Mỗi cycle ghi immutable `catalog/<lane>/<sha256>.json` lên HF, gồm dataset heads và source registry.
 SHA/key nằm trong job summary và local `/data/lake/_managed/latest-catalog.json`.

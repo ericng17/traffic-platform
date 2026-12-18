@@ -2,6 +2,7 @@ import io
 import json
 from dataclasses import replace
 from datetime import datetime, timezone
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -62,6 +63,12 @@ def test_fetch_validates_and_bounds_public_response(monkeypatch):
         validate_jpeg(b'<html>' * 1000, 5 * 1024**2)
     with pytest.raises((ValueError, OSError)):
         validate_jpeg(body[:-200], 5 * 1024**2)
+
+
+def test_official_unavailable_png_is_a_source_error_not_an_observation():
+    body = (Path(__file__).parent / 'fixtures/source-image-unavailable.png').read_bytes()
+    with pytest.raises(ValueError, match='SOURCE_IMAGE_UNAVAILABLE'):
+        validate_jpeg(body, 5 * 1024**2)
 
 
 @pytest.fixture

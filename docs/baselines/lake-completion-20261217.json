@@ -1,0 +1,392 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-16T19:16:09.798955+00:00",
+  "scope": {
+    "camera_count": 28,
+    "capture_interval_seconds": 13,
+    "aggregate_window": "UTC 1 minute",
+    "source_138_separate": true,
+    "gpu_accessed": false
+  },
+  "completion": {
+    "overall": "NOT_COMPLETE_LIVE_GPU_AND_EXTERNAL_GATES_OPEN",
+    "historical_silver_gold": "VERIFIED",
+    "duckdb_hf_cold": "PASS",
+    "dashboard_historical": "PASS",
+    "artifact_preflight": "PASS_CPU_ONLY",
+    "latest_backup": "COMMITTED",
+    "matched_backup_restore_spark_resume": "PASS_20261213_BACKUP",
+    "coverage_acceptance": "NOT_EVALUATED",
+    "infrastructure_soak": "COLLECTING",
+    "live_counts_and_forecast": "WAITING_FOR_GPU",
+    "hot_retention_apply": false
+  },
+  "production_snapshot": {
+    "images": {
+      "images": 446163,
+      "bronze_published": 445328,
+      "latest_image": "2026-12-16 19:15:58.999074+00:00"
+    },
+    "counts_live": 0,
+    "crawler": {
+      "pending": {
+        "images": 41,
+        "bytes": 1619228,
+        "oldest_slot": 1797448549
+      },
+      "states": [
+        {
+          "state": "accepted",
+          "images": 6778
+        },
+        {
+          "state": "captured",
+          "images": 41
+        },
+        {
+          "state": "fetch_error",
+          "images": 258
+        },
+        {
+          "state": "missed",
+          "images": 43
+        },
+        {
+          "state": "unchanged",
+          "images": 104
+        }
+      ],
+      "stale": false,
+      "schedule_age_seconds": 11.369827032089233
+    },
+    "disk_free_bytes": 3285417984,
+    "backup_capacity_required_bytes": 2995010706,
+    "monitor_alerts": []
+  },
+  "coverage": {
+    "window": [
+      "2026-12-15T14:40:33+00:00",
+      "2026-12-16T14:40:33+00:00"
+    ],
+    "totals": {
+      "expected_slots": 186088,
+      "recorded_slots": 181356,
+      "unrecorded_slots": 4732,
+      "captured_images": 170565,
+      "accepted_images": 170552,
+      "unchanged_slots": 1723
+    },
+    "capture_coverage": 0.916582477107605,
+    "latency": {
+      "slot_to_upload_seconds": {
+        "samples": 170552,
+        "p50": 27.012,
+        "p95": 35.827,
+        "p99": 80.692,
+        "max": 454.0950593948364
+      },
+      "slot_to_ack_seconds": {
+        "samples": 170552,
+        "p50": 28.431,
+        "p95": 37.643,
+        "p99": 88.837,
+        "max": 455.7620208263397
+      }
+    },
+    "unavailable_camera": "58747923b807da0011e33cf5",
+    "acceptance": {
+      "state": "NOT_EVALUATED",
+      "min_capture_coverage": null,
+      "note": "24h observations alone do not prove SLO, restart or GPU acceptance"
+    }
+  },
+  "query": {
+    "passed": true,
+    "cache": "fresh",
+    "anonymous_hf_read": true,
+    "catalog_source": "COMMITTED snapshot heads/file lists exported read-only from VPS PostgreSQL",
+    "scope": "28-camera frozen history; DuckDB query, not live inference",
+    "results": [
+      {
+        "dataset": "counts",
+        "commit_id": "f7f79a1374c3eb01d81d37b088958e780100b962b9321772e5023d7c959cb4b9",
+        "bucket_uri": "hf://buckets/ericng17/traffic-lake-28-public",
+        "lane": "backfill",
+        "files": 69,
+        "scan_bytes": 384208322,
+        "columns": [
+          "count_star()",
+          "count(DISTINCT camera_id)",
+          "count_star() FILTER (WHERE (status = 'error'))"
+        ],
+        "rows": [
+          [
+            2544857,
+            28,
+            1
+          ]
+        ]
+      },
+      {
+        "dataset": "minute_series_v1",
+        "commit_id": "8e0c383763bbd2546306a104fa32c25c6b8e250261e0d0d38ccb92434ee31269",
+        "bucket_uri": "hf://buckets/ericng17/traffic-lake-28-public",
+        "lane": "backfill",
+        "files": 29,
+        "scan_bytes": 3627593,
+        "columns": [
+          "count_star()",
+          "count(DISTINCT camera_id)",
+          "count_star() FILTER (WHERE eligible)"
+        ],
+        "rows": [
+          [
+            729716,
+            28,
+            695359
+          ]
+        ]
+      }
+    ]
+  },
+  "models": [
+    {
+      "artifacts_ready": true,
+      "camera_count": 28,
+      "class_order": [
+        "2-wheel vehicles",
+        "bus",
+        "car",
+        "truck"
+      ],
+      "detector_id": "yolov8-counting-097a040c-roi63e87011-v1",
+      "kind": "stgcn",
+      "live_inference_verified": false,
+      "model_id": "817fa31423302add117bd407d6160a600b69387c83f24ba86b1cb72d478e9b72",
+      "node_order_verified": true,
+      "note": "Artifact verification does not establish counting-policy parity or a live forecast.",
+      "roi_sha256": "63e87011b7c098151c7799f91ac67dfaeadb9ece7035550848345d17fdd7b5e9",
+      "runtime_detector_binding": "WAITING_FOR_GPU_RUNTIME",
+      "scaler_graph_bootstrap_verified": true,
+      "weights_sha256": "097a040cb0a61f0d5e6836a890640b63c15b833b43d756261b5a6ad7745c4412"
+    },
+    {
+      "artifacts_ready": true,
+      "camera_count": 28,
+      "class_order": [
+        "2-wheel vehicles",
+        "bus",
+        "car",
+        "truck"
+      ],
+      "detector_id": "yolov8-counting-097a040c-roi63e87011-v1",
+      "kind": "dcrnn",
+      "live_inference_verified": false,
+      "model_id": "4b43a91f7f0623f626ec9b3ac6bd418bb7222109b26b8134e0c6d7df3da3dfe5",
+      "node_order_verified": true,
+      "note": "Artifact verification does not establish counting-policy parity or a live forecast.",
+      "roi_sha256": "63e87011b7c098151c7799f91ac67dfaeadb9ece7035550848345d17fdd7b5e9",
+      "runtime_detector_binding": "WAITING_FOR_GPU_RUNTIME",
+      "scaler_graph_bootstrap_verified": true,
+      "weights_sha256": "097a040cb0a61f0d5e6836a890640b63c15b833b43d756261b5a6ad7745c4412"
+    },
+    {
+      "artifacts_ready": true,
+      "camera_count": 28,
+      "class_order": [
+        "2-wheel vehicles",
+        "bus",
+        "car",
+        "truck"
+      ],
+      "detector_id": "yolov8-counting-097a040c-roi63e87011-v1",
+      "kind": "graphwavenet",
+      "live_inference_verified": false,
+      "model_id": "9875f18a9f6853d669aa84858ff40154d9c7d460817779163db4e00be382c157",
+      "node_order_verified": true,
+      "note": "Artifact verification does not establish counting-policy parity or a live forecast.",
+      "roi_sha256": "63e87011b7c098151c7799f91ac67dfaeadb9ece7035550848345d17fdd7b5e9",
+      "runtime_detector_binding": "WAITING_FOR_GPU_RUNTIME",
+      "scaler_graph_bootstrap_verified": true,
+      "weights_sha256": "097a040cb0a61f0d5e6836a890640b63c15b833b43d756261b5a6ad7745c4412"
+    }
+  ],
+  "dashboard": {
+    "path": "/dashboard",
+    "bind": "127.0.0.1:28000",
+    "auth": "platform API_TOKEN; browser memory only",
+    "forecast_origin": "2026-11-30T04:51:00Z",
+    "production_models": [
+      "stgcn",
+      "dcrnn"
+    ],
+    "history_source": "hot PostgreSQL minute_features; no missing-value zero fill",
+    "browser": {
+      "passed": true,
+      "scope": "Real VPS historical forecasts; not live GPU inference",
+      "desktop": {
+        "cameras": 28,
+        "models": 2,
+        "notice": "Dữ liệu cũ: dự báo dùng mốc 11:51 30/11/26, cách hiện tại 16,4 ngày. Hãy đọc các điểm dự báo theo đúng thời gian trên biểu đồ.",
+        "quality": "1/120",
+        "table_rows": 180,
+        "overflow": false
+      },
+      "mobile": {
+        "overflow": false,
+        "label": "DỰ BÁO +30 PHÚT",
+        "camera": 1,
+        "svg": true,
+        "chart_viewbox_width": 320
+      },
+      "unauthenticated_status": 401,
+      "logout": {
+        "login_visible": true,
+        "chart_empty": true,
+        "token_cleared": true,
+        "table_empty": true
+      },
+      "runtime_errors": 0
+    }
+  },
+  "backup": {
+    "receipt": {
+      "backup_id": "97fd18cd422442548a73164a4f2560f4",
+      "bucket_uri": "hf://buckets/ericng17/traffic-platform-backups",
+      "bytes": 667530483,
+      "ciphertext_sha256": "ee95ec94da538934631bc74439be77c650a86628ae1d21720ccf754c3259e8f1",
+      "descriptor_key": "operational/v1/97fd18cd422442548a73164a4f2560f4/5dc6fbb4e3c6df5132c861488c865e08551c0abbb7c3fb55485cad44f42cef15.json",
+      "descriptor_sha256": "5dc6fbb4e3c6df5132c861488c865e08551c0abbb7c3fb55485cad44f42cef15",
+      "schema_version": 1,
+      "state": "COMMITTED"
+    },
+    "capture": {
+      "backup_id": "97fd18cd422442548a73164a4f2560f4",
+      "captured_at": "2026-12-16T19:06:14.215569+00:00",
+      "state": "SEALED"
+    },
+    "local_policy": {
+      "keep_local_committed": 1,
+      "remote_pruning_enabled": false
+    },
+    "remote_delete_enabled": false,
+    "restore_drill_backup_id": "77104a3962ed462a9df1181edd9c731d",
+    "latest_backup_full_restore_drill": false
+  },
+  "soak": {
+    "state": "COLLECTING",
+    "scope": "sampled infrastructure soak; not GPU E2E or camera coverage SLO",
+    "samples": 53,
+    "duration_seconds": 15313.759413480759,
+    "critical_samples": 3,
+    "max_sample_gap_seconds": 312.6983664035797,
+    "malformed_records": 0,
+    "inference_gate": "WAITING_FOR_GPU"
+  },
+  "verification": {
+    "checked_at": "2026-12-16T19:05:57.473839+00:00",
+    "tests": 98,
+    "failures": 0,
+    "gpu_used": false,
+    "node_syntax": "PASS",
+    "bash_syntax": "PASS",
+    "ruff_scoped": "PASS",
+    "ruff_repository": "FAIL_PREEXISTING_138_SCRIPTS",
+    "preexisting_lint_errors": 53,
+    "excluded_from_scoped_lint": [
+      "scripts/inference/*"
+    ],
+    "note": "No edits to the separate 138-camera inference scripts or either GPU."
+  },
+  "deployment": {
+    "directory": "/opt/traffic-platform",
+    "api_image": "traffic-platform-api:dashboard-20261216",
+    "dispatch_image": "traffic-platform-dispatch:stable-producer-20261216",
+    "kafka_heap_max_bytes": 536870912,
+    "kafka_cgroup_bytes": 1073741824,
+    "cohort_host_config_preserved": true,
+    "deployed_source_sha256": {
+      "infra/compose.yaml": "816a542d8f1e11c72afab1e2fa5675a88e029e452948e794558ab82d3d2eff46",
+      "infra/compose.budget.yaml": "0bc37acdac3c71c693dfe161e3f63926d94378e42ef3ae444831b9799c237762",
+      "infra/compose.operations.yaml": "9f7b31973ae18c51bbbed252a87f737a393483d8cffbd92ed62b7a902f243fe8",
+      "infra/compose.dashboard.yaml": "03ff268c83ed43c99fbe1cd196f8048627672824df81c25522fc5bb0e2d1bbbf",
+      "config/backup-hf.json": "716baa517a7de9312e4e27c4eb15b1baf94d4e3b5c4c8e6dc7d2f30b23a71b1c",
+      "src/traffic_platform/backup_cli.py": "f0191080614eaab09121b01cb7dd32c6b94460b8279ece7c08052b8c858da91c",
+      "src/traffic_platform/backup_capture.py": "656e74bc7e108b8c02b26b9e57d8f40a233749f717ab78edf8c1a8b224c845f3",
+      "src/traffic_platform/bus.py": "67e36c3b82ee5ec9ef4bce44d019fbee735c7e9bd414c8c6c35499ddc9852cdc",
+      "scripts/kafka_health.sh": "ea78b4fe018d0bb8316c34000ab3a55d9f33d65a0d2d34150e9b23b8af1dd1ca",
+      "scripts/ops/lake_monitor.py": "cf0a3fbab9356904f59bcd7a7e87384fa8f778f7b1ebf9e1be3964b30bd66c10"
+    },
+    "api_image_sources": {
+      "forecast_dashboard.py": "1497f72ba354d27d2742b9a3560ef521c4006785b8333f1e43fa16cf5f264232",
+      "forecast_web/app.js": "6bbdd231f991d16a9ed7a3cf7e81d6e8615892b9b8d3e866a7c26967cc787406",
+      "forecast_web/style.css": "8afa7a0d62b397ddc02648c75a6c28433a3fc5d7516ef6fec94e1c87fcc77960",
+      "forecast_web/index.html": "44c8e54ff2b5002130e3054d78fbe644658003e85eeea94ce1eb4d451b6aa13d"
+    },
+    "git_commit_created": false,
+    "git_push": false
+  },
+  "remaining": [
+    "Provide a dedicated GPU for the 28-camera pipeline; do not change either 138-camera GPU.",
+    "Verify real image counts, live Silver/Gold, detector/bundle compatibility and current-minute forecasts.",
+    "Resolve unavailable camera and agree a camera coverage SLO.",
+    "Collect a clean contiguous 24-hour infrastructure soak.",
+    "Maintain backup capacity headroom; expand storage or qualify retention before enabling hot-data deletion.",
+    "Repeat full restore drills periodically, including a recent backup."
+  ],
+  "evidence": {
+    "data/validation/lake-completion-20261216/coverage-24h.json": {
+      "sha256": "ecaf3502ad4a0e2344129935eb3c5c80650f10c9d07b10b9dea31e9ec8695213"
+    },
+    "data/validation/lake-completion-20261216/quarantine-repair.json": {
+      "sha256": "5e6d3966e3ccb20c22fb69c173d61b7ecaf9b6b0692adf72e4540a659c01ea2b"
+    },
+    "data/validation/lake-completion-20261216/dashboard-browser.json": {
+      "sha256": "4ea89b1570b03e6e3ca30e69e10b010bb270dd5b1858e6590ebd20d227e5a1d1"
+    },
+    "data/validation/lake-completion-20261216/dashboard-desktop.png": {
+      "sha256": "7d73a6b4f8d69de73ba64b2e3b563a3cf23f6f372f67938a2e658adcc76f2ad0"
+    },
+    "data/validation/lake-completion-20261216/dashboard-mobile.png": {
+      "sha256": "bfbbd8b2d7ef9f56b6727aaac682bd01b948dc691f845e682e8ae02f1b25af00"
+    },
+    "data/validation/lake-completion-20261216/spark-restore-drill.json": {
+      "sha256": "1dc5c9081daef4ec762363a92e94580d3e68a302acd6b139526c3b43897a96dd"
+    },
+    "data/validation/lake-completion-20261216/query-catalog.json": {
+      "sha256": "f3ef92fba2f31c575b05750649c4d178ed2a4ff332a5ceef6d070ae30d7ae3b6"
+    },
+    "data/validation/lake-completion-20261216/duckdb-hf-cold.json": {
+      "sha256": "decf8012258d8855aae9824fba19b1bb4841f9f21cf65bea563e25fe152b80bc"
+    },
+    "data/validation/lake-completion-20261216/stgcn-readiness.json": {
+      "sha256": "e5b92af2e39dcbde862224d48b4890ba396350fcb49608e827c7ed5d47c43a24"
+    },
+    "data/validation/lake-completion-20261216/dcrnn-readiness.json": {
+      "sha256": "14c6bc3ac5c319b5104cffb8098347d58ebf109b5d46b374505a61486a57635c"
+    },
+    "data/validation/lake-completion-20261216/graphwavenet-readiness.json": {
+      "sha256": "33459559a44827de9553b614fd52ea6c140c19caf7d592e3b795a37caf36f1fe"
+    },
+    "data/validation/lake-completion-20261216/tests-final.xml": {
+      "sha256": "83892e5a797de6a64cc64dac455b37fadf454fd8fbee96c5d3e0bd5953bb7794"
+    },
+    "data/validation/lake-completion-20261216/lint-scoped.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "data/validation/lake-completion-20261216/verification-scope.json": {
+      "sha256": "0c1d4930d6fd6c327cbab9fc96fcc9792ba7f8c131617b3c70d0303d6ea57483"
+    },
+    "data/validation/lake-completion-20261216/cache-policy.json": {
+      "sha256": "3ab3925e18714713ff36e2f8470ce191df3a88d833d6b1644b336835ecb01023"
+    },
+    "data/validation/lake-completion-20261216/vps-postflight.json": {
+      "sha256": "a2a3c783e36740923d113e5d0ac4509f4a704f70cdbe33d539bd9d13f7adbb27"
+    }
+  },
+  "source_manifest": {
+    "path": "data/validation/lake-completion-20261216/release-manifest.json",
+    "sha256": "3afa2d35e35013a297144c0d12dc131ecc2ea284a4b8d8a8a06ddc1d18827e9b",
+    "note": "Working-tree source hashes; excludes this baseline to avoid a circular digest."
+  }
+}

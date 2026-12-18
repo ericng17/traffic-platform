@@ -1,0 +1,8 @@
+services:
+  lake:
+    image: traffic-platform-lake:retention-20261218
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.retention
+    environment:
+      LAKE_RETENTION_APPLY: ${LAKE_RETENTION_APPLY:-0}
