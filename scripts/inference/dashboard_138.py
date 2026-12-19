@@ -96,15 +96,26 @@ def backup_status(workers, verification, now=None):
         statuses[index] = {'active': active, 'phase': status.get('phase', 'not_configured'),
                            'files_verified': status.get('files_verified'),
                            'files_total': status.get('files_total'), 'error': status.get('error'),
+                           'interval_seconds': supervisor.get('interval_seconds'),
                            'next_run_at': supervisor.get('next_run_at'), 'failed': failed}
         report = backup.get('last_success') or {}
+        dataset_receipt = (report.get('repository') == 'ericng17/traffic-yolov8-138cam-inference'
+                           and report.get('private') is True
+                           and isinstance(report.get('snapshot_commit'), str)
+                           and len(report['snapshot_commit']) == 40
+                           and all(c in '0123456789abcdef' for c in report['snapshot_commit']))
+        encrypted_receipt = (report.get('storage_mode') == 'encrypted_bucket'
+                             and report.get('bucket_uri') == 'hf://buckets/ericng17/traffic-platform-backups'
+                             and report.get('state') == 'COMMITTED' and report.get('encrypted') is True
+                             and report.get('encryption') == 'age'
+                             and isinstance(report.get('descriptor_sha256'), str)
+                             and len(report['descriptor_sha256']) == 64
+                             and isinstance(report.get('descriptor_key'), str)
+                             and report['descriptor_key'].startswith(f'inference138/v1/shard-{index:02d}/'))
         valid = (report.get('passed') is True and report.get('mode') == 'direct_gpu_to_hf'
                  and report.get('shard') == index
-                 and report.get('repository') == 'ericng17/traffic-yolov8-138cam-inference'
-                 and report.get('private') is True
                  and isinstance(report.get('committed_rows'), int) and report['committed_rows'] > 0
-                 and isinstance(report.get('snapshot_commit'), str) and len(report['snapshot_commit']) == 40
-                 and all(c in '0123456789abcdef' for c in report['snapshot_commit']))
+                 and (dataset_receipt or encrypted_receipt))
         if not valid:
             report = ({'passed': True, 'committed_rows': verified_shards[index]['rows'],
                        'verified_at': verification.get('finished_at'),
@@ -126,8 +137,9 @@ def backup_status(workers, verification, now=None):
         label = 'Chưa xác nhận backup GPU → HF đang chạy'
     controller = {'process_running': active == 2, 'healthy': healthy, 'mode': 'direct_gpu_to_hf',
                   'label': label, 'shards': statuses,
-                  'note': 'Snapshot và readback chạy trên từng GPU; không mirror counts/checkpoint qua máy cá nhân. '
-                          'Nghỉ 10 phút sau mỗi cycle thành công; thời gian upload/verify cộng thêm.'}
+                  'note': 'Backup mã hóa age vào Bucket HF public, snapshot/readback trên từng GPU; '
+                          'khóa giải mã giữ ngoài GPU và không mirror counts/checkpoint qua máy cá nhân. '
+                          'Chu kỳ theo lịch từng shard; không chạy chồng và retry snapshot đang dở khi lỗi.'}
     return controller, reports
 
 

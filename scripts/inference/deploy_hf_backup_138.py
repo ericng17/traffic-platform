@@ -25,7 +25,10 @@ root.mkdir(parents=True,exist_ok=True,mode=0o700);root.chmod(0o700)
 active=subprocess.run(['tmux','has-session','-t',session],capture_output=True).returncode==0
 source=base64.b64decode(payload['script'])
 if hashlib.sha256(source).hexdigest()!=payload['sha256']:raise ValueError('BACKUP_PACKAGE_CHECKSUM')
-if active and (not helper.is_file() or hashlib.sha256(helper.read_bytes()).hexdigest()!=payload['sha256']):
+config_path=root/f'shard-{index:02d}.json'
+try:old_config=json.loads(config_path.read_text())
+except (OSError,ValueError):old_config=None
+if active and (not helper.is_file() or hashlib.sha256(helper.read_bytes()).hexdigest()!=payload['sha256'] or old_config!=config):
  state=Path('/workspace/traffic-138-results/.hf-backup')/f'shard-{index:02d}'
  supervisor=json.loads((state/'supervisor.json').read_text());pid=int(supervisor['pid'])
  command=Path(f'/proc/{pid}/cmdline').read_bytes()
@@ -63,11 +66,14 @@ print(json.dumps({'shard':index,'backup_session':session,'started':not active,'s
 '''
 
 STATUS = r'''
-import json,os,subprocess,time,sqlite3
+import json,os,subprocess,time,sqlite3,shutil
 from pathlib import Path
 index=SHARD
 state=Path('/workspace/traffic-138-results/.hf-backup')/f'shard-{index:02d}'
 result={'shard':index,'checked_at':time.time()}
+result['free_disk_bytes']=shutil.disk_usage(state.parent.parent).free
+result['backup_stage_exists']=(state/'stage').exists()
+result['sealed_payload_exists']=(state/'sealed').exists()
 for name in ['supervisor','status','last-success']:
  p=state/(name+'.json')
  try:result[name]=json.loads(p.read_text())
@@ -124,7 +130,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=['deploy', 'status'])
     parser.add_argument('--shard', type=int, choices=[0, 1])
-    parser.add_argument('--interval-seconds', type=int, default=600)
+    parser.add_argument('--interval-seconds', type=int, default=3600)
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     indices = [args.shard] if args.shard is not None else [0, 1]

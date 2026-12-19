@@ -7,6 +7,7 @@ import sys
 import threading
 import time
 from dataclasses import replace
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -381,3 +382,117 @@ def test_upload_adapter_uses_supported_hf_folder_arguments(job):
     hub.api = SimpleNamespace(upload_folder=upload_folder)
     assert hub.upload(config.state, ['counts/file.parquet'], config.prefix, 2) == 'a' * 40
     assert calls[0][0] == config.repository
+
+
+@pytest.fixture
+def encrypted_job(job, tmp_path):
+    from traffic_platform import backup_bundle
+    config, db = job
+    age = Path(__file__).resolve().parents[1] / '.tools/age-v1.4.0/age/age'
+    if not age.exists():
+        pytest.skip('Pinned age executable required for actual encrypted restore tests')
+    keys = backup_bundle.keygen(tmp_path / 'operator-only-key', str(age.with_name('age-keygen')))
+    config = replace(config, destination='encrypted_bucket', age_binary=age,
+                     recipients_file=Path(keys['recipients_file']))
+    return config, db, keys
+
+
+class BucketAPI:
+    def __init__(self):
+        self.objects = {}
+        self.corrupt_readback_once = False
+        self.lose_upload_response = False
+
+    def whoami(self):
+        return {'name': 'ericng17'}
+
+    def bucket_info(self, bucket):
+        return SimpleNamespace(private=False)
+
+    def get_bucket_paths_info(self, bucket, paths):
+        return [SimpleNamespace(path=name, size=len(self.objects[name]))
+                for name in paths if name in self.objects]
+
+    def batch_bucket_files(self, bucket, *, add):
+        for path, key in add:
+            self.objects[key] = path.read_bytes()
+        if self.lose_upload_response:
+            self.lose_upload_response = False
+            raise ConnectionError('Response lost after remote accepted the object')
+
+    def download_bucket_files(self, bucket, files, *, raise_on_missing_files):
+        for descriptor, target in files:
+            raw = self.objects[descriptor.path]
+            if self.corrupt_readback_once and descriptor.path.endswith('.age'):
+                self.corrupt_readback_once = False
+                raw = raw[:-1] + bytes([raw[-1] ^ 1])
+            Path(target).write_bytes(raw)
+
+
+def bucket_hub(config, api=None):
+    hub = backup.BucketHub.__new__(backup.BucketHub)
+    hub.config, hub.api = config, api or BucketAPI()
+    hub.uri = config.backup_bucket_uri
+    hub.bucket = hub.uri.removeprefix('hf://buckets/')
+    hub.observer = lambda *_: None
+    return hub
+
+
+def test_encrypted_public_bucket_backup_restores_real_sqlite_and_all_count_parts(encrypted_job, tmp_path):
+    from traffic_platform import backup_bundle
+    config, db, keys = encrypted_job
+    hub = bucket_hub(config)
+    receipt = run(config, hub)
+    assert receipt['passed'] and receipt['encrypted'] and receipt['private'] is False
+    assert receipt['storage_mode'] == 'encrypted_bucket' and receipt['committed_rows'] == 2
+    assert receipt['encrypted_readback_objects'] == 3
+    assert not (config.state / 'stage').exists() and not (config.state / 'sealed').exists()
+    assert all('/counts/' not in name and not name.endswith('.sqlite') for name in hub.api.objects)
+    backup_bundle.fetch(hub, receipt, tmp_path / 'restore-download')
+    backup_bundle.extract(tmp_path / 'restore-download', tmp_path / 'restored',
+                          keys['identity_file'], age=str(config.age_binary))
+    with sqlite3.connect(tmp_path / 'restored/checkpoint.sqlite') as restored:
+        assert backup.selected(restored) == backup.selected(db)
+        assert restored.execute("SELECT count(*) FROM images WHERE status='pending'").fetchone()[0] == 1
+    for part in backup.selected(db):
+        assert backup.sha(tmp_path / 'restored' / part['path']) == part['sha256']
+    assert set(json.loads(hub.api.objects[receipt['receipt_key']])) == backup.PUBLIC_HEAD_FIELDS
+
+
+def test_bad_ciphertext_readback_keeps_sealed_payload_and_does_not_publish_head(encrypted_job):
+    config, _, _ = encrypted_job
+    hub = bucket_hub(config)
+    hub.api.corrupt_readback_once = True
+    with pytest.raises(ValueError, match='ENCRYPTED_BACKUP_READBACK_CHECKSUM_MISMATCH'):
+        run(config, hub)
+    descriptor = backup.read(config.state / 'sealed/descriptor.json')
+    assert not any(key.endswith('/latest.json') for key in hub.api.objects)
+    assert not (config.state / 'last-success.json').exists()
+    result = run(config, hub)
+    assert result['ciphertext_sha256'] == descriptor['sha256'] and result['passed']
+
+
+def test_lost_bucket_upload_response_retries_same_ciphertext(encrypted_job):
+    config, _, _ = encrypted_job
+    hub = bucket_hub(config)
+    hub.api.lose_upload_response = True
+    with pytest.raises(ConnectionError):
+        run(config, hub)
+    descriptor = backup.read(config.state / 'sealed/descriptor.json')
+    receipt = run(config, hub)
+    assert receipt['ciphertext_sha256'] == descriptor['sha256']
+    assert len([key for key in hub.api.objects if key.endswith('.age')]) == 1
+
+
+def test_public_bucket_adapter_rejects_plaintext_and_unexpected_head_fields(encrypted_job):
+    config, _, _ = encrypted_job
+    config.state.mkdir(parents=True)
+    hub = bucket_hub(config)
+    plaintext = config.state / 'plain.txt'
+    plaintext.write_text('plaintext source')
+    with pytest.raises(ValueError, match='ONLY_AGE_CIPHERTEXT_ALLOWED'):
+        hub.put_verified('inference138/file.age', plaintext, backup.sha(plaintext))
+    backup.save(plaintext, {'token': 'never upload', 'camera_rows': []})
+    with pytest.raises(ValueError, match='UNSAFE_PUBLIC_BACKUP_HEAD_FIELDS'):
+        hub.put_head(plaintext)
+    assert not hub.api.objects

@@ -308,6 +308,8 @@ class BucketHub(Hub):
 
     def _readback(self, key, source, checksum):
         self.observer('verifying_encrypted_payload')
+        require(shutil.disk_usage(self.config.state).free >= Path(source).stat().st_size
+                + self.config.reserve_bytes, 'ENCRYPTED_READBACK_DISK_HEADROOM')
         path = self.config.state / 'bucket-readback' / 'object'
         self.verified_download(key, path, checksum, Path(source).stat().st_size)
         require(path.stat().st_size == Path(source).stat().st_size, 'ENCRYPTED_BACKUP_READBACK_SIZE_MISMATCH')
@@ -714,7 +716,9 @@ def watch(config, config_path):
             status.update(last_exit_code=code, child_pid=None, timed_out=timed_out)
             if code == 0 and not timed_out:
                 failures = 0
-                next_run = time.time() + config.interval_seconds
+                # Cadence is measured between cycle starts, with no overlapping
+                # subprocesses. A slow/retried cycle never spawns a second owner.
+                next_run = time.time() + max(0, config.interval_seconds - (time.monotonic() - started))
             else:
                 failures += 1
                 next_run = time.time() + min(300, 15 * 2**min(failures, 5))

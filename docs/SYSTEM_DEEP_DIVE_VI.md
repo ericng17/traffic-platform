@@ -1036,7 +1036,7 @@ Controller backup 138 cũ tải snapshot qua máy cá nhân rồi upload/readbac
 
 Ngày 18/12 đã đối soát 3.302.656 counts, 5.284 file dữ liệu/checkpoint trên HF; archive thêm 511 file phụ/staging còn lại, readback và kiểm nội dung trước khi xóa mirror/staging. Tổng thu hồi khoảng 88 GiB. Bằng chứng ở [báo cáo offload](../data/validation/inference138-cloud-clean-20261218/REPORT.md).
 
-Hiện dashboard 138 đã được bật lại **riêng** và chỉ giữ trạng thái trong RAM. Mirror backup local vẫn tắt. Backup tự động GPU → HF cho các kết quả tiếp theo chưa được thiết lập trong lần offload đó; đây là gap thật, không nên che bằng một receipt cũ.
+Dashboard 138 chỉ lấy metadata trạng thái; mirror backup local vẫn tắt. Ngày 19/12 đã triển khai backup trực tiếp từ từng GPU lên HF Bucket public, mã hóa age, chu kỳ mỗi giờ. Hai shard đã có snapshot COMMITTED và readback checksum thành công; inference không bị restart. Receipt ghi riêng thời điểm chụp nguồn và thời điểm verify, vì kết quả sinh sau cutoff cần chờ lượt tiếp theo. Xem [runbook backup 138](INFERENCE_138_BACKUP.md) và [bằng chứng nghiệm thu](../data/validation/hf-direct-backup-20261219/REPORT.md).
 
 ### 21.2. Tắt pod có mất dữ liệu không?
 
@@ -1173,6 +1173,7 @@ Nguồn: [crawler_audit.py](/home/eric/personal/traffic-platform/src/traffic_pla
 | Infra 28 | Disk 50 GiB, backup mới COMMITTED, retention đã bật | Mọi backup đã full restore; soak sau sửa đã PASS |
 | Inference 138 | Hai worker tiếp tục tăng counts, RTX 2000 Ada; dashboard đã phục hồi | Đã nối tự động vào lake live 28 |
 | HF snapshot 138 | 3.302.656 counts của mirror local đã verify/offload | Mọi kết quả mới trên GPU đều đã có backup xác minh |
+| Backup tự động 138, cập nhật 19/12 | Hai supervisor mỗi giờ; snapshot mã hóa trực tiếp GPU → HF Bucket đã COMMITTED/readback | Counts sinh sau cutoff đã được backup; đã diễn tập restore toàn bộ pod production |
 | Máy cá nhân | Mirror/staging đã xóa sau kiểm chứng, thu hồi khoảng 88 GiB | Xóa được mọi file của mọi pipeline khác mà không audit |
 
 Đọc [DATA_LAKE_PROGRESS.md](DATA_LAKE_PROGRESS.md) trước các runbook cũ nếu muốn biết trạng thái 28 gần nhất được ghi nhận. `DATA_LAKE_DESIGN.md` có các đoạn là kế hoạch lúc viết; không lấy mọi câu “sẽ/ban đầu” trong đó làm kết luận deployment hiện tại.

@@ -2,8 +2,10 @@
 
 Trạng thái 2026-12-16: **đã kiểm CUDA/YOLO trên ảnh thật của đủ 138 camera**, chia
 69 camera/GPU. A4500 và A4000 dùng cùng detector ID, YOLOv8 fine-tuned và ROI v2.
-Trạng thái worker xem http://127.0.0.1:8791. Bằng chứng snapshot HF đã kiểm
-chứng xem `data/validation/inference138-cloud-clean-20261218/REPORT.md`.
+Trạng thái worker xem http://127.0.0.1:8791. Từ 19/12/2026 có
+[backup trực tiếp GPU → HF mã hóa age, mỗi giờ](INFERENCE_138_BACKUP.md).
+Snapshot offload local cũ có bằng chứng tại
+`data/validation/inference138-cloud-clean-20261218/REPORT.md`.
 ROI v2 được người dùng chấp nhận qua tin nhắn “oke lấy roi đó cũng được”. Bản
 approved riêng nằm ở `config/cameras/roi-138.approved.json`; cấu hình 28 camera
 và các bản nháp/trang duyệt cũ giữ nguyên.
@@ -147,8 +149,11 @@ cá nhân rồi upload HF. Readback cache và staging bị tích tụ khi backup
 gây đầy đĩa. `traffic138-backup.service` hiện đã stop/disable. Không khởi động
 lại cơ chế mirror này trên máy cá nhân. Dashboard đã bật lại riêng, chỉ đọc
 trạng thái GPU và giữ số liệu trong bộ nhớ; không tạo lại thư mục mirror.
-Luồng tự động GPU → HF cho kết quả tiếp theo chưa được thiết lập trong lần
-offload này; inference trên GPU tiếp tục độc lập.
+Lần offload đó chưa thiết lập backup trực tiếp. Từ 19/12 đã triển khai hai
+supervisor riêng trên GPU, mã hóa age và upload/readback vào Bucket public
+`traffic-platform-backups`, namespace `inference138/v1/`, chu kỳ một giờ.
+Xem [runbook backup mới](INFERENCE_138_BACKUP.md). Private Dataset đã hết quota;
+không suy rằng Dataset cũ chứa mọi kết quả mới của backup Bucket.
 
 Tiến độ dọn và bằng chứng offload:
 [REPORT.md](../data/validation/inference138-cloud-clean-20261218/REPORT.md).
@@ -188,8 +193,9 @@ tách khỏi dashboard chiến dịch cũ tại 8790. Không cần nhập token 
 Backend lấy snapshot SQLite read-only và trạng thái GPU qua SSH mỗi 30 giây;
 UI cập nhật mỗi 10 giây. Có số ảnh ok/error/pending, tốc độ thực đo theo cửa sổ
 tối đa 5 phút, VRAM, disk, thời điểm quét nguồn và từng camera. Phần HF hiển
-thị snapshot đã xác minh từ biên bản offload, cùng số counts mới hơn chưa có
-backup kiểm chứng. UI ghi rõ backup tự động GPU → HF chưa được thiết lập.
+thị receipt trực tiếp của từng pod, cutoff dữ liệu, thời gian verification,
+chu kỳ/lượt tiếp, phase và phần counts mới chưa có backup kiểm chứng. Khi chưa
+có receipt mới hợp lệ, UI giữ snapshot offload đã xác minh làm fallback.
 Mất kết nối được hiển thị riêng, không suy ra worker đã dừng. Queue bị giới hạn
 100.000 ảnh/GPU nên không hiển thị phần trăm hoặc ETA giả cho toàn bucket.
 
@@ -200,8 +206,9 @@ journalctl --user -u traffic138-backup.service -n 30
 
 `traffic138-dashboard.service` được enable; `traffic138-backup.service` vẫn
 disable. Dashboard giữ trạng thái trong RAM và không ghi snapshot, checkpoint
-hay counts vào `data/inference/138cam-v2/`. Biên bản HF được đọc từ thư mục
-validation. Worker GPU chạy độc lập, không bị restart khi khôi phục dashboard.
+hay counts vào `data/inference/138cam-v2/`. Biên bản cũ chỉ dùng làm fallback;
+receipt mới đọc từ GPU. Worker GPU chạy độc lập, không bị restart khi bật backup
+hoặc khôi phục dashboard.
 
 
 ## Tối ưu transport 2026-12-17

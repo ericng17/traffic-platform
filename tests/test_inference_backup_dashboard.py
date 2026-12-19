@@ -82,3 +82,30 @@ def test_no_connections_never_claims_backups_are_running(dashboard, verification
     status, reports = dashboard.backup_status([], verification, now=1000)
     assert not status['healthy'] and not status['process_running']
     assert len(reports) == 2
+
+
+def test_hourly_encrypted_bucket_receipts_are_recognized(dashboard, verification):
+    workers = [worker(0), worker(1)]
+    for index, w in enumerate(workers):
+        w['backup']['supervisor']['interval_seconds'] = 3600
+        w['backup']['last_success'] = {
+            'passed': True, 'private': False, 'mode': 'direct_gpu_to_hf', 'shard': index,
+            'storage_mode': 'encrypted_bucket', 'bucket_uri': 'hf://buckets/ericng17/traffic-platform-backups',
+            'encrypted': True, 'encryption': 'age', 'state': 'COMMITTED', 'committed_rows': 200,
+            'descriptor_sha256': 'c' * 64, 'descriptor_key': f'inference138/v1/shard-{index:02d}/id/hash.json',
+        }
+    status, reports = dashboard.backup_status(workers, verification, now=1000)
+    assert status['healthy'] and status['shards'][0]['interval_seconds'] == 3600
+    assert all(r['storage_mode'] == 'encrypted_bucket' for r in reports)
+
+
+def test_encrypted_receipt_for_another_shard_is_not_accepted(dashboard, verification):
+    workers = [worker(0), worker(1)]
+    workers[0]['backup']['last_success'] = {
+        'passed': True, 'mode': 'direct_gpu_to_hf', 'shard': 0, 'committed_rows': 200,
+        'storage_mode': 'encrypted_bucket', 'bucket_uri': 'hf://buckets/ericng17/traffic-platform-backups',
+        'encrypted': True, 'encryption': 'age', 'state': 'COMMITTED',
+        'descriptor_sha256': 'c' * 64, 'descriptor_key': 'inference138/v1/shard-01/id/hash.json',
+    }
+    status, reports = dashboard.backup_status(workers, verification, now=1000)
+    assert not status['healthy'] and reports[0]['committed_rows'] == 100

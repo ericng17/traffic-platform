@@ -26,6 +26,8 @@ Data lake: [thiết kế](docs/DATA_LAKE_DESIGN.md) và [triển khai/vận hàn
 [Dashboard, coverage, backup và restore drill](docs/LAKE_COMPLETION_RUNBOOK.md).
 Không phụ thuộc đường dẫn hoặc môi trường Python của repo huấn luyện.
 
+Luồng inference 138 camera riêng: [backup trực tiếp GPU → HF mỗi giờ, mã hóa và phục hồi](docs/INFERENCE_138_BACKUP.md).
+
 ## Kế hoạch hoàn thiện
 
 [Kế hoạch triển khai và nghiệm thu đầy đủ](docs/IMPLEMENTATION_PLAN.md): luồng ảnh thật 28 camera,
