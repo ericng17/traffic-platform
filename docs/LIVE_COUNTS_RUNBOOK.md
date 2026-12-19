@@ -1,11 +1,14 @@
 # Counts ảnh mới → Silver → Gold phút
 
-**15/12/2026: code đã implement và kiểm thử trong working tree; chưa bật worker GPU, chưa PASS live.**
-Máy GPU sẽ được người vận hành cung cấp sau. Không cần train lại model.
-Hai GPU đang inference nguồn 138 nằm ngoài phạm vi tác vụ này; không truy cập hoặc thay đổi chúng.
-Máy GPU cần để chạy YOLO đếm xe trên ảnh mới; VPS tiếp tục chạy crawler, PostgreSQL,
-Kafka, Spark và lake writer. Khi có máy GPU đang hoạt động, cung cấp host/port/user SSH
-để triển khai worker và chạy nghiệm thu. Trước thời điểm đó chưa phát sinh counts live mới từ thay đổi này.
+**19/12/2026: worker YOLO đã chạy trên RunPod cho ảnh mới nguồn 28.**
+Đã kiểm tra counts hợp lệ và phút Spark mới; gate publish/readback và giới hạn nghiệm thu
+được ghi riêng trong [báo cáo triển khai](../data/validation/gpu-pool-20261219/REPORT.md).
+Không cần train lại model. Luồng 138 nằm ngoài phạm vi triển khai.
+VPS tiếp tục chạy crawler, PostgreSQL, Kafka, Spark và lake writer.
+Đổi hoặc thêm GPU bằng [GPU pool](GPU_POOL_RUNBOOK.md), giữ nguyên detector/group/offset.
+Forecast bundle vẫn cần kiểm chứng và bind detector runtime mới trước khi bật dự báo live.
+
+## Mốc trước triển khai
 
 Kiểm tra VPS lúc `2026-12-14T18:04:36Z` (01:04 ngày 15/12 giờ Việt Nam):
 93.154 `image_records`, 91.603 có Bronze pointer, **0 `image_count_records`**.
@@ -51,7 +54,8 @@ Việc đưa detector mới vào forecast bundle là bước riêng cần kiểm
 
 Các lệnh ở phần này chạy **trên máy GPU**, trong một checkout/môi trường dành riêng cho inference.
 Không dùng chung virtualenv/cache/tiến trình với job train đang chạy. Cần Python 3.12,
-CUDA tương thích và GPU đang có đủ bộ nhớ trống. Chưa có kết quả đo throughput/VRAM thực tế cho cấu hình dưới đây.
+CUDA tương thích và GPU đang có đủ bộ nhớ trống. Số đo pod đã triển khai nằm trong báo cáo GPU pool;
+không suy ra throughput cho GPU khác từ cấu hình dưới đây.
 
 Khôi phục artifacts theo phần `restore-artifacts` trong [README.md](../README.md), rồi chạy ở repo root:
 
@@ -116,7 +120,7 @@ docker compose -f infra/compose.worker.yaml logs -f --tail=100 worker
 
 Chọn **một** cách chạy. Compose host network dành cho Linux, GPU mặc định 0.
 Không chạy compose này trên VPS CPU. RunPod không có systemd/Docker thì cần supervisor phù hợp trên
-Pod đang chạy; chưa có địa chỉ GPU nên chưa cài supervisor trên Pod nào.
+Pod đang chạy; cách triển khai hiện tại dùng supervisor tmux trong GPU pool.
 
 Cấu hình mặc định: batch 16, download workers 4, cache ảnh 512 MiB, ảnh trực tiếp tối đa 5 MiB,
 chiều ảnh tối đa 4096 và tổng tối đa 4.194.304 pixels. Cache có pin khi decode,

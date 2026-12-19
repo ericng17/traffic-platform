@@ -1,0 +1,13 @@
+groups:
+  - name: traffic-platform
+    rules:
+      - alert: TrafficApiMetricsUnavailable
+        expr: up{job="traffic-api"} == 0 or absent(up{job="traffic-api"})
+        for: 2m
+        annotations:
+          summary: Prometheus không lấy được chỉ số từ API traffic.
+      - alert: TrafficForecastStale
+        expr: traffic_latest_forecast_origin_age_seconds{job="traffic-api"} > 180
+        for: 2m
+        annotations:
+          summary: Mốc dữ liệu của forecast mới nhất đã cũ hơn 180 giây.

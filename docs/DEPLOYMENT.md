@@ -104,6 +104,8 @@ RAM/CPU trước khi cho chạy đồng thời; cấu hình tổng có thể vư
 
 Workload 28 camera/13 giây dùng [LIVE_COUNTS_RUNBOOK.md](LIVE_COUNTS_RUNBOOK.md):
 config weights/ROI đã pin, service worker GPU và gate PostgreSQL → Silver → Gold readback.
+GPU thuê RunPod dùng [GPU_POOL_RUNBOOK.md](GPU_POOL_RUNBOOK.md) để giữ offset khi đổi máy
+và thêm worker cùng consumer group; đã có triển khai nguồn 28 và bằng chứng HF readback.
 Phần dưới là hướng dẫn cấu hình detector tổng quát.
 
 Copy code repo, weights thật và ROI đã duyệt đến GPU server. Copy
@@ -187,6 +189,8 @@ API dùng header `Authorization: Bearer API_TOKEN`, các routes chính:
 - `/models`: deployment/model/graph IDs đang có kết quả.
 - `/forecasts/latest?deployment_id=...&camera_id=...&horizon=15`.
 - `/metrics`: độ tuổi dữ liệu, forecast và backlog cho Prometheus.
+
+Xem [runbook Prometheus và Grafana](MONITORING_RUNBOOK.md) để bật dashboard giám sát pipeline.
 
 Data lake có writer/catalog riêng; xem [thiết kế](DATA_LAKE_DESIGN.md) và
 [runbook triển khai](DATA_LAKE_RUNBOOK.md). Chạy một chu kỳ đã xác minh:

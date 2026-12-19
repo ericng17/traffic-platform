@@ -1,0 +1,29 @@
+# Append to the running VPS Compose files. Bundles are mounted through /artifacts.
+services:
+  forecast:
+    image: traffic-platform-forecast:live-28-20261220
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.forecast-live
+      args:
+        BASE_IMAGE: ${FORECAST_LIVE_BASE_IMAGE:-traffic-platform-forecast:0.1.0}
+    command:
+      - forecast
+      - --bundle
+      - /artifacts/live-28-20261220/stgcn
+      - --additional-bundle
+      - /artifacts/live-28-20261220/dcrnn
+      - --additional-bundle
+      - /artifacts/live-28-20261220/graphwavenet
+    environment:
+      FORECAST_THREADS: 1
+      POLL_SECONDS: 5
+    mem_limit: 768m
+    cpus: 1.0
+  api:
+    image: traffic-platform-api:live-forecast-20261220
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.forecast-ui
+      args:
+        BASE_IMAGE: ${FORECAST_LIVE_API_BASE_IMAGE:-traffic-platform-api:forecast-ui-20261219}

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "root": "/workspace/traffic-platform-28",
+  "ssh_key": "~/.ssh/id_ed25519",
+  "known_hosts": "data/deploy/gpu28/known_hosts",
+  "worker_env_file": ".secrets/gpu28-worker.env",
+  "vps_known_hosts": ".secrets/gpu28-vps-known-hosts",
+  "vps_target": "root@103.238.234.214",
+  "vps_port": 6418,
+  "group_suffix": "hcm28-live-v1",
+  "detector_id": null,
+  "start_at": null,
+  "partitions": 12,
+  "batch_size": 16,
+  "download_workers": 4,
+  "cache_max_bytes": 536870912,
+  "workers": {
+    "gpu-01": {
+      "host": "213.173.110.196",
+      "port": 33717,
+      "user": "root",
+      "gpu": 0,
+      "pod_id": "e6j6ufeuxndryl",
+      "max_run_seconds": 0
+    }
+  }
+}

@@ -9,7 +9,7 @@ import pytest
 from PIL import Image
 
 from traffic_platform import worker
-from traffic_platform.contracts import ImageEvent, digest
+from traffic_platform.contracts import ImageEvent, digest, utc
 from traffic_platform.settings import Settings
 from traffic_platform.sources import SourceCache
 
@@ -36,8 +36,28 @@ def test_batch_failure_does_not_enqueue_or_commit_offsets(tmp_path):
     consumer.consume.return_value = [message]
     with pytest.raises(RuntimeError, match='GPU unavailable'):
         worker._consume(consumer, store, settings, detector, cache, 1, True, None, threading.Event(), 1)
-    store.enqueue.assert_not_called()
+    store.enqueue_many.assert_not_called()
     consumer.commit.assert_not_called()
+
+
+def test_live_cutoff_uses_capture_time_even_when_old_metadata_arrives_now(monkeypatch, capsys):
+    old = event('old')
+    fresh = event('fresh').model_copy(update={'captured_at': utc('2026-12-19T16:50:00Z')})
+    consumer = MagicMock()
+    messages = []
+    for item in (old, fresh):
+        message = MagicMock()
+        message.error.return_value = None
+        message.value.return_value = item.model_dump_json().encode()
+        messages.append(message)
+    consumer.consume.return_value = messages
+    process = MagicMock(return_value=1)
+    monkeypatch.setattr(worker, 'process_images', process)
+    worker._consume(consumer, empty_store(), Settings(), SimpleNamespace(detector_id='d'),
+                    MagicMock(), 16, True, None, threading.Event(), 4, utc('2026-12-19T16:44:00Z'))
+    assert process.call_args.args[3] == [fresh]
+    assert json.loads(capsys.readouterr().out)['filtered_before_start'] == 1
+    consumer.commit.assert_called_once_with(asynchronous=False)
 
 
 @pytest.mark.parametrize('error', [ConnectionError('transport outage'), TimeoutError('slow source')])
@@ -47,7 +67,7 @@ def test_transport_outage_remains_retryable(error):
     detector = SimpleNamespace(detector_id='d', predict_images=MagicMock())
     with pytest.raises(type(error)):
         worker.process_images(store, Settings(), detector, [event()], cache)
-    store.enqueue.assert_not_called()
+    store.enqueue_many.assert_not_called()
     detector.predict_images.assert_not_called()
 
 
@@ -56,17 +76,17 @@ def test_bad_image_is_null_count_and_cardinality_failure_is_not_published():
     cache = SimpleNamespace(image=MagicMock(side_effect=ValueError('IMAGE_DECODE_ERROR')))
     detector = SimpleNamespace(detector_id='d', predict_images=MagicMock())
     worker.process_images(store, Settings(), detector, [event()], cache)
-    payload = store.enqueue.call_args.args[-1]
+    payload = store.enqueue_many.call_args.args[-1][0][-1]
     assert payload['status'] == 'error' and payload['counts'] is None
     assert payload['error'] == 'IMAGE_DECODE_ERROR'
     assert payload['event_id'] == digest(['one', 'd'])
-    store.enqueue.reset_mock()
+    store.enqueue_many.reset_mock()
     cache.image.side_effect = None
     cache.image.return_value = Image.new('RGB', (2, 2))
     detector.predict_images.return_value = []
     with pytest.raises(ValueError, match='CARDINALITY'):
         worker.process_images(store, Settings(), detector, [event()], cache)
-    store.enqueue.assert_not_called()
+    store.enqueue_many.assert_not_called()
 
 
 def test_duplicate_and_conflicting_batch_identity():
@@ -74,7 +94,7 @@ def test_duplicate_and_conflicting_batch_identity():
     detector = SimpleNamespace(detector_id='d', predict_images=lambda events, _: [[0, 0, 0, 0]] * len(events))
     cache = SimpleNamespace(image=lambda _: Image.new('RGB', (2, 2)))
     assert worker.process_images(store, Settings(), detector, [event(), event()], cache) == 1
-    assert store.enqueue.call_count == 1
+    assert len(store.enqueue_many.call_args.args[-1]) == 1
     with pytest.raises(ValueError, match='IMAGE_BATCH_ID_COLLISION'):
         worker.process_images(store, Settings(), detector, [event(), event().model_copy(update={'camera_id': 'other'})], cache)
 
@@ -118,12 +138,12 @@ def test_partial_batch_results_are_atomic_on_invalid_counts():
         conn.execute.return_value.fetchall.return_value = []
         calls.append(conn)
         yield conn
-    store = SimpleNamespace(connect=connect, enqueue=MagicMock())
+    store = SimpleNamespace(connect=connect, enqueue_many=MagicMock())
     detector = SimpleNamespace(detector_id='d', predict_images=lambda *_: [[1, 0, 0, 0], [-1, 0, 0, 0]])
     with pytest.raises(ValueError):
         worker.process_images(store, Settings(), detector, [event(), event('two')],
                               SimpleNamespace(image=lambda _: Image.new('RGB', (2, 2))))
-    assert len(calls) == 2  # one read transaction, one atomic write transaction
+    assert len(calls) == 1  # invalid counts are rejected before opening a write transaction
 
 
 def test_policy_preflight_checks_hash_before_gpu_import(tmp_path):
@@ -143,7 +163,8 @@ def test_corrupt_remote_cache_redownload_and_parallel_pins(monkeypatch, tmp_path
     Image.new('RGB', (30, 20), 'red').save(buffer, format='JPEG')
     payload = buffer.getvalue()
     calls = []
-    def remote_open(uri, _):
+    def remote_open(uri, _, **kwargs):
+        assert kwargs['block_size'] == 0
         calls.append(uri)
         return io.BytesIO(payload)
     monkeypatch.setattr(sources, 'hf_filesystem', lambda: SimpleNamespace(open=remote_open))
@@ -168,3 +189,35 @@ def test_oversized_image_rejected_before_decode(tmp_path):
     Image.new('L', (4097, 2)).save(path)
     with pytest.raises(ValueError, match='DIMENSIONS'):
         SourceCache(tmp_path / 'cache').image(event().model_copy(update={'image_uri': str(path), 'image_sha256': None}))
+
+
+def test_new_hf_object_streams_without_stale_directory_lookup(monkeypatch, tmp_path):
+    from traffic_platform import sources
+    import hashlib
+    buffer = io.BytesIO()
+    Image.new('RGB', (20, 10), 'green').save(buffer, 'JPEG')
+    raw = buffer.getvalue()
+    calls = []
+    def open_object(uri, mode, **kwargs):
+        calls.append(uri)
+        if kwargs.get('block_size') != 0:
+            raise FileNotFoundError('cached directory does not contain the new object')
+        return io.BytesIO(raw)
+    monkeypatch.setattr(sources, 'hf_filesystem', lambda: SimpleNamespace(open=open_object))
+    image = event().model_copy(update={'image_sha256': hashlib.sha256(raw).hexdigest()})
+    assert SourceCache(tmp_path).image(image).size == (20, 10)
+    assert len(calls) == 1
+
+
+def test_missing_published_hf_object_is_retryable(monkeypatch, tmp_path):
+    from traffic_platform import sources
+    def not_visible(*args, **kwargs):
+        raise FileNotFoundError('not visible yet')
+    monkeypatch.setattr(sources, 'hf_filesystem', lambda: SimpleNamespace(open=not_visible))
+    store = empty_store()
+    detector = SimpleNamespace(detector_id='d', predict_images=MagicMock())
+    with pytest.raises(ConnectionError, match='HF_OBJECT_NOT_VISIBLE_RETRY'):
+        worker.process_images(store, Settings(), detector, [event()], SourceCache(tmp_path))
+    store.enqueue_many.assert_not_called()
+    detector.predict_images.assert_not_called()
+    assert not list(tmp_path.glob('*.partial'))

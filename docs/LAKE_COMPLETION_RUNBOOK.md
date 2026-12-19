@@ -10,6 +10,38 @@ receipt/checksum bằng chứng ở [baseline](baselines/lake-completion-2026121
 
 ## Dashboard dự báo
 
+Cập nhật UI ngày 19/12/2026. Giao diện có tìm camera theo tên hoặc ID, danh sách
+hiển thị thêm theo nhu cầu, mốc 15/30/60 phút, lịch sử 1/2/6 giờ và bộ lọc phương tiện.
+Biểu đồ hỗ trợ xem từng điểm bằng con trỏ hoặc phím mũi tên. Bên cạnh biểu đồ có
+cơ cấu bốn nhóm xe, chất lượng đầu vào và tuổi dữ liệu. Dải màu phía dưới biểu diễn
+phút đủ điều kiện, chất lượng thấp và thiếu quan sát. Cảnh báo phân biệt dữ liệu lịch sử,
+đang chờ forecast và lỗi cập nhật.
+
+Đã kiểm tra UI trên desktop/mobile và 144 camera giả lập với 22 trường hợp,
+bao gồm tìm kiếm, xem thêm camera, đổi model, đổi history, dữ liệu bằng 0, thiếu,
+cũ, HTTP 503 và HTTP 401. API production vẫn giới hạn cohort 28 camera đã pin.
+Việc mở rộng backend/model sang cohort khác cần được triển khai và nghiệm thu riêng.
+Triển khai UI dùng `infra/compose.forecast-ui.yaml` và `infra/Dockerfile.forecast-ui`,
+kế thừa image API đang chạy. Bản triển khai ngày 19/12 đã kiểm tra API ready,
+hash ba asset và response dashboard với 28 camera cùng STGCN/DCRNN lịch sử.
+
+Ảnh xem trước được lấy cho camera đang chọn. Chế độ **Cùng phút** chọn ảnh cuối
+trong cửa sổ `[minute_end-60, minute_end)` của quan sát gần nhất, hoặc mốc forecast
+khi chưa có observation. Chế độ **Mới nhất** lấy ảnh gần nhất trong index và ghi rõ
+khi thời điểm khác với dự báo đang xem. Mỗi ảnh hiển thị thời gian chụp UTC+7.
+Nếu thiếu ảnh trong phút đó, UI báo thiếu và cho phép người xem chuyển chế độ.
+
+API đọc index ảnh live cùng lane và các inventory lịch sử COMMITTED, kiểm checksum
+bytes rồi tạo JPEG thumbnail tối đa 640×360. Ảnh phóng to chỉ tải khi người dùng mở,
+tối đa 1920×1080. Token chỉ đi qua header Authorization. Cache phía API giới hạn
+16 MiB/128 biến thể và 10 phút, tối đa hai lượt xử lý ảnh đồng thời. Browser giữ
+tối đa tám blob URL, thu hồi khi đăng xuất. Ảnh embedded Parquet đọc theo row group
+qua range requests, kiểm ngân sách cột 48 MiB và bytes ảnh 5 MiB.
+
+Đã kiểm chứng thumbnail và ảnh lớn từ HF thật cho cả mốc lịch sử lẫn ảnh mới nhất,
+12 kiểm thử Python với PostgreSQL riêng và 29 kiểm tra browser gồm preview,
+phóng to, đổi thời điểm, ảnh thiếu, tải lại và xóa ảnh khi hết phiên.
+
 Trên **máy cá nhân**, mở tunnel tới VPS:
 
 ```bash

@@ -1,0 +1,5 @@
+ARG BASE_IMAGE=traffic-platform-core:0.1.0
+FROM ${BASE_IMAGE}
+COPY src/traffic_platform/forecast_dashboard.py src/traffic_platform/forecast_preview.py /app/src/traffic_platform/
+COPY src/traffic_platform/sources.py /app/src/traffic_platform/
+COPY src/traffic_platform/forecast_web /app/src/traffic_platform/forecast_web

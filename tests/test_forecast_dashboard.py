@@ -85,3 +85,21 @@ def test_fixture_other_cohort_and_backfill_are_not_forecast_choices(integration_
         data(store, Settings(), cameras(), deployment_id='other-cohort')
     with pytest.raises(ValueError, match='CAMERA'):
         data(store, Settings(), cameras(), camera_id='outside')
+
+
+@pytest.mark.integration
+def test_open_dashboard_moves_to_latest_bundle_of_selected_model_kind(integration_store):
+    store = integration_store
+    original = insert_forecast(store, deployment='old')
+    newer = insert_forecast(store, deployment='new')
+    newer['origin'] += 60
+    newer['detector_id'] = 'new-compatible-detector'
+    with store.connect() as conn:
+        conn.execute('UPDATE forecasts SET origin=%s,detector_id=%s,result=%s WHERE deployment_id=%s',
+                     (newer['origin'], newer['detector_id'], Jsonb(newer), 'new'))
+    report = data(store, Settings(), cameras(), deployment_id='old', now=newer['origin'] + 60)
+    assert report['forecast']['deployment_id'] == 'new'
+    assert report['forecast']['detector_id'] == 'new-compatible-detector'
+    assert len(report['models']) == 1 and report['state'] == 'available'
+    with store.connect() as conn:
+        assert conn.execute("SELECT result FROM forecasts WHERE deployment_id='old'").fetchone()['result'] == original

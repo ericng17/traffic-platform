@@ -154,7 +154,9 @@ class YoloDetector:
         return counts
 
 
-def process_images(store, settings, detector, events, cache, report=None, download_workers=4):
+def process_images(store, settings, detector, events, cache, report=None, download_workers=4,
+                   measure_timings=False):
+    began = time.monotonic()
     unique = {}
     for event in events:
         if event.image_id in unique and unique[event.image_id] != event:
@@ -164,12 +166,13 @@ def process_images(store, settings, detector, events, cache, report=None, downlo
     ids = {digest([event.image_id, detector.detector_id]): event.image_id for event in events}
     with store.connect() as conn:
         known = {row['event_id'] for row in conn.execute(
-            'SELECT event_id FROM image_count_records WHERE lane=%s AND event_id=ANY(%s)',
-            (settings.lane, list(ids))).fetchall()}
-        known.update(row['event_id'][len('count:'):] for row in conn.execute(
-            'SELECT event_id FROM outbox WHERE lane=%s AND event_id=ANY(%s)',
-            (settings.lane, ['count:' + event_id for event_id in ids])).fetchall())
+            'SELECT event_id FROM image_count_records WHERE lane=%s AND event_id=ANY(%s) '
+            'UNION ALL SELECT substring(event_id from 7) AS event_id FROM outbox '
+            'WHERE lane=%s AND event_id=ANY(%s)',
+            (settings.lane, list(ids), settings.lane, ['count:' + event_id for event_id in ids]),
+        ).fetchall()}
     pending = [event for event in events if digest([event.image_id, detector.detector_id]) not in known]
+    checked = time.monotonic()
     if report is not None:
         report.update(received=len(events), skipped=len(events) - len(pending), inferred=0, submitted=0)
     decoded, valid, results = [], [], {}
@@ -188,6 +191,7 @@ def process_images(store, settings, detector, events, cache, report=None, downlo
             else:
                 decoded.append(value)
                 valid.append(event)
+    downloaded = time.monotonic()
     if valid:
         if isinstance(detector, FixtureDetector):
             values = [[2, 0, 1, 0] if image.getpixel((0, 0))[0] > 100 else [0, 0, 0, 0]
@@ -198,41 +202,56 @@ def process_images(store, settings, detector, events, cache, report=None, downlo
         if len(values) != len(valid):
             raise ValueError('DETECTOR_BATCH_RESULT_CARDINALITY')
         results.update({event.image_id: value for event, value in zip(valid, values)})
+    inferred = time.monotonic()
+    count_events = []
+    for event in pending:
+        value = results[event.image_id]
+        failed = isinstance(value, Exception)
+        saturated = False
+        if not failed and isinstance(value, tuple):
+            value, saturated = value
+        count = CountEvent(
+            event_id=digest([event.image_id, detector.detector_id]), image_id=event.image_id,
+            camera_id=event.camera_id, captured_at=event.captured_at, detector_id=detector.detector_id,
+            status="error" if failed else "ok", counts=None if failed else value,
+            error=str(value)[:500] if failed else None,
+            max_det_reached=saturated,
+        )
+        count_events.append(("count:" + count.event_id, settings.topic("counts"),
+                             event.camera_id, count.model_dump(mode="json")))
     with store.connect() as conn:
-        for event in pending:
-            value = results[event.image_id]
-            failed = isinstance(value, Exception)
-            saturated = False
-            if not failed and isinstance(value, tuple):
-                value, saturated = value
-            count = CountEvent(
-                event_id=digest([event.image_id, detector.detector_id]), image_id=event.image_id,
-                camera_id=event.camera_id, captured_at=event.captured_at, detector_id=detector.detector_id,
-                status="error" if failed else "ok", counts=None if failed else value,
-                error=str(value)[:500] if failed else None,
-                max_det_reached=saturated,
-            )
-            store.enqueue(conn, settings.lane, "count:" + count.event_id, settings.topic("counts"),
-                          event.camera_id, count.model_dump(mode="json"))
+        store.enqueue_many(conn, settings.lane, count_events)
     if report is not None:
         report.update(inferred=len(valid), submitted=len(pending))
+        if measure_timings:
+            report['timing_seconds'] = {'dedup_read': round(checked - began, 3),
+                                        'download_decode': round(downloaded - checked, 3),
+                                        'inference': round(inferred - downloaded, 3),
+                                        'enqueue_counts': round(time.monotonic() - inferred, 3)}
     return len(events)
 
 
 def work(store, settings, detector, cache_dir="data/cache", batch_size=16, once=False,
-         cache_max_bytes=512 * 1024**2, start_at=None, group_suffix=None, max_batches=None, download_workers=4):
+         cache_max_bytes=512 * 1024**2, start_at=None, group_suffix=None, max_batches=None, download_workers=4,
+         worker_id=None, captured_after=None):
     if group_suffix and not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', group_suffix):
         raise ValueError('INVALID_WORKER_GROUP_SUFFIX')
+    if worker_id is not None and not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', worker_id):
+        raise ValueError('INVALID_WORKER_ID')
     if not 1 <= batch_size <= 256 or cache_max_bytes < 5 * 1024**2 or (max_batches is not None and max_batches < 1):
         raise ValueError('INVALID_WORKER_BATCH_OR_CACHE_LIMIT')
     if not 1 <= download_workers <= 16 or cache_max_bytes < batch_size * 5 * 1024**2:
         raise ValueError('WORKER_CACHE_MUST_FIT_PINNED_BATCH')
     epoch_ms = int(utc(start_at).timestamp() * 1000) if start_at is not None else None
-    consumer = Consumer({
+    captured_after = utc(captured_after) if captured_after is not None else None
+    consumer_config = {
         "bootstrap.servers": settings.kafka_servers,
         "group.id": f"yolo-{settings.lane}-{detector.detector_id}" + ('-' + group_suffix if group_suffix else ''),
         "enable.auto.commit": False, "auto.offset.reset": "earliest", "max.poll.interval.ms": 900000,
-    })
+    }
+    if worker_id:
+        consumer_config['client.id'] = worker_id
+    consumer = Consumer(consumer_config)
     def assigned(client, partitions):
         committed = client.committed(partitions, timeout=10)
         if len(committed) != len(partitions) or any(part.error for part in committed):
@@ -259,14 +278,15 @@ def work(store, settings, detector, cache_dir="data/cache", batch_size=16, once=
     try:
         with cache_lease(cache_dir):
             return _consume(consumer, store, settings, detector, cache, batch_size, once, max_batches, stop,
-                            download_workers)
+                            download_workers, captured_after)
     finally:
         consumer.close()
         for sig, handler in previous.items():
             signal.signal(sig, handler)
 
 
-def _consume(consumer, store, settings, detector, cache, batch_size, once, max_batches, stop, download_workers):
+def _consume(consumer, store, settings, detector, cache, batch_size, once, max_batches, stop, download_workers,
+             captured_after=None):
     batches = 0
     while not stop.is_set():
         messages = consumer.consume(num_messages=batch_size, timeout=2)
@@ -294,13 +314,19 @@ def _consume(consumer, store, settings, detector, cache, batch_size, once, max_b
                         store.dead_letter(conn, settings.lane, 'image-cohort', event.model_dump(mode='json'),
                                           'IMAGE_OUTSIDE_WORKER_COHORT')
             events = selected
+        filtered_before_start = 0
+        if captured_after is not None:
+            fresh = [event for event in events if event.captured_at >= captured_after]
+            filtered_before_start = len(events) - len(fresh)
+            events = fresh
         began = time.monotonic()
         report = {}
         n = process_images(store, settings, detector, events, cache, report=report,
-                           download_workers=download_workers)
+                           download_workers=download_workers, measure_timings=True)
         consumer.commit(asynchronous=False)
         batches += 1
         print(json.dumps({"stage": "yolo", "images": n, "detector_id": detector.detector_id,
-                          **report, 'seconds': round(time.monotonic() - began, 3)}), flush=True)
+                          **report, 'filtered_before_start': filtered_before_start,
+                          'seconds': round(time.monotonic() - began, 3)}), flush=True)
         if once or (max_batches is not None and batches >= max_batches):
             return n

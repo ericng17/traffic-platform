@@ -1,0 +1,4 @@
+ARG BASE_IMAGE=traffic-platform-forecast:0.1.0
+FROM ${BASE_IMAGE}
+COPY src/traffic_platform /app/src/traffic_platform
+COPY config/cameras/cohort-28.json /app/config/cameras/cohort-28.json

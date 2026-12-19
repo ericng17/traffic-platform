@@ -100,7 +100,8 @@ class SourceCache:
         with tempfile.NamedTemporaryFile(dir=self.directory, delete=False, suffix=".partial") as output:
             temporary = Path(output.name)
             try:
-                with hf_filesystem().open(uri, "rb") as source:
+                # Sequential downloads avoid directory-listing caches for newly uploaded objects.
+                with hf_filesystem().open(uri, "rb", block_size=0) as source:
                     size = 0
                     for block in iter(lambda: source.read(1024 * 1024), b""):
                         size += len(block)
@@ -113,6 +114,9 @@ class SourceCache:
                     raise ValueError("SOURCE_CHECKSUM_MISMATCH")
                 with self._lock:
                     os.replace(temporary, target)
+            except FileNotFoundError as error:
+                # A published HF object that is temporarily unreadable must keep its Kafka offset pending.
+                raise ConnectionError('HF_OBJECT_NOT_VISIBLE_RETRY') from error
             finally:
                 temporary.unlink(missing_ok=True)
         self.prune(keep=(target,))

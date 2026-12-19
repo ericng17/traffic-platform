@@ -1,0 +1,819 @@
+{
+  "uid": "traffic-pipeline",
+  "title": "Traffic Platform · Tổng quan vận hành",
+  "description": "Tình trạng API, hàng chờ xử lý và độ mới của forecast cho pipeline camera.",
+  "schemaVersion": 39,
+  "tags": [
+    "traffic-platform"
+  ],
+  "editable": false,
+  "timezone": "browser",
+  "refresh": "30s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "30s",
+      "1m",
+      "5m"
+    ],
+    "time_options": [
+      "15m",
+      "1h",
+      "6h",
+      "24h",
+      "7d"
+    ]
+  },
+  "panels": [
+    {
+      "id": 10,
+      "type": "text",
+      "title": "Theo dõi vận hành · 28 camera",
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Ảnh **13 giây/lần** → YOLO → **chuỗi phút** → forecast → API. Cập nhật **30 giây/lần**. Các thẻ phía trên hiển thị số liệu mới nhất, biểu đồ theo khoảng thời gian bạn chọn. Thẻ API xác nhận kết nối lấy chỉ số. Thẻ forecast đánh giá độ mới theo mốc dữ liệu đầu vào."
+      }
+    },
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Kết nối API",
+      "description": "Prometheus truy cập /metrics và API đọc được PostgreSQL.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "traffic-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "noValue": "Chưa nhận số liệu",
+          "decimals": 0,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Mất kết nối",
+                  "color": "#A62D46"
+                },
+                "1": {
+                  "text": "Đang kết nối",
+                  "color": "#1F6B4A"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "traffic-prometheus"
+          },
+          "expr": "up{job=\"traffic-api\"}",
+          "legendFormat": "API",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Trạng thái forecast",
+      "description": "Cập nhật khi tuổi mốc forecast ≤180 giây. Chưa có forecast và mất kết nối được hiển thị riêng.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "traffic-prometheus"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 3,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "noValue": "Chưa nhận số liệu",
+          "decimals": 0,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Đang cập nhật",
+                  "color": "#1F6B4A"
+                },
+                "1": {
+                  "text": "Dữ liệu đã cũ",
+                  "color": "#A62D46"
+                },
+                "2": {
+                  "text": "Chưa có forecast",
+                  "color": "#835E16"
+                },
+                "3": {
+                  "text": "Mất kết nối API",
+                  "color": "#A62D46"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "traffic-prometheus"
+          },
+          "expr": "(((traffic_latest_forecast_origin_age_seconds{job=\"traffic-api\"} > bool 180) or on(job, instance) (2 * up{job=\"traffic-api\"})) * on(job, instance) up{job=\"traffic-api\"}) + on(job, instance) (3 * (1 - up{job=\"traffic-api\"}))",
+          "legendFormat": "Forecast",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Sự kiện chờ gửi Kafka",
+      "description": "Số dòng outbox chưa được dispatcher gửi. Theo dõi xu hướng tăng trong biểu đồ bên dưới.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "traffic-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 3,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "noValue": "Chưa nhận số liệu",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "traffic-prometheus"
+          },
+          "expr": "traffic_pending_events{job=\"traffic-api\"} and on(job, instance) (up{job=\"traffic-api\"} == 1)",
+          "legendFormat": "Sự kiện",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Cửa sổ phút chờ Spark",
+      "description": "Số phút đang chờ tính hoặc tính lại khi có dữ liệu đến muộn.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "traffic-prometheus"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 3,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "noValue": "Chưa nhận số liệu",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "traffic-prometheus"
+          },
+          "expr": "traffic_pending_minutes{job=\"traffic-api\"} and on(job, instance) (up{job=\"traffic-api\"} == 1)",
+          "legendFormat": "Cửa sổ phút",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Forecast dùng dữ liệu cách đây",
+      "description": "Thời gian từ mốc dữ liệu đầu vào đến hiện tại. Mốc cũ hơn 180 giây được đánh dấu đỏ.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "traffic-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "Chưa có dữ liệu",
+          "decimals": 1,
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 180.000001
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "traffic-prometheus"
+          },
+          "expr": "traffic_latest_forecast_origin_age_seconds{job=\"traffic-api\"} and on(job, instance) (up{job=\"traffic-api\"} == 1)",
+          "legendFormat": "Tuổi forecast",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Phút quan sát cách đây",
+      "description": "Thời gian từ mốc kết thúc phút mới nhất đến hiện tại. Xem cùng tuổi forecast để xác định nơi chậm.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "traffic-prometheus"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 8,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "noValue": "Chưa có dữ liệu",
+          "decimals": 1,
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "traffic-prometheus"
+          },
+          "expr": "traffic_latest_minute_end_age_seconds{job=\"traffic-api\"} and on(job, instance) (up{job=\"traffic-api\"} == 1)",
+          "legendFormat": "Tuổi phút",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Mốc dữ liệu forecast",
+      "description": "Thời điểm origin của forecast mới nhất theo múi giờ trình duyệt.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "traffic-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "noValue": "Chưa có forecast",
+          "decimals": 0,
+          "unit": "time:DD/MM/YYYY HH:mm"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "traffic-prometheus"
+          },
+          "expr": "(timestamp(traffic_latest_forecast_origin_age_seconds{job=\"traffic-api\"} and on(job, instance) (up{job=\"traffic-api\"} == 1)) - (traffic_latest_forecast_origin_age_seconds{job=\"traffic-api\"} and on(job, instance) (up{job=\"traffic-api\"} == 1))) * 1000",
+          "legendFormat": "Mốc dữ liệu",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Bản ghi cần điều tra",
+      "description": "Tổng dead letter đang giữ trong PostgreSQL, bao gồm lỗi cũ chưa được xử lý.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "traffic-prometheus"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 8,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "noValue": "Chưa nhận số liệu",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "traffic-prometheus"
+          },
+          "expr": "traffic_dead_letters{job=\"traffic-api\"} and on(job, instance) (up{job=\"traffic-api\"} == 1)",
+          "legendFormat": "Bản ghi",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Forecast mới lên hay đang chậm dần?",
+      "description": "Tuổi mốc dữ liệu forecast. Đường ngưỡng 180 giây khớp cờ stale của API.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "traffic-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisLabel": "",
+            "axisBorderShow": false,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 180
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "traffic-prometheus"
+          },
+          "expr": "traffic_latest_forecast_origin_age_seconds{job=\"traffic-api\"} and on(job, instance) (up{job=\"traffic-api\"} == 1)",
+          "legendFormat": "Tuổi forecast",
+          "instant": false,
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Dữ liệu quan sát có tiếp tục đến?",
+      "description": "Tuổi phút mới nhất. Đường tăng liên tục cho biết không có phút mới được ghi vào PostgreSQL.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "traffic-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisLabel": "",
+            "axisBorderShow": false
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "traffic-prometheus"
+          },
+          "expr": "traffic_latest_minute_end_age_seconds{job=\"traffic-api\"} and on(job, instance) (up{job=\"traffic-api\"} == 1)",
+          "legendFormat": "Tuổi phút quan sát",
+          "instant": false,
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Hàng chờ trước Kafka",
+      "description": "Outbox tăng kéo dài cần kiểm tra dispatcher và Kafka. Đây là số sự kiện, chưa đo consumer lag.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "traffic-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisLabel": "",
+            "axisBorderShow": false
+          },
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "traffic-prometheus"
+          },
+          "expr": "traffic_pending_events{job=\"traffic-api\"} and on(job, instance) (up{job=\"traffic-api\"} == 1)",
+          "legendFormat": "Sự kiện chờ dispatcher",
+          "instant": false,
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Hàng chờ tổng hợp phút",
+      "description": "Cửa sổ phút tăng kéo dài cần kiểm tra Spark và PostgreSQL.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "traffic-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 21,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisLabel": "",
+            "axisBorderShow": false
+          },
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "traffic-prometheus"
+          },
+          "expr": "traffic_pending_minutes{job=\"traffic-api\"} and on(job, instance) (up{job=\"traffic-api\"} == 1)",
+          "legendFormat": "Phút chờ Spark",
+          "instant": false,
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "type": "text",
+      "title": "Đọc tín hiệu và kiểm tra đúng nơi",
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 24,
+        "h": 8
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "| Dấu hiệu | Thành phần cần kiểm tra |\n|---|---|\n| Sự kiện chờ gửi tăng liên tục | Dispatcher và Kafka |\n| Cửa sổ phút chờ tính tăng liên tục | Spark và PostgreSQL |\n| Phút quan sát mới, forecast vẫn cũ | Forecast Service |\n| Phút quan sát và forecast đều cũ | Crawler, YOLO, Kafka và Spark |\n\nTuổi dữ liệu bao gồm độ trễ từ nguồn và thời gian chờ hoàn tất phút. GPU/VRAM, coverage camera và p95 inference cần nguồn đo riêng. Khi API mất kết nối, các thẻ số liệu chuyển sang chưa nhận số liệu."
+      }
+    }
+  ]
+}

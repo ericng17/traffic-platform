@@ -55,9 +55,12 @@ def main():
     p.add_argument('--cache-max-bytes', type=int, default=512 * 1024**2)
     p.add_argument('--download-workers', type=int, default=4)
     p.add_argument('--start-at', help='UTC Kafka record timestamp for partitions without committed offsets only')
+    p.add_argument('--captured-after', help='Skip images captured before this fixed UTC boundary, including late metadata')
     p.add_argument('--group-suffix')
     p.add_argument('--max-batches', type=int)
     p.add_argument('--detector-report-output', help='Write GPU runtime identity from this worker process')
+    p.add_argument('--expected-detector-id', help='Refuse a runtime that differs from the shared worker pool')
+    p.add_argument('--worker-id', help='Distinct Kafka client ID; all pool members keep the same consumer group')
     p.add_argument("--cache", default="data/cache")
     p.add_argument("--once", action="store_true")
     p = sub.add_parser("detector-info")
@@ -79,6 +82,7 @@ def main():
     p.add_argument("--available-now", action="store_true")
     p = sub.add_parser("forecast")
     p.add_argument("--bundle", required=True)
+    p.add_argument('--additional-bundle', action='append', default=[], help='Run another model in this bounded CPU process')
     p.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     p.add_argument("--allow-fixture", action="store_true")
     p.add_argument("--once", action="store_true")
@@ -197,6 +201,8 @@ def main():
         if not 1 <= args.batch_size <= 256:
             parser.error("batch-size must be in [1,256]")
         detector = FixtureDetector() if args.fixture else YoloDetector(args.detector_config, args.cohort)
+        if args.expected_detector_id and detector.detector_id != args.expected_detector_id:
+            raise ValueError('WORKER_POOL_DETECTOR_ID_MISMATCH')
         if args.detector_report_output:
             if args.fixture:
                 parser.error('GPU runtime report requires --detector-config')
@@ -204,8 +210,14 @@ def main():
             from .backup_bundle import save_json
             Path(args.detector_report_output).parent.mkdir(parents=True, exist_ok=True)
             save_json(args.detector_report_output, detector.runtime_report)
-        work(store, settings, detector, args.cache, args.batch_size, args.once,
-             args.cache_max_bytes, args.start_at, args.group_suffix, args.max_batches, args.download_workers)
+        from .store import WorkerStore
+        worker_store = WorkerStore(settings.database_url)
+        try:
+            work(worker_store, settings, detector, args.cache, args.batch_size, args.once,
+                 args.cache_max_bytes, args.start_at, args.group_suffix, args.max_batches, args.download_workers,
+                 args.worker_id, args.captured_after)
+        finally:
+            worker_store.close()
     elif args.command == "detector-info":
         from .worker import YoloDetector
         report = YoloDetector(args.config, args.cohort).runtime_report
@@ -219,9 +231,10 @@ def main():
     elif args.command == "forecast":
         import torch
         from .bundles import Bundle
-        from .forecast import run
+        from .forecast import run_many
         torch.set_num_threads(settings.forecast_threads)
-        run(store, settings, Bundle(args.bundle, args.device, args.allow_fixture), args.once)
+        run_many(store, settings, [Bundle(path, args.device, args.allow_fixture)
+                                  for path in [args.bundle, *args.additional_bundle]], args.once)
     elif args.command == "export-bundle":
         from .bundles import export_bundle
         result = export_bundle(args.dataset, args.checkpoint, args.kind, args.detector_id,

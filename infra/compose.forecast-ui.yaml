@@ -1,0 +1,8 @@
+services:
+  api:
+    image: traffic-platform-api:forecast-ui-20261219
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.forecast-ui
+      args:
+        BASE_IMAGE: ${FORECAST_UI_BASE_IMAGE:-traffic-platform-core:0.1.0}

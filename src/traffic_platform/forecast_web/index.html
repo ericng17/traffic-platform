@@ -1,15 +1,67 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dự báo giao thông · 28 camera</title><link rel="stylesheet" href="/dashboard/assets/style.css"><script src="/dashboard/assets/app.js" defer></script></head>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dự báo giao thông · TP. Hồ Chí Minh</title>
+  <link rel="stylesheet" href="/dashboard/assets/style.css">
+  <script src="/dashboard/assets/app.js" defer></script>
+</head>
 <body>
-<header><a class="brand" href="/dashboard"><span class="mark">↗</span> TRAFFIC <span>OBSERVATORY</span></a><span class="scope">TP. HỒ CHÍ MINH · 28 CAMERA</span><button id="logout" hidden>Thoát</button></header>
+<header class="topbar">
+  <a class="brand" href="/dashboard"><span class="brand-mark" aria-hidden="true">↗</span><span>Dự báo giao thông<small>TP. HỒ CHÍ MINH</small></span></a>
+  <div class="topbar-actions"><span id="connection" class="connection">28 camera · theo từng phút</span><button id="logout" hidden>Đăng xuất</button></div>
+</header>
 <main>
-<section id="login" class="login"><p class="eyebrow">DỮ LIỆU & DỰ BÁO</p><h1>Nhìn lại hiện trạng.<br>Đọc xu hướng tiếp theo.</h1><p>Quan sát lịch sử và dự báo số xe xuất hiện trong vùng camera, theo từng phút.</p><form id="login-form"><label for="token">Mã truy cập API</label><div class="login-row"><input id="token" type="password" autocomplete="off" required placeholder="Nhập API_TOKEN của platform"><button class="primary">Mở dashboard ↗</button></div><p id="login-error" role="alert"></p></form><small>Mã chỉ giữ trong bộ nhớ tab. Dùng API_TOKEN của platform.</small></section>
-<section id="workspace" hidden>
-<div class="heading"><div><p class="eyebrow">DỰ BÁO THEO PHÚT</p><h1>Giao thông trong tầm nhìn.</h1><p id="updated" aria-live="polite">Đang lấy dữ liệu…</p></div><button id="refresh">↻ Cập nhật</button></div>
-<div id="notice" class="notice" role="status"></div>
-<div class="filters"><label>Camera<select id="camera"></select></label><label>Model<select id="model"></select></label><label>Hiển thị<select id="metric"><option value="total">Tổng 4 nhóm xe</option><option value="0">Xe hai bánh</option><option value="1">Bus</option><option value="2">Ô tô</option><option value="3">Xe tải</option></select></label><label>Đối chiếu dự báo<select id="horizon"><option value="15">15 phút</option><option value="30">30 phút</option><option value="60">60 phút</option></select></label></div>
-<div class="stats"><article><span>QUAN SÁT GẦN NHẤT</span><strong id="observed-value">—</strong><small id="observed-time">Chưa có dữ liệu</small></article><article><span id="predicted-label">DỰ BÁO +15 PHÚT</span><strong id="predicted-value">—</strong><small id="predicted-time">Chưa có dự báo</small></article><article><span>PHÚT ĐỦ CHẤT LƯỢNG</span><strong id="quality-value">—</strong><small>Trong 120 phút lịch sử đang hiển thị</small></article><article><span>TUỔI DỮ LIỆU ĐẦU VÀO</span><strong id="age-value">—</strong><small id="origin-time">Mốc dữ liệu của model</small></article></div>
-<section class="chart-panel"><div class="chart-heading"><div><p class="eyebrow">DIỄN BIẾN</p><h2 id="chart-title">Lịch sử & dự báo</h2></div><div class="legend"><span class="actual-dot">Quan sát</span><span class="forecast-dot">Dự báo</span><span class="poor-dot">Phút chưa đủ chất lượng</span></div></div><p class="unit">Mean số xe xuất hiện trong ROI · giờ Việt Nam (UTC+7)</p><div id="chart" role="img" aria-label="Biểu đồ lịch sử và dự báo giao thông"></div><p id="chart-description" class="chart-description"></p></section>
-<details><summary>Xem các điểm dữ liệu</summary><div class="table-wrap"><table><thead><tr><th>Thời điểm</th><th>Loại dữ liệu</th><th>Giá trị</th><th>Chất lượng</th></tr></thead><tbody id="data-rows"></tbody></table></div></details>
-<footer><p>Giá trị biểu diễn mức hiện diện xe trong ROI. Khoảng thiếu dữ liệu được giữ trống.</p><p id="lineage"></p></footer>
-</section></main></body></html>
+  <section id="login" class="login">
+    <div class="login-intro"><p class="eyebrow">QUAN SÁT & DỰ BÁO</p><h1>Giao thông đang thay đổi như thế nào?</h1><p>Xem diễn biến tại từng camera và số xe dự kiến trong các phút tiếp theo trên cùng một biểu đồ.</p><div class="login-facts"><span><strong>28</strong> camera</span><span><strong>1 phút</strong> mỗi điểm dữ liệu</span><span><strong>15 / 30 / 60</strong> phút dự báo</span></div></div>
+    <form id="login-form" class="login-card"><h2>Mở bảng dự báo</h2><p>Nhập mã truy cập của hệ thống.</p><label for="token">Mã truy cập API</label><input id="token" type="password" autocomplete="off" required placeholder="Nhập mã truy cập"><button class="primary" type="submit">Xem dự báo <span aria-hidden="true">→</span></button><p id="login-error" role="alert"></p><small>Mã chỉ được giữ trong bộ nhớ của tab này.</small></form>
+  </section>
+  <section id="workspace" class="workspace" hidden>
+    <aside class="camera-panel" aria-label="Chọn camera">
+      <div class="camera-heading"><h2>Camera</h2><span id="camera-count" class="count">—</span></div>
+      <label class="search-label" for="camera-search">Tìm địa điểm hoặc mã camera</label><input id="camera-search" type="search" placeholder="Tìm camera…" autocomplete="off">
+      <label class="mobile-camera" for="camera">Chọn camera<select id="camera"></select></label>
+      <div id="camera-list" class="camera-list"></div><p id="camera-empty" hidden>Không tìm thấy camera phù hợp.</p><button id="camera-more" class="camera-more" hidden>Xem thêm camera</button>
+      <p class="camera-note">Chọn địa điểm để xem lịch sử và dự báo tương ứng.</p>
+    </aside>
+    <div class="content">
+      <div class="heading"><div><p class="eyebrow">DỰ BÁO THEO CAMERA</p><h1 id="location-title">Đang lấy dữ liệu…</h1><p id="updated" aria-live="polite">Đang kết nối…</p></div><button id="refresh">↻ Cập nhật</button></div>
+      <div id="notice" class="notice" role="status"><strong id="notice-title"></strong><span id="notice-detail"></span></div>
+      <div class="filters">
+        <label>Model dự báo<select id="model"></select></label>
+        <label>Nhóm phương tiện<select id="metric"><option value="total">Tổng số xe</option><option value="0">Xe hai bánh</option><option value="1">Xe buýt</option><option value="2">Ô tô</option><option value="3">Xe tải</option></select></label>
+        <label>Lịch sử hiển thị<select id="history"><option value="60">1 giờ</option><option value="120" selected>2 giờ</option><option value="360">6 giờ</option></select></label>
+        <div class="lead-control"><span>Xem dự báo sau</span><div id="lead-buttons" class="segmented" role="group" aria-label="Mốc dự báo"><button data-lead="15" aria-pressed="true">15 phút</button><button data-lead="30" aria-pressed="false">30 phút</button><button data-lead="60" aria-pressed="false">60 phút</button></div><select id="horizon" aria-label="Mốc dự báo" hidden><option value="15">15</option><option value="30">30</option><option value="60">60</option></select></div>
+      </div>
+      <div class="stats">
+        <article><span>Quan sát gần nhất</span><div class="stat-number"><strong id="observed-value">—</strong><span>xe</span></div><small id="observed-time">Chưa có quan sát</small></article>
+        <article class="prediction-stat"><span id="predicted-label">Dự báo sau 15 phút</span><div class="stat-number"><strong id="predicted-value">—</strong><span>xe</span></div><small id="predicted-time">Chưa có dự báo</small></article>
+        <article><span>Thay đổi dự kiến</span><div class="stat-number"><strong id="change-value">—</strong></div><small id="change-detail">So với quan sát gần nhất</small></article>
+      </div>
+      <div class="visual-grid">
+        <section class="chart-panel">
+          <div class="chart-heading"><div><h2 id="chart-title">Lịch sử & dự báo</h2><p class="unit">Số xe trung bình trong vùng quan sát · giờ Việt Nam</p></div><div class="legend"><span class="actual-dot">Quan sát</span><span class="forecast-dot">Dự báo</span><span class="poor-dot">Chất lượng thấp</span></div></div>
+          <div id="chart" tabindex="0" role="group" aria-label="Biểu đồ lịch sử và dự báo. Dùng phím mũi tên trái phải để xem từng điểm."></div>
+          <div id="chart-tooltip" class="chart-readout" aria-live="polite">Di chuyển trên biểu đồ hoặc dùng phím ← → để xem từng điểm.</div><p id="chart-description" class="chart-description"></p>
+        </section>
+        <aside class="detail-panel">
+          <section class="preview-panel" aria-label="Ảnh camera">
+            <div class="preview-heading"><h2>Ảnh camera</h2><button id="preview-retry" type="button" aria-label="Tải lại ảnh camera">↻</button></div>
+            <div id="preview-modes" class="segmented" role="group" aria-label="Thời điểm ảnh"><button type="button" data-preview-mode="observation" aria-pressed="true">Cùng phút</button><button type="button" data-preview-mode="latest" aria-pressed="false">Mới nhất</button></div>
+            <div class="preview-frame"><button id="preview-open" type="button" aria-label="Phóng to ảnh camera" hidden><img id="preview-image" alt="" decoding="async"><span>Phóng to ↗</span></button><div id="preview-placeholder" role="status">Đang chờ ảnh camera</div></div>
+            <p id="preview-time"></p><small id="preview-context">Ảnh được chọn theo thời gian quan sát.</small>
+          </section>
+          <section class="composition-section"><h2>Cơ cấu xe dự báo</h2><p id="composition-time">Tại mốc đang chọn</p><div id="composition" class="composition"></div></section>
+          <div class="quality-section"><h2>Chất lượng đầu vào</h2><div class="quality-value"><strong id="quality-value">—</strong><span>phút đủ điều kiện</span></div><progress id="quality-progress" max="1" value="0" aria-label="Tỷ lệ phút đủ điều kiện"></progress><p id="quality-detail">Chưa có chuỗi quan sát</p><div class="age-row"><span>Dữ liệu đầu vào cách đây</span><strong id="age-value">—</strong></div><small id="origin-time">Chưa có mốc dữ liệu</small></div>
+        </aside>
+      </div>
+      <section class="quality-timeline-panel"><div class="timeline-heading"><h2>Độ đầy đủ của lịch sử</h2><div class="legend"><span class="actual-dot">Đủ điều kiện</span><span class="poor-dot">Chất lượng thấp</span><span class="missing-dot">Thiếu quan sát</span></div></div><div id="quality-timeline" class="quality-timeline" role="img" aria-label="Chất lượng quan sát theo từng phút"></div><div class="timeline-labels"><span id="history-start">—</span><span id="history-end">—</span></div></section>
+      <details class="data-details"><summary>Đối chiếu từng điểm dữ liệu</summary><div class="table-wrap"><table><thead><tr><th>Thời điểm</th><th>Loại dữ liệu</th><th>Số xe</th><th>Chất lượng</th></tr></thead><tbody id="data-rows"></tbody></table></div></details>
+      <footer><p>Số xe trung bình xuất hiện trong vùng camera. Khoảng thiếu quan sát được giữ trống.</p><details><summary>Nguồn dữ liệu</summary><p id="lineage"></p></details></footer>
+      <dialog id="preview-dialog" aria-labelledby="preview-dialog-title"><div class="dialog-heading"><div><h2 id="preview-dialog-title">Ảnh camera</h2><p id="preview-dialog-time"></p></div><button id="preview-close" type="button" aria-label="Đóng ảnh phóng to">Đóng ×</button></div><p id="preview-full-status" role="status"></p><img id="preview-full-image" alt="" hidden></dialog>
+    </div>
+  </section>
+</main>
+</body>
+</html>

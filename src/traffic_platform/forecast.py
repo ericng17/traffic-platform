@@ -90,6 +90,10 @@ def run_once(store, settings, bundle, now=None):
                 "input_archive": str(input_path),
                 "quality": {"missing_nodes": int((processor.age > 0).sum()),
                             "max_gap_minutes": int(processor.age.max()),
+                            "history_observed_fraction": float(np.asarray(qualities)[:, :, 0].mean()),
+                            "warmup": bool(m.get('binding') and latest <
+                                           int(datetime.fromisoformat(m['binding']['live_start']).timestamp())
+                                           + history * 60),
                             "eligible_nodes_latest": sum(bool(row["eligible"]) for row in current.values()),
                             "degraded": bool((processor.age > 0).any()
                                              or sum(bool(row["eligible"]) for row in current.values()) < len(nodes))},
@@ -109,9 +113,20 @@ def run_once(store, settings, bundle, now=None):
 
 
 def run(store, settings, bundle, once=False):
+    return run_many(store, settings, [bundle], once)
+
+
+def run_many(store, settings, bundles, once=False):
+    ids = [bundle.manifest['model_id'] for bundle in bundles]
+    if not ids or len(set(ids)) != len(ids):
+        raise ValueError('FORECAST_REQUIRES_DISTINCT_BUNDLES')
     while True:
-        result = run_once(store, settings, bundle)
-        print(json.dumps({k: result[k] for k in ("state", "deployment_id", "origin") if k in result}), flush=True)
+        results = []
+        for bundle in bundles:
+            result = run_once(store, settings, bundle)
+            results.append(result)
+            print(json.dumps({**{k: result[k] for k in ('state', 'deployment_id', 'origin') if k in result},
+                              'model_kind': bundle.manifest['kind']}), flush=True)
         if once:
-            return result
+            return results[0] if len(results) == 1 else results
         time.sleep(settings.poll_seconds)

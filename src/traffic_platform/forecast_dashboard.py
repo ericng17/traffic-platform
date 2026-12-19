@@ -34,12 +34,19 @@ def data(store, settings, cameras, camera_id=None, deployment_id=None, history_m
         candidates = [row for row in candidates if row['result'].get('node_ids')
                       and set(row['result']['node_ids']) == set(nodes) and not row['result'].get('fixture', True)]
         candidates.sort(key=lambda row: (row['result']['origin'], row['issued_at']), reverse=True)
+        # The dashboard selects a model family. A rolling bundle deployment must not
+        # leave an already open browser pinned to an older run of the same family.
+        requested = next((row for row in candidates if row['deployment_id'] == deployment_id), None)
+        newest = {}
+        for row in candidates:
+            newest.setdefault(row['result']['model_kind'], row)
+        candidates = list(newest.values())
         models = [{'deployment_id': row['deployment_id'], 'kind': row['result']['model_kind'],
                    'model_id': row['result']['model_id'], 'detector_id': row['result']['detector_id'],
                    'origin': row['result']['origin']} for row in candidates]
-        chosen = next((row for row in candidates if row['deployment_id'] == deployment_id), None) if deployment_id else (
+        chosen = newest.get(requested['result']['model_kind']) if requested else (
             candidates[0] if candidates else None)
-        if deployment_id and chosen is None:
+        if deployment_id and requested is None:
             raise ValueError('DASHBOARD_DEPLOYMENT_NOT_FOUND_IN_28_COHORT')
         base = {'scope': '28-camera forecast; observed mean vehicle presence in ROI',
                 'cameras': cameras, 'camera_id': camera_id, 'models': models, 'class_order': CLASSES,
@@ -80,6 +87,8 @@ def data(store, settings, cameras, camera_id=None, deployment_id=None, history_m
 def attach(app, store, settings, authenticated, cohort_path=None):
     web = Path(__file__).with_name('forecast_web')
     cohort_path = cohort_path or Path(__file__).resolve().parents[2] / 'config/cameras/cohort-28.json'
+    from .forecast_preview import attach as attach_preview
+    attach_preview(app, store, settings, authenticated, lambda: cohort(cohort_path))
     app.mount('/dashboard/assets', StaticFiles(directory=web), name='forecast-assets')
 
     @app.get('/dashboard', include_in_schema=False)
@@ -87,7 +96,7 @@ def attach(app, store, settings, authenticated, cohort_path=None):
         return FileResponse(web / 'index.html', headers={
             'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
             'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; "
-                                     "connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'"})
+                                     "connect-src 'self'; img-src 'self' data: blob:; frame-ancestors 'none'"})
 
     @app.get('/dashboard/data', dependencies=[Depends(authenticated)])
     def dashboard_data(camera_id: str | None = None, deployment_id: str | None = None,

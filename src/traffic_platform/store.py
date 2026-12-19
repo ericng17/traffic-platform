@@ -106,6 +106,30 @@ class Store:
                 raise ValueError("EVENT_ID_COLLISION: existing durable event has different content")
         return bool(inserted)
 
+    @staticmethod
+    def enqueue_many(conn, lane, events):
+        """Pipeline a batch of immutable events, then verify conflicts in one query."""
+        if not events:
+            return
+        expected = {}
+        for event_id, topic, key, payload in events:
+            value = {'topic': topic, 'key': key, 'payload': payload}
+            if event_id in expected and canonical(expected[event_id]) != canonical(value):
+                raise ValueError('EVENT_ID_COLLISION: conflicting events in batch')
+            expected[event_id] = value
+        with conn.cursor() as cursor:
+            cursor.executemany(
+                'INSERT INTO outbox(lane,event_id,topic,key,payload) VALUES(%s,%s,%s,%s,%s) '
+                'ON CONFLICT DO NOTHING',
+                [(lane, event_id, event['topic'], event['key'], Jsonb(event['payload']))
+                 for event_id, event in expected.items()],
+            )
+        rows = conn.execute('SELECT event_id,topic,key,payload FROM outbox WHERE lane=%s AND event_id=ANY(%s)',
+                            (lane, list(expected))).fetchall()
+        actual = {row['event_id']: {key: row[key] for key in ('topic', 'key', 'payload')} for row in rows}
+        if canonical(actual) != canonical(expected):
+            raise ValueError('EVENT_ID_COLLISION: existing durable event has different content')
+
     def publish_image(self, settings, image, replay_id=None):
         with self.connect() as conn:
             return self.enqueue_image(conn, settings, image, replay_id)
@@ -250,3 +274,28 @@ class Store:
             ).fetchone()
         row["server_time"] = datetime.now(timezone.utc).isoformat()
         return row
+
+
+class WorkerStore(Store):
+    """One reusable connection for the worker's sequential read and write transactions."""
+
+    def __init__(self, database_url):
+        super().__init__(database_url)
+        self._connection = None
+
+    @contextmanager
+    def connect(self):
+        if self._connection is None or self._connection.closed:
+            self._connection = psycopg.connect(self.database_url, row_factory=dict_row, autocommit=True)
+        try:
+            with self._connection.transaction():
+                yield self._connection
+        except BaseException:
+            if self._connection.broken:
+                self.close()
+            raise
+
+    def close(self):
+        if self._connection is not None:
+            self._connection.close()
+            self._connection = None
