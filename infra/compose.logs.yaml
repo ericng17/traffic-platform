@@ -1,0 +1,33 @@
+name: traffic-logs
+services:
+  dozzle:
+    container_name: traffic-dozzle
+    image: ${DOZZLE_IMAGE:-amir20/dozzle:v11.6.2}
+    environment:
+      DOZZLE_BASE: /logs
+      DOZZLE_AUTH_PROVIDER: none
+      DOZZLE_ENABLE_ACTIONS: "false"
+      DOZZLE_ENABLE_SHELL: "false"
+      DOZZLE_ENABLE_MCP: "false"
+      DOZZLE_DISABLE_SETUP_WIZARD: "true"
+      DOZZLE_AUTO_UPDATE: "off"
+      DOZZLE_RELEASE_CHECK_MODE: manual
+      DOZZLE_IMAGE_CHECK_MODE: "off"
+      DOZZLE_NO_ANALYTICS: "true"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - dozzle-data:/data
+    networks: [platform]
+    restart: unless-stopped
+    mem_limit: 192m
+    cpus: 0.25
+    logging:
+      driver: local
+volumes:
+  dozzle-data:
+    external: true
+    name: traffic-dozzle-data
+networks:
+  platform:
+    external: true
+    name: traffic-platform_default

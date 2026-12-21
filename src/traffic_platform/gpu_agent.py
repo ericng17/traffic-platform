@@ -98,6 +98,10 @@ def tunnel(config):
         checked = subprocess.run(options + ['-O', 'check', config['vps_target']], capture_output=True, timeout=12)
         if checked.returncode == 0:
             return
+        # The host lease prevents another worker from replacing this control socket.
+        # A dead SSH master can leave its socket behind after a VPS or pod restart.
+        if socket.is_socket():
+            socket.unlink()
         subprocess.run(options + ['-i', str(folder / 'vps_ed25519'), '-o', 'IdentitiesOnly=yes',
                                   '-o', 'ExitOnForwardFailure=yes', '-o', 'ServerAliveInterval=15',
                                   '-o', 'ServerAliveCountMax=3', '-M', '-N', '-f',
@@ -148,6 +152,7 @@ def watch(config):
     reader = None
     draining_at = None
     retry_at = 0
+    next_tunnel_check = 0
     with lease(state / 'worker.lock'), stop_signals(stop):
         try:
             while True:
@@ -176,12 +181,21 @@ def watch(config):
                     report['phase'] = 'retrying'
                 if stop.is_set() and child is None:
                     break
+                if not stop.is_set() and child is not None and now >= next_tunnel_check:
+                    try:
+                        tunnel(config)
+                        report['phase'] = 'running'
+                        report.pop('last_error', None)
+                    except (OSError, subprocess.SubprocessError, ValueError) as error:
+                        report.update(phase='reconnecting', last_error=type(error).__name__)
+                    next_tunnel_check = now + 15
                 if child is None and now >= retry_at:
                     try:
                         tunnel(config)
                         child = subprocess.Popen(worker_command(config), cwd=config['root'], env=environment(config),
                                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
                         report.update(phase='running', child_pid=child.pid)
+                        next_tunnel_check = now + 15
                         def read_output(process):
                             for line in process.stdout:
                                 logger.info(line.rstrip())

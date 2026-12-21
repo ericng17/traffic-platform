@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import signal
 import sys
+import socket
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
@@ -85,6 +86,64 @@ def test_worker_lease_and_foreign_pid_are_not_owned(config):
             with gpu_agent.lease(lock):
                 pass
     assert gpu_agent.status(config)['process_running'] is False
+
+
+def test_tunnel_replaces_stale_control_socket(config, monkeypatch):
+    config.update(vps_port=6418, vps_target='worker@example.test')
+    folder = Path(config['root']) / '.secrets'
+    folder.mkdir()
+    stale = socket.socket(socket.AF_UNIX)
+    stale.bind(str(folder / 'vps.sock'))
+    stale.close()
+    calls = []
+    def run(command, **kwargs):
+        calls.append(command)
+        if '-O' in command:
+            return SimpleNamespace(returncode=255)
+        assert not (folder / 'vps.sock').exists()
+        return SimpleNamespace(returncode=0)
+    monkeypatch.setattr(gpu_agent.subprocess, 'run', run)
+    gpu_agent.tunnel(config)
+    assert len(calls) == 2 and '-M' in calls[1]
+
+
+def test_supervisor_repairs_tunnel_while_worker_is_alive(config, monkeypatch):
+    config['max_run_seconds'] = 40
+    timer = [1000.]
+    marker = Path(config['state']) / 'drain'
+    real_event = __import__('threading').Event
+    class FastEvent:
+        def __init__(self):
+            self.inner = real_event()
+        def is_set(self):
+            return self.inner.is_set()
+        def set(self):
+            self.inner.set()
+        def wait(self, _):
+            timer[0] += 16
+    child = SimpleNamespace(pid=999, stdout=iter(()), stopped=False)
+    child.poll = lambda: 0 if child.stopped else None
+    child.wait = lambda **_: 0
+    def terminate():
+        child.stopped = True
+    child.terminate = terminate
+    monkeypatch.setattr(gpu_agent.time, 'time', lambda: timer[0])
+    monkeypatch.setattr(gpu_agent, 'threading', SimpleNamespace(Event=FastEvent,
+                       Thread=__import__('threading').Thread))
+    monkeypatch.setattr(gpu_agent.subprocess, 'Popen', lambda *a, **kw: child)
+    monkeypatch.setattr(gpu_agent, 'environment', lambda _: {})
+    checked = []
+    def repair(_):
+        checked.append(timer[0])
+        if len(checked) == 2:
+            raise OSError('SSH master lost after startup')
+        if len(checked) == 3:
+            marker.touch()
+    monkeypatch.setattr(gpu_agent, 'tunnel', repair)
+    gpu_agent.watch(config)
+    report = json.loads((Path(config['state']) / 'status.json').read_text())
+    assert len(checked) >= 3 and report['drained']
+    assert report['restarts'] == 0
 
 
 def test_budget_drains_only_own_child_and_keeps_final_status(config, monkeypatch):

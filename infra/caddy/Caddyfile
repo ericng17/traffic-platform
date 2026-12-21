@@ -1,0 +1,93 @@
+{
+	servers {
+		protocols h1 h2
+	}
+}
+
+{$FORECAST_DOMAIN} {
+	@compress not path /logs /logs/*
+	encode @compress zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		Strict-Transport-Security "max-age=86400"
+		-Server
+	}
+
+	@home path /
+	redir @home /dashboard 302
+	redir /ops /ops/ 308
+	redir /logs /logs/ 308
+	redir /grafana /grafana/ 308
+	redir /prometheus /prometheus/ 308
+	redir /crawler /crawler/ 308
+
+	@operations path /ops/* /logs/* /grafana/* /prometheus/*
+	handle @operations {
+		route {
+			basic_auth bcrypt "Traffic operations" {
+				{$OPS_USERNAME} {$OPS_PASSWORD_HASH}
+			}
+			@unsafe_prometheus path /prometheus/api/v1/admin/* /prometheus/-/reload /prometheus/-/quit
+			respond @unsafe_prometheus "Not found" 404
+			header Cache-Control no-store
+
+			@read_api {
+				method GET HEAD
+				path /ops/api/status /ops/api/models /ops/api/metrics /ops/api/lake/datasets /ops/api/lake/commits /ops/api/lake/files /ops/api/lake/jobs
+			}
+			handle @read_api {
+				uri strip_prefix /ops/api
+				reverse_proxy api:8000 {
+					header_up Authorization "Bearer {$PLATFORM_API_TOKEN}"
+				}
+			}
+			handle /ops/api/* {
+				respond "Not found" 404
+			}
+			handle_path /ops/gpu/* {
+				root * /srv/gpu
+				file_server
+			}
+			handle_path /ops/* {
+				root * /srv/operations
+				file_server
+			}
+			handle /logs/* {
+				reverse_proxy traffic-dozzle:8080 {
+					header_up -Authorization
+					flush_interval -1
+				}
+			}
+			handle /grafana/* {
+				reverse_proxy grafana:3000 {
+					header_up -Authorization
+				}
+			}
+			handle_path /prometheus/* {
+				reverse_proxy prometheus:9090 {
+					header_up -Authorization
+				}
+			}
+		}
+	}
+
+	handle_path /crawler/* {
+		reverse_proxy traffic-crawler-ui:8000
+	}
+
+	@forecast {
+		method GET HEAD
+		path /dashboard /dashboard/* /forecasts/latest /models /health/live /health/ready /docs /docs/* /redoc /openapi.json
+	}
+	handle @forecast {
+		reverse_proxy api:8000
+	}
+	handle {
+		respond "Not found" 404
+	}
+	log {
+		output stdout
+		format json
+	}
+}

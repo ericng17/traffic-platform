@@ -106,6 +106,9 @@ Workload 28 camera/13 giây dùng [LIVE_COUNTS_RUNBOOK.md](LIVE_COUNTS_RUNBOOK.m
 config weights/ROI đã pin, service worker GPU và gate PostgreSQL → Silver → Gold readback.
 GPU thuê RunPod dùng [GPU_POOL_RUNBOOK.md](GPU_POOL_RUNBOOK.md) để giữ offset khi đổi máy
 và thêm worker cùng consumer group; đã có triển khai nguồn 28 và bằng chứng HF readback.
+Forecast live ba model trên CPU và chuyển UI khỏi dữ liệu 30/11 xem
+[FORECAST_LIVE_RUNBOOK.md](FORECAST_LIVE_RUNBOOK.md).
+App forecast có domain HTTPS riêng; xem [FORECAST_DOMAIN_RUNBOOK.md](FORECAST_DOMAIN_RUNBOOK.md).
 Phần dưới là hướng dẫn cấu hình detector tổng quát.
 
 Copy code repo, weights thật và ROI đã duyệt đến GPU server. Copy

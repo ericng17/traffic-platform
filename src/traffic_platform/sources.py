@@ -34,7 +34,7 @@ def hf_filesystem():
 def read_bytes(uri, max_bytes=16 * 1024 * 1024):
     if uri.startswith("hf://"):
         hf_filesystem().invalidate_cache(uri)
-        stream = hf_filesystem().open(uri, "rb")
+        stream = hf_filesystem().open(uri, "rb", block_size=0)
     else:
         stream = open(uri.removeprefix("file://"), "rb")
     with stream:

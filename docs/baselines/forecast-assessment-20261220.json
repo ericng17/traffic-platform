@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "scope": "frozen 28-camera forecast accuracy and bounded CPU/API benchmark",
+  "historical_dataset_id": "3ff01b6a916b9243ece0cff19eb44fac5b47626fa442a846bc3e8bf23cd0a081",
+  "test_windows": 4143,
+  "training_repeated": false,
+  "test_total_mae": {
+    "stgcn": {
+      "15": 4.046263736500748,
+      "30": 4.267414833560965,
+      "60": 4.727425965976839
+    },
+    "dcrnn": {
+      "15": 4.087715921415894,
+      "30": 4.485139830316008,
+      "60": 5.125333605836603
+    },
+    "graphwavenet": {
+      "15": 3.936818917784125,
+      "30": 4.2636722216830405,
+      "60": 4.863997906188723
+    },
+    "persistence_repaired_input": {
+      "15": 4.8986650264663245,
+      "30": 5.324536827195788,
+      "60": 6.3632565598997655
+    },
+    "seasonal_train_only": {
+      "15": 4.728290651355273,
+      "30": 4.717295721710351,
+      "60": 4.709673283626436
+    }
+  },
+  "model_ids": {
+    "stgcn": "569b645ae44fabefb84d461171aba4f02602a95106fb1acd0e284d8ca2052bcd",
+    "dcrnn": "3e381464e994540e3c0a868b9a06f964b900cf987c9e37eda6adf4780f62a684",
+    "graphwavenet": "39f0044a4bf5099f8fd73ddac0f85f418b9da4bc78441e4991eaa4569178bcd0"
+  },
+  "vps_image_id": "sha256:322bd30e1c115f43f4efaadeb7a9d3426a4b03f68fabf92eda7cde79c43ff200",
+  "benchmark_source_sha256": "50a10e42770624c31a77fb70faf23329e953120d8277b07f380996eb69cf9cda",
+  "vps_benchmark_completed_at": "2026-12-20T13:50:23.007397+00:00",
+  "service_latency_ms": {
+    "stgcn": {
+      "n": 50,
+      "mean": 244.67132379766554,
+      "p50": 218.91686849994585,
+      "p95": 394.08531710068917,
+      "p99": 449.48219867859723,
+      "max": 470.3084570064675
+    },
+    "dcrnn": {
+      "n": 50,
+      "mean": 377.56806812249124,
+      "p50": 380.91665401589125,
+      "p95": 501.5359163458925,
+      "p99": 568.5448534908937,
+      "max": 578.7402830028441
+    },
+    "graphwavenet": {
+      "n": 50,
+      "mean": 545.8341540588299,
+      "p50": 521.5294374938821,
+      "p95": 682.4789040445467,
+      "p99": 703.863493273675,
+      "max": 708.2121340208687
+    }
+  },
+  "three_model_cycle_ms": {
+    "n": 50,
+    "mean": 1168.1077559804544,
+    "p50": 1177.8997625078773,
+    "p95": 1418.8044403519598,
+    "p99": 1485.497944872186,
+    "max": 1491.7556069849525
+  },
+  "live_snapshot_as_of": "2026-12-20T13:46:17.587606+00:00",
+  "live_latest_forecast_age_seconds": 9977.587605953217,
+  "gates": {
+    "historical_accuracy_completed": true,
+    "cpu_service_benchmark_completed": true,
+    "public_api_benchmark_completed": true,
+    "owned_test_database_removed": true,
+    "realtime_acceptance": false,
+    "realtime_reason": "Live snapshot has stale inputs/forecasts and forecasts issued after target times"
+  },
+  "report": "data/validation/forecast-assessment-20261220/REPORT.md",
+  "cloud_receipt": "data/validation/forecast-assessment-20261220/cloud-receipt.json"
+}

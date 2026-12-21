@@ -71,6 +71,25 @@ def test_upload_timeout_removes_only_its_container_and_keeps_ciphertext(tmp_path
     assert (tmp_path / 'bundle.tar.gz.age').read_bytes() == b'ciphertext-kept'
 
 
+def test_upload_uses_bounded_native_buffers_without_exposing_token(monkeypatch):
+    from traffic_platform import backup_cli
+    calls = []
+    monkeypatch.setenv('HF_TOKEN', 'private-test-token')
+    def completed(command, **kwargs):
+        calls.append(command)
+        return '{"state":"COMMITTED"}'
+    monkeypatch.setattr(backup_cli.subprocess, 'check_output', completed)
+    assert backup_cli.upload_container({'backup_image': 'test-backup', 'bucket_uri': 'hf://buckets/test/backup'})['state'] == 'COMMITTED'
+    command = calls[0]
+    assert '--memory=1g' in command
+    assert 'HF_XET_RECONSTRUCTION_DOWNLOAD_BUFFER_LIMIT=128mb' in command
+    assert 'HF_XET_DATA_MAX_CONCURRENT_FILE_INGESTION=1' in command
+    assert 'HF_XET_FIXED_UPLOAD_CONCURRENCY=2' in command
+    assert 'HF_XET_FIXED_DOWNLOAD_CONCURRENCY=2' in command
+    assert 'HF_XET_RECONSTRUCTION_MIN_PREFETCH_BUFFER=32mb' in command
+    assert 'private-test-token' not in ' '.join(command)
+
+
 def test_backup_refreshes_containers_after_waiting_for_lake(monkeypatch):
     capture = DockerCapture(load_config('config/backup-hf.json'))
     objects = [{'Id': name, 'State': {'Status': 'running'},

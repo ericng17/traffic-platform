@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh GPU 28 worker log view every 15 seconds
+
+[Timer]
+OnBootSec=15s
+OnUnitInactiveSec=15s
+AccuracySec=1s
+Unit=traffic-gpu-log-snapshot.service
+
+[Install]
+WantedBy=timers.target

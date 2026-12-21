@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Traffic · Vận hành</title><link rel="stylesheet" href="style.css"></head>
+<body><main><p class="eyebrow">TRAFFIC PLATFORM · 28 CAMERA</p><h1>Theo dõi hệ thống</h1><p class="intro">Mở log, theo dõi ảnh mới và kiểm tra độ trễ của pipeline.</p>
+<section class="grid">
+<a class="card primary" href="/logs/"><span class="label">LOG DOCKER · VPS</span><h2>Log tất cả container ↗</h2><p>Chọn crawler, dispatch, Kafka, Spark, PostgreSQL, API hoặc forecast. Xem log trực tiếp và tìm lỗi.</p></a>
+<a class="card primary" href="/ops/gpu/"><span class="label">LOG WORKER · RUNPOD</span><h2>Worker GPU 28 camera ↗</h2><p>Log gần nhất, heartbeat và thời gian xử lý batch. Tự cập nhật; hiển thị thời điểm lấy log.</p></a>
+<a class="card" href="/grafana/d/traffic-pipeline/traffic-pipeline"><span class="label">GRAFANA</span><h2>Dashboard vận hành ↗</h2><p>Độ mới dữ liệu, backlog, lỗi và trạng thái pipeline. Dùng tài khoản Grafana hiện có.</p></a>
+<a class="card" href="/prometheus/"><span class="label">PROMETHEUS</span><h2>Metrics &amp; targets ↗</h2><p>Truy vấn metric, xem scrape targets và trạng thái cảnh báo.</p></a>
+<a class="card" href="/crawler/"><span class="label">CRAWLER</span><h2>Ảnh và hàng chờ upload ↗</h2><p>Xem 28 camera, ảnh đã chụp, lỗi nguồn và metadata đang chờ. Dùng mã truy cập crawler hiện có.</p></a>
+<a class="card" href="/dashboard"><span class="label">FORECAST</span><h2>Dự báo giao thông ↗</h2><p>Quan sát theo phút, dự báo 15/30/60 phút và chất lượng dữ liệu đầu vào.</p></a>
+</section><section class="details"><h2>Kiểm tra nhanh</h2><nav><a href="/ops/api/status">Trạng thái pipeline</a><a href="/ops/api/metrics">Metrics API</a><a href="/ops/api/lake/datasets">Catalog data lake</a><a href="/docs">Tài liệu API</a></nav><p>Đọc log Kafka/PostgreSQL/Spark trong Log Docker. Các cổng dữ liệu nội bộ tiếp tục phục vụ pipeline trên mạng riêng.</p></section></main></body></html>

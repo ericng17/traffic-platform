@@ -6,7 +6,9 @@
 Không cần train lại model. Luồng 138 nằm ngoài phạm vi triển khai.
 VPS tiếp tục chạy crawler, PostgreSQL, Kafka, Spark và lake writer.
 Đổi hoặc thêm GPU bằng [GPU pool](GPU_POOL_RUNBOOK.md), giữ nguyên detector/group/offset.
-Forecast bundle vẫn cần kiểm chứng và bind detector runtime mới trước khi bật dự báo live.
+Ngày 20/12 đã kiểm chứng và bind detector mới, bật ba forecast model đọc phút mới;
+xem [runbook forecast live](FORECAST_LIVE_RUNBOOK.md). Các mốc trước triển khai dưới đây
+được giữ để đối chiếu lịch sử.
 
 ## Mốc trước triển khai
 

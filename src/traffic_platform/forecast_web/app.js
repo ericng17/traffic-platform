@@ -354,8 +354,26 @@ async function previewBlob(url, signal) {
     previewBlobs.delete(url);
   }
   const credential = token;
-  const response = await fetch(url, {headers: {Authorization: `Bearer ${credential}`}, signal});
-  if (!response.ok) throw new Error(`Không tải được ảnh (HTTP ${response.status}).`);
+  let response;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    response = await fetch(url, {headers: {Authorization: `Bearer ${credential}`}, signal});
+    if (response.ok) break;
+    if (![429, 503].includes(response.status) || attempt === 2) {
+      throw new Error(`Không tải được ảnh (HTTP ${response.status}).`);
+    }
+    const header = response.headers.get("Retry-After");
+    const seconds = Number(header);
+    const delay = header && Number.isFinite(seconds) ? Math.max(0, seconds * 1000)
+      : header && Number.isFinite(Date.parse(header)) ? Math.max(0, Date.parse(header) - Date.now())
+      : (attempt + 1) * 1000;
+    await response.body?.cancel();
+    if (signal.aborted) throw new DOMException("Aborted", "AbortError");
+    await new Promise((resolve, reject) => {
+      const abort = () => {clearTimeout(timer); reject(new DOMException("Aborted", "AbortError"));};
+      const timer = setTimeout(() => {signal.removeEventListener("abort", abort); resolve();}, delay);
+      signal.addEventListener("abort", abort, {once: true});
+    });
+  }
   const blob = await response.blob();
   if (!credential || credential !== token || signal.aborted) throw new DOMException("Aborted", "AbortError");
   const objectUrl = URL.createObjectURL(blob);

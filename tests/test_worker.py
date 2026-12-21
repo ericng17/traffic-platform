@@ -11,7 +11,7 @@ from PIL import Image
 from traffic_platform import worker
 from traffic_platform.contracts import ImageEvent, digest, utc
 from traffic_platform.settings import Settings
-from traffic_platform.sources import SourceCache
+from traffic_platform.sources import SourceCache, read_bytes
 
 
 def event(identity='one'):
@@ -23,6 +23,17 @@ def empty_store():
     store = MagicMock()
     store.connect.return_value.__enter__.return_value.execute.return_value.fetchall.return_value = []
     return store
+
+
+def test_preview_byte_reader_sees_new_hf_objects_without_listing(monkeypatch):
+    from traffic_platform import sources
+    def open_stream(uri, mode, block_size=None):
+        if block_size != 0:
+            raise FileNotFoundError('new object absent from cached parent listing')
+        return io.BytesIO(b'new-image-bytes')
+    monkeypatch.setattr(sources, 'hf_filesystem', lambda: SimpleNamespace(
+        open=open_stream, invalidate_cache=lambda _: None))
+    assert read_bytes('hf://buckets/test/images/new.jpg', max_bytes=100) == b'new-image-bytes'
 
 
 def test_batch_failure_does_not_enqueue_or_commit_offsets(tmp_path):

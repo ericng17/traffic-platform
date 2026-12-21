@@ -1,5 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
+const basePath = new URL('.', window.location.href).pathname.replace(/\/$/, '');
 const stateNames = {captured:'Chờ upload', uploaded:'Chờ metadata', accepted:'Đã vào hệ thống', quarantined:'Cần kiểm tra', writing:'Đang lưu', planned:'Đang chụp', unchanged:'Ảnh không đổi', fetch_error:'Lỗi lấy ảnh', missed:'Lỡ lượt', backpressure:'Spool đầy'};
 const errors = new Set(['fetch_error', 'missed', 'backpressure', 'quarantined']);
 let token = '', snapshot = null, timer = null, loading = false, generation = 0, detailCamera = null, nextHistory = null;
@@ -10,7 +11,7 @@ const age = value => { const seconds = Math.max(0, (Date.now() - new Date(value)
 const bytes = value => `${((value || 0) / 1024 / 1024).toLocaleString('vi-VN', {maximumFractionDigits:1})} MB`;
 function node(tag, className, text) { const element = document.createElement(tag); if (className) element.className = className; if (text !== undefined) element.textContent = text; return element; }
 async function api(path, image = false) {
-  const response = await fetch(path, {headers:{Authorization:`Bearer ${token}`}, cache:image?'default':'no-store'});
+  const response = await fetch(basePath + path, {headers:{Authorization:`Bearer ${token}`}, cache:image?'default':'no-store'});
   if (!response.ok) { let detail = 'Không kết nối được với trình theo dõi.'; try { detail = (await response.json()).detail || detail; } catch {} const error = new Error(detail); error.status = response.status; throw error; }
   return image ? response.blob() : response.json();
 }

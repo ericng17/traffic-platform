@@ -1,0 +1,18 @@
+[Unit]
+Description=Read-only GPU 28 worker log snapshot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/traffic-platform/scripts/ops/gpu_log_snapshot.py --config /opt/traffic-platform/.secrets/gpu28-log-reader.json
+TimeoutStartSec=22
+Nice=10
+CPUQuota=10%
+MemoryMax=96M
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/traffic-platform/data/operations/gpu28
+

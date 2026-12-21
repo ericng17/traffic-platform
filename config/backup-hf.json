@@ -8,13 +8,62 @@
   "recipients_file": "/etc/traffic-backup/recipients.txt",
   "backup_image": "traffic-platform-backup:0.1.0",
   "docker_network": "traffic-platform_default",
-  "projects": ["traffic-platform", "traffic-camera-crawler"],
-  "timer_units": ["traffic-lake.timer"],
-  "wait_units": ["traffic-lake.service"],
-  "writer_units": ["traffic-crawler.service"],
-  "project_paths": [".env", "config", "infra", "src", "scripts", "pyproject.toml", "uv.lock", "artifacts", ".secrets/hf-lake.env", ".secrets/hf-collector.env", ".secrets/crawler.env", ".secrets/hf-backup.env"],
-  "required_project_paths": [".env", "infra/compose.yaml", "config/cameras/cohort-28.json", "src/traffic_platform/store.py", "pyproject.toml", "uv.lock"],
-  "extra_paths": ["/var/lib/traffic-crawler/spool", "/opt/traffic-platform/data/crawler-28", "/etc/traffic-crawler.env", "/etc/traffic-backup/recipients.txt"],
+  "projects": [
+    "traffic-platform",
+    "traffic-camera-crawler"
+  ],
+  "timer_units": [
+    "traffic-lake.timer"
+  ],
+  "wait_units": [
+    "traffic-lake.service"
+  ],
+  "writer_units": [
+    "traffic-crawler.service"
+  ],
+  "project_paths": [
+    ".env",
+    "config",
+    "infra",
+    "src",
+    "scripts",
+    "pyproject.toml",
+    "uv.lock",
+    "artifacts",
+    ".secrets/hf-lake.env",
+    ".secrets/hf-collector.env",
+    ".secrets/crawler.env",
+    ".secrets/hf-backup.env",
+    ".secrets/gpu28-worker.env",
+    ".secrets/gpu28-pool.json",
+    "data/deploy/gpu28",
+    "data/deploy/live-forecast-20261220",
+    "docs/FORECAST_LIVE_RUNBOOK.md",
+    ".secrets/forecast-domain.env",
+    ".secrets/operations-access.json",
+    ".secrets/gpu28-log-reader",
+    ".secrets/gpu28-log-reader.json",
+    ".secrets/gpu28-log-known-hosts",
+    "data/operations/gpu28",
+    "data/deploy/operations-domain",
+    "docs/OPERATIONS_DOMAIN_RUNBOOK.md",
+    "docs/FORECAST_DOMAIN_RUNBOOK.md",
+    "tests/test_operations_logs.py"
+  ],
+  "required_project_paths": [
+    ".env",
+    "infra/compose.yaml",
+    "config/cameras/cohort-28.json",
+    "src/traffic_platform/store.py",
+    "pyproject.toml",
+    "uv.lock"
+  ],
+  "extra_paths": [
+    "/var/lib/traffic-crawler/spool",
+    "/opt/traffic-platform/data/crawler-28",
+    "/etc/traffic-crawler.env",
+    "/etc/traffic-backup/recipients.txt"
+  ],
   "min_free_bytes": 1073741824,
   "upload_timeout_seconds": 1800,
   "keep_local_committed": 1

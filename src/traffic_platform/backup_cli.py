@@ -13,6 +13,23 @@ from pathlib import Path
 
 from .backup_bundle import extract, fetch, keygen, publish, recipients, safe_name, save_json, seal
 
+# The helper has a 1 GiB cgroup. Bound native Xet buffers/concurrency explicitly;
+# a successful small backup does not exercise the multi-gigabyte transfer path.
+BACKUP_XET_ENV = {
+    'HF_XET_HIGH_PERFORMANCE': '0',
+    'HF_XET_FIXED_UPLOAD_CONCURRENCY': '2',
+    'HF_XET_FIXED_DOWNLOAD_CONCURRENCY': '2',
+    'HF_XET_DATA_MAX_CONCURRENT_FILE_INGESTION': '1',
+    'HF_XET_DATA_MAX_CONCURRENT_FILE_DOWNLOADS': '1',
+    'HF_XET_RECONSTRUCTION_DOWNLOAD_BUFFER_SIZE': '64mb',
+    'HF_XET_RECONSTRUCTION_DOWNLOAD_BUFFER_PERFILE_SIZE': '16mb',
+    'HF_XET_RECONSTRUCTION_DOWNLOAD_BUFFER_LIMIT': '128mb',
+    'HF_XET_RECONSTRUCTION_MIN_RECONSTRUCTION_FETCH_SIZE': '16mb',
+    'HF_XET_RECONSTRUCTION_MAX_RECONSTRUCTION_FETCH_SIZE': '64mb',
+    'HF_XET_RECONSTRUCTION_MIN_PREFETCH_BUFFER': '32mb',
+    'HF_XET_SHARD_CHUNK_INDEX_TABLE_MAX_SIZE': '1000000',
+}
+
 
 def load_config(path):
     value = json.loads(Path(path).read_text())
@@ -37,6 +54,8 @@ def upload_container(config, bundle=None):
     command = ['docker', 'run', '--rm', '--name', name, '--memory=1g', '--cpus=0.5', '--env', 'HF_TOKEN',
                '--env', 'HF_HUB_DISABLE_PROGRESS_BARS=1', '--env', 'HF_XET_CHUNK_CACHE_SIZE_BYTES=0',
                '--env', 'HF_XET_SHARD_CACHE_SIZE_LIMIT=67108864']
+    for key, value in BACKUP_XET_ENV.items():
+        command += ['--env', key + '=' + value]
     if bundle is not None:
         if shutil.disk_usage(bundle).free < 2 * (Path(bundle) / 'bundle.tar.gz.age').stat().st_size + 512 * 1024**2:
             raise ValueError('BACKUP_UPLOAD_READBACK_DISK_RESERVE_REQUIRED')

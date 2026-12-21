@@ -1,0 +1,12 @@
+services:
+  crawler-ui:
+    volumes:
+      - ../src/traffic_platform/crawler_web:/app/src/traffic_platform/crawler_web:ro
+    networks:
+      default:
+      platform:
+        aliases: [traffic-crawler-ui]
+networks:
+  platform:
+    external: true
+    name: traffic-platform_default

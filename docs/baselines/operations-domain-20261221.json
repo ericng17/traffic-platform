@@ -1,0 +1,78 @@
+{
+  "checked_at": "2026-12-20T17:20:33.790940+00:00",
+  "domain": "hcmtraffic.duckdns.org",
+  "routes": {
+    "/ops/": {
+      "authorized": 200,
+      "unauthorized": 401
+    },
+    "/logs/": {
+      "authorized": 200,
+      "unauthorized": 401
+    },
+    "/grafana/login": {
+      "authorized": 200,
+      "unauthorized": 401
+    },
+    "/prometheus/": {
+      "authorized": 200,
+      "unauthorized": 401
+    },
+    "/ops/gpu/status.json": {
+      "authorized": 200,
+      "unauthorized": 401
+    },
+    "/ops/api/status": {
+      "authorized": 200,
+      "unauthorized": 401
+    },
+    "/crawler/": {
+      "status": 200
+    },
+    "/crawler/assets/app.js": {
+      "status": 200
+    },
+    "/crawler/api/status": {
+      "status": 401
+    },
+    "/dashboard": {
+      "status": 200
+    },
+    "/metrics": {
+      "status": 404
+    },
+    "/lake/datasets": {
+      "status": 404
+    },
+    "/images": {
+      "status": 404
+    }
+  },
+  "gpu_snapshot_fetched_at": "2026-12-20T17:20:15.076244+00:00",
+  "gpu_worker_id": "gpu-02",
+  "forecast_cameras": 28,
+  "forecast_models": 3,
+  "prometheus_up": [
+    {
+      "metric": {
+        "__name__": "up",
+        "instance": "api:8000",
+        "job": "traffic-api"
+      },
+      "value": [
+        1797787233.788,
+        "1"
+      ]
+    }
+  ],
+  "credentials_file": ".secrets/operations-access.json",
+  "operator_completed_at": "2026-12-20T17:20:33.853491+00:00",
+  "public_verification_file": "data/deploy/operations-domain/public-verification.json",
+  "tests": {
+    "passed": 12,
+    "files": [
+      "tests/test_operations_logs.py",
+      "tests/test_crawler_ui.py"
+    ]
+  }
+}

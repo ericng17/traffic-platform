@@ -1,0 +1,11 @@
+services:
+  prometheus:
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.external-url=https://${FORECAST_DOMAIN:-hcmtraffic.duckdns.org}/prometheus/
+      - --web.route-prefix=/
+  grafana:
+    environment:
+      GF_SERVER_ROOT_URL: https://${FORECAST_DOMAIN:-hcmtraffic.duckdns.org}/grafana/
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"

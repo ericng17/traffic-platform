@@ -128,6 +128,8 @@ Kiểm tra heartbeat, restarts, batch timing và Kafka lag. Đối soát một c
 Lag 0 không chứng minh coverage đủ 28 camera hoặc mọi ảnh đã có count trong Spark.
 Camera không có JPEG hợp lệ vẫn phải báo thiếu riêng, không điền count 0.
 
-Detector ID runtime mới phải được kiểm chứng/bind vào forecast bundle trước khi
-bật dự báo từ dữ liệu phút mới. Việc bật YOLO và publish Gold chưa chứng minh
-dashboard đã có forecast realtime; không gán giả ID detector lịch sử.
+Ngày 20/12 đã kiểm chứng/bind detector và bật ba model forecast live; xem
+[runbook forecast](FORECAST_LIVE_RUNBOOK.md). GPU `gpu-02` hiện dùng generation v2
+và batch 32 / download workers 8 sau gián đoạn dài. Group v1 giữ offset và phạm vi
+backfill riêng. Đổi GPU thông thường tiếp tục group v2; không tạo cutoff mới.
+Supervisor nay tự kiểm tra/mở lại tunnel cả khi child worker chưa thoát.

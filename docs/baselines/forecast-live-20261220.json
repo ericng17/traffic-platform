@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "scope": "28-camera realtime forecast deployment, not long-term coverage/accuracy acceptance",
+  "runtime_detector_id": "f7e1e0140270c78c5a364b119915cd516a61609bc8305d6d2bc2f02bd03652f9",
+  "detector_compatibility": {
+    "passed": true,
+    "images": 112,
+    "cameras": 28,
+    "exact_images": 112,
+    "max_absolute_delta": 0.0,
+    "samples_sha256": "91b56e5bc8d13c12c5378f8224b01eefbf445b91932863624a533aa2bd6950f0",
+    "reference_policy_sha256": "5c78d666dd12082ad2043351b16f6d22a44ffc1831382c6f1b9602e58ece5cc7",
+    "weights_sha256": "097a040cb0a61f0d5e6836a890640b63c15b833b43d756261b5a6ad7745c4412",
+    "roi_sha256": "63e87011b7c098151c7799f91ac67dfaeadb9ece7035550848345d17fdd7b5e9"
+  },
+  "preprocessing": {
+    "schema_version": 1,
+    "passed": true,
+    "dataset_id": "3ff01b6a916b9243ece0cff19eb44fac5b47626fa442a846bc3e8bf23cd0a081",
+    "dataset_sha256": "b18a64c6106ed6cc7123bbd3e1f3d2cb83aa1d2f199adc83828e3e076ffb101b",
+    "preprocessing_identity": "0321a39991eea6d0bf4be1e5122052b042ae4bf105487734e7922fbf5fe1b07f",
+    "minutes": 39650,
+    "cameras": 28,
+    "max_absolute_delta": 9.5367431640625e-07,
+    "observed_mask_matches": true,
+    "missing_age_matches": true,
+    "frozen_parameters": true,
+    "fitted_live_parameters": false
+  },
+  "production_restart_and_replay": {
+    "passed": true,
+    "checked_at": 1797752638.3264482,
+    "models": [
+      {
+        "model_kind": "graphwavenet",
+        "deployment_id": "920fb502a855a3d58646b12d72560e72f03db4176e1c17e690d80838621e927a",
+        "model_id": "39f0044a4bf5099f8fd73ddac0f85f418b9da4bc78441e4991eaa4569178bcd0",
+        "detector_id": "f7e1e0140270c78c5a364b119915cd516a61609bc8305d6d2bc2f02bd03652f9",
+        "origin": 1797752520,
+        "origin_utc": "2026-12-20T07:42:00+00:00",
+        "data_age_seconds": 96.57729148864746,
+        "input_sha256": "695b6ce5016f7d25a924696b0d65d54bcb3df9802b26ca1679a6dcd4eb54d478",
+        "quality": {
+          "warmup": false,
+          "degraded": true,
+          "missing_nodes": 2,
+          "max_gap_minutes": 28973,
+          "eligible_nodes_latest": 26,
+          "history_observed_fraction": 0.10833333333333334
+        }
+      },
+      {
+        "model_kind": "dcrnn",
+        "deployment_id": "ce0f47e0d7f67e94903899fb25a79b09f2607ac95b005e309ad8aa05733fa8d8",
+        "model_id": "3e381464e994540e3c0a868b9a06f964b900cf987c9e37eda6adf4780f62a684",
+        "detector_id": "f7e1e0140270c78c5a364b119915cd516a61609bc8305d6d2bc2f02bd03652f9",
+        "origin": 1797752520,
+        "origin_utc": "2026-12-20T07:42:00+00:00",
+        "data_age_seconds": 96.73029208183289,
+        "input_sha256": "695b6ce5016f7d25a924696b0d65d54bcb3df9802b26ca1679a6dcd4eb54d478",
+        "quality": {
+          "warmup": false,
+          "degraded": true,
+          "missing_nodes": 2,
+          "max_gap_minutes": 28973,
+          "eligible_nodes_latest": 26,
+          "history_observed_fraction": 0.10833333333333334
+        }
+      },
+      {
+        "model_kind": "stgcn",
+        "deployment_id": "036ef69f7a761f91705e6b51510dce741a39a95ce716ee0d5a7bc74647ae448e",
+        "model_id": "569b645ae44fabefb84d461171aba4f02602a95106fb1acd0e284d8ca2052bcd",
+        "detector_id": "f7e1e0140270c78c5a364b119915cd516a61609bc8305d6d2bc2f02bd03652f9",
+        "origin": 1797752520,
+        "origin_utc": "2026-12-20T07:42:00+00:00",
+        "data_age_seconds": 96.86440348625183,
+        "input_sha256": "695b6ce5016f7d25a924696b0d65d54bcb3df9802b26ca1679a6dcd4eb54d478",
+        "quality": {
+          "warmup": false,
+          "degraded": true,
+          "missing_nodes": 2,
+          "max_gap_minutes": 28973,
+          "eligible_nodes_latest": 26,
+          "history_observed_fraction": 0.10833333333333334
+        }
+      }
+    ],
+    "replayed_from_archived_input_tensor": [
+      {
+        "kind": "graphwavenet",
+        "origin": 1797752520,
+        "input_sha256": "695b6ce5016f7d25a924696b0d65d54bcb3df9802b26ca1679a6dcd4eb54d478",
+        "max_absolute_delta": 0.0
+      },
+      {
+        "kind": "dcrnn",
+        "origin": 1797752520,
+        "input_sha256": "695b6ce5016f7d25a924696b0d65d54bcb3df9802b26ca1679a6dcd4eb54d478",
+        "max_absolute_delta": 0.0
+      },
+      {
+        "kind": "stgcn",
+        "origin": 1797752520,
+        "input_sha256": "695b6ce5016f7d25a924696b0d65d54bcb3df9802b26ca1679a6dcd4eb54d478",
+        "max_absolute_delta": 0.0
+      }
+    ],
+    "restart": {
+      "passed": true,
+      "before": {
+        "graphwavenet": 1797752460,
+        "dcrnn": 1797752460,
+        "stgcn": 1797752460
+      },
+      "after": {
+        "graphwavenet": 1797752520,
+        "dcrnn": 1797752520,
+        "stgcn": 1797752520
+      }
+    },
+    "fresh_resume": {
+      "operation": "fresh realtime after long GPU outage",
+      "previous_group_suffix": "hcm28-live-production-v1",
+      "new_group_suffix": "hcm28-live-production-v2",
+      "cutover": "2026-12-20T07:35:08.295424+00:00",
+      "data_removed": false,
+      "deferred_backfill_scope": {
+        "deferred_registered_images_before_cutover": 91459,
+        "oldest": "2026-12-19T17:53:55.58045+00:00",
+        "latest": "2026-12-20T07:35:04.435618+00:00"
+      },
+      "reason": "Realtime first after GPU outage; old group checkpoints and all image/index data retained for deferred backfill"
+    },
+    "forecast_image": "traffic-platform-forecast:live-28-20261220",
+    "api_image": "traffic-platform-api:live-forecast-20261220"
+  },
+  "browser": {
+    "passed": true,
+    "checks": [
+      "live dashboard loaded",
+      "fresh forecast rendered",
+      "three real models and 28 cameras",
+      "verified live detector binding",
+      "open old STGCN selection promotes to live bundle",
+      "dcrnn live 60-minute horizon",
+      "graphwavenet live 60-minute horizon",
+      "historical banner removed for fresh origins",
+      "real latest camera image decoded",
+      "preview retries temporary 503",
+      "mobile fits viewport"
+    ],
+    "origin": 1797753000,
+    "kind": "graphwavenet",
+    "state": "available",
+    "notice": "\u0110\u1ea7u v\u00e0o thi\u1ebfu ho\u1eb7c ch\u1ea5t l\u01b0\u1ee3ng th\u1ea5p",
+    "quality": {
+      "warmup": false,
+      "degraded": true,
+      "missing_nodes": 2,
+      "max_gap_minutes": 28981,
+      "eligible_nodes_latest": 26,
+      "history_observed_fraction": 0.23214285714285715
+    },
+    "updated": "\u0110\u00e3 c\u1eadp nh\u1eadt 14:52 20/12/26 \u00b7 gi\u1edd Vi\u1ec7t Nam"
+  },
+  "live_silver_gold": {
+    "passed": true,
+    "start": "2026-12-20T07:37:00Z",
+    "stop": "2026-12-20T07:38:00Z",
+    "images": 103,
+    "ok_counts": 103,
+    "error_counts": 0,
+    "minutes": 26,
+    "bronze_receipts": 103,
+    "silver_receipts": 103,
+    "gold_receipts": 26,
+    "gpu_evidence_verified": true,
+    "missing_count_image_ids": [],
+    "observed_cameras": 26,
+    "cohort_cameras": 28,
+    "missing_camera_ids": [
+      "58747923b807da0011e33cf5",
+      "662b5a401afb9c00172d91fc"
+    ],
+    "remote_readback": {
+      "state": "PASS",
+      "cache": "fresh",
+      "counts_commit": "95663381f276989a1cf8fbb8bf38ac2905f3e47f8524bc8bb8d6ae30cf6cffc7",
+      "minute_series_v1_commit": "9ed808bb45da76f2f160fda3ae48b849d050748a8f49ca4ab2cf6582ff672709"
+    }
+  },
+  "tests": {
+    "passed": 56,
+    "postgresql": "isolated real PostgreSQL 17",
+    "browser_checks": 11
+  },
+  "limitations": [
+    "Inputs are degraded after the GPU outage; the last hour contains seasonal fallback.",
+    "Registered-image gate does not establish offered-slot coverage for all 28 cameras.",
+    "91459 uncounted images before v2 cutoff remain indexed/on HF for separate backfill.",
+    "Snapshot/model correctness is not independent real-world forecast accuracy."
+  ],
+  "encrypted_deployment_delta_backup": {
+    "schema_version": 1,
+    "backup_id": "d86afd5035a24c17bcd797050227a0af",
+    "bucket_uri": "hf://buckets/ericng17/traffic-platform-backups",
+    "descriptor_key": "deployments/forecast-28/v1/d86afd5035a24c17bcd797050227a0af/c1367ecb26ad169c4acadc1c873bb29372802375cc416b390466a3b6910f54e4.json",
+    "descriptor_sha256": "c1367ecb26ad169c4acadc1c873bb29372802375cc416b390466a3b6910f54e4",
+    "ciphertext_sha256": "8dac71bc0a0e0310a2fb7a292ebf0aae6a3962b60a3204626d5a6f3ed7bc3e06",
+    "bytes": 12606818,
+    "state": "COMMITTED"
+  }
+}
