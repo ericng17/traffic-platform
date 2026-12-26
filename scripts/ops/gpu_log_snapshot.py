@@ -50,7 +50,8 @@ def snapshot(config):
             raise ValueError('GPU_LOG_SNAPSHOT_TOO_LARGE')
         data = json.loads(result.stdout)
         worker = data['worker']
-        keep = ('worker_id', 'phase', 'heartbeat_at', 'last_batch', 'last_batch_at', 'restarts', 'last_error')
+        keep = ('worker_id', 'phase', 'heartbeat_at', 'last_batch', 'last_batch_at', 'restarts', 'last_error',
+                'last_progress', 'last_progress_at')
         value = {'state': 'ok', 'fetched_at': fetched,
                  'worker': {k: worker[k] for k in keep if k in worker}, 'log': redact(data['log'][-131072:])}
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:

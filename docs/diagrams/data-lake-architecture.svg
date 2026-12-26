@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1056" viewBox="0 0 1680 1056" role="img" aria-labelledby="title desc">
+<title id="title">Kiến trúc Data Lake – Giao thông TP.HCM</title>
+<desc id="desc">Luồng 28 camera từ crawler, Hugging Face, PostgreSQL và Kafka qua YOLO và Spark đến dữ liệu nóng phục vụ dự báo. Lake writer công bố snapshot Bronze, Silver, Gold trên Hugging Face. DuckDB đọc snapshot lịch sử.</desc>
+<defs><marker id="tip" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 8 4 L 0 8 Z" fill="#3d6174"/></marker><marker id="tipStorage" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 8 4 L 0 8 Z" fill="#11796d"/></marker></defs>
+<rect x="0" y="0" width="1680" height="1056" rx="0" fill="#f1f5f7" stroke="none"/>
+<rect x="0" y="0" width="1680" height="117" rx="0" fill="#112f3a" stroke="none"/>
+<rect x="45" y="28" width="5" height="59" rx="2" fill="#64d3b8" stroke="none"/>
+<text x="69" y="59" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="39" fill="#ffffff" font-weight="700" letter-spacing="0">Kiến trúc Data Lake</text>
+<text x="71" y="87" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="18" fill="#cde4e9" font-weight="400" letter-spacing="0">Hệ thống dự báo giao thông TP.HCM</text>
+<rect x="1378" y="42" width="252" height="35" rx="17" fill="#214b55" stroke="#487078"/>
+<text x="1401" y="65" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15" fill="#d7f6ed" font-weight="700" letter-spacing="1">PHẠM VI  ·  28 CAMERA</text>
+<rect x="48" y="135" width="1584" height="362" rx="20" fill="#ffffff" stroke="#d5e2e8"/>
+<text x="72" y="166" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="16" fill="#355a70" font-weight="700" letter-spacing="1.35">LUỒNG GẦN REALTIME</text>
+<text x="1131" y="166" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15.5" fill="#49606b" font-weight="400" letter-spacing="0">Kafka truyền metadata ảnh và kết quả đếm</text>
+<rect x="72" y="185" width="156" height="99" rx="12" fill="#ffffff" stroke="#cbdbe3"/>
+<rect x="86" y="200" width="20" height="4" rx="2" fill="#365f80" stroke="none"/>
+<text x="86" y="230" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="21" fill="#122b35" font-weight="700" letter-spacing="0">28 camera</text>
+<text x="86" y="253" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15.5" fill="#49606b" font-weight="400" letter-spacing="0">Ảnh chụp định kỳ</text>
+<text x="86" y="273" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15.5" fill="#49606b" font-weight="400" letter-spacing="0">mỗi 13 giây</text>
+<rect x="254" y="185" width="184" height="99" rx="12" fill="#ffffff" stroke="#cbdbe3"/>
+<rect x="268" y="200" width="20" height="4" rx="2" fill="#365f80" stroke="none"/>
+<text x="268" y="230" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="21" fill="#122b35" font-weight="700" letter-spacing="0">Crawler</text>
+<text x="268" y="253" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15.5" fill="#49606b" font-weight="400" letter-spacing="0">Kiểm ảnh, lưu spool</text>
+<text x="268" y="273" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15.5" fill="#49606b" font-weight="400" letter-spacing="0">SQLite và file JPEG</text>
+<rect x="464" y="185" width="204" height="99" rx="12" fill="#ffffff" stroke="#cbdbe3"/>
+<rect x="478" y="200" width="20" height="4" rx="2" fill="#365f80" stroke="none"/>
+<text x="478" y="230" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="21" fill="#122b35" font-weight="700" letter-spacing="0">API nhận ảnh</text>
+<text x="478" y="253" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15.5" fill="#49606b" font-weight="400" letter-spacing="0">Ghi index + outbox</text>
+<text x="478" y="273" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15.5" fill="#49606b" font-weight="400" letter-spacing="0">sau xác minh trên HF</text>
+<rect x="694" y="185" width="166" height="99" rx="12" fill="#f5f0fc" stroke="#d9cbea"/>
+<rect x="708" y="200" width="20" height="4" rx="2" fill="#674697" stroke="none"/>
+<text x="708" y="230" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="21" fill="#122b35" font-weight="700" letter-spacing="0">Kafka Images</text>
+<text x="708" y="253" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15.5" fill="#49606b" font-weight="400" letter-spacing="0">URI, SHA-256</text>
+<text x="708" y="273" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15.5" fill="#49606b" font-weight="400" letter-spacing="0">và metadata ảnh</text>
+<rect x="886" y="185" width="183" height="99" rx="12" fill="#ffffff" stroke="#cbdbe3"/>
+<rect x="900" y="200" width="20" height="4" rx="2" fill="#365f80" stroke="none"/>
+<text x="900" y="230" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="21" fill="#122b35" font-weight="700" letter-spacing="0">YOLO · GPU</text>
+<text x="900" y="253" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15.5" fill="#49606b" font-weight="400" letter-spacing="0">Tải ảnh, kiểm SHA-256</text>
+<text x="900" y="273" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15.5" fill="#49606b" font-weight="400" letter-spacing="0">Đếm xe trong ROI</text>
+<rect x="1095" y="185" width="166" height="99" rx="12" fill="#f5f0fc" stroke="#d9cbea"/>
+<rect x="1109" y="200" width="20" height="4" rx="2" fill="#674697" stroke="none"/>
+<text x="1109" y="230" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="21" fill="#122b35" font-weight="700" letter-spacing="0">Kafka Counts</text>
+<text x="1109" y="253" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15.5" fill="#49606b" font-weight="400" letter-spacing="0">Counts từng ảnh</text>
+<text x="1109" y="273" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15.5" fill="#49606b" font-weight="400" letter-spacing="0">và trạng thái đếm</text>
+<rect x="1287" y="185" width="319" height="99" rx="12" fill="#ffffff" stroke="#cbdbe3"/>
+<rect x="1301" y="200" width="20" height="4" rx="2" fill="#365f80" stroke="none"/>
+<text x="1301" y="230" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="21" fill="#122b35" font-weight="700" letter-spacing="0">Spark Structured Streaming</text>
+<text x="1301" y="253" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15.5" fill="#49606b" font-weight="400" letter-spacing="0">Khử trùng, tổng hợp cửa sổ 1 phút UTC</text>
+<text x="1301" y="273" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15.5" fill="#49606b" font-weight="400" letter-spacing="0">Ghi counts, quality và revision vào DB</text>
+<polyline points="228,234 251,234" fill="none" stroke="#3d6174" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<polyline points="438,234 461,234" fill="none" stroke="#3d6174" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<polyline points="668,234 691,234" fill="none" stroke="#3d6174" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<polyline points="860,234 883,234" fill="none" stroke="#3d6174" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<polyline points="1069,234 1092,234" fill="none" stroke="#3d6174" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<polyline points="1261,234 1284,234" fill="none" stroke="#3d6174" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<text x="469" y="307" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="14" fill="#49606b" font-weight="400" letter-spacing="0">Dispatcher phát Images từ outbox</text>
+<text x="987" y="307" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="14" fill="#49606b" font-weight="400" letter-spacing="0">Outbox + dispatcher phát Counts</text>
+<polyline points="345,284 345,373" fill="none" stroke="#11796d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tipStorage)" stroke-dasharray="5 5"/>
+<text x="360" y="352" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15" fill="#11796d" font-weight="400" letter-spacing="0">Upload JPEG + kiểm SHA-256</text>
+<polyline points="548,415 607,415 607,326 976,326 976,287" fill="none" stroke="#11796d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tipStorage)" stroke-dasharray="5 5"/>
+<text x="651" y="349" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15" fill="#11796d" font-weight="400" letter-spacing="0">Worker đọc JPEG theo URI</text>
+<polyline points="1446,284 1446,346 1008,346 1008,373" fill="none" stroke="#3d6174" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<text x="1198" y="336" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15" fill="#3d6174" font-weight="400" letter-spacing="0">Counts + chuỗi phút</text>
+<rect x="254" y="376" width="294" height="99" rx="12" fill="#f0faf6" stroke="#b8ddd3"/>
+<rect x="268" y="391" width="20" height="4" rx="2" fill="#11796d" stroke="none"/>
+<text x="268" y="421" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="21" fill="#122b35" font-weight="700" letter-spacing="0">HF Bucket nguồn</text>
+<text x="268" y="444" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15.5" fill="#49606b" font-weight="400" letter-spacing="0">Ảnh JPEG gốc đã xác minh</text>
+<text x="268" y="464" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15.5" fill="#49606b" font-weight="400" letter-spacing="0">Bronze manifest tham chiếu URI</text>
+<rect x="650" y="376" width="458" height="99" rx="12" fill="#fffffe" stroke="#afc4d1"/>
+<rect x="664" y="391" width="20" height="4" rx="2" fill="#365f80" stroke="none"/>
+<text x="664" y="421" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="21" fill="#122b35" font-weight="700" letter-spacing="0">PostgreSQL · VPS</text>
+<text x="664" y="444" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15.5" fill="#49606b" font-weight="400" letter-spacing="0">Index ảnh và counts, dữ liệu phút nóng, outbox</text>
+<text x="664" y="464" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15.5" fill="#49606b" font-weight="400" letter-spacing="0">Forecasts, lake catalog, snapshot và receipts</text>
+<rect x="1150" y="376" width="244" height="99" rx="12" fill="#ecf3ff" stroke="#c6d7f3"/>
+<rect x="1164" y="391" width="20" height="4" rx="2" fill="#29558e" stroke="none"/>
+<text x="1164" y="421" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="21" fill="#122b35" font-weight="700" letter-spacing="0">Forecast · CPU</text>
+<text x="1164" y="444" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="14" fill="#49606b" font-weight="400" letter-spacing="0">Đọc phút nóng, lưu kết quả</text>
+<text x="1164" y="464" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="14" fill="#49606b" font-weight="400" letter-spacing="0">STGCN · DCRNN · Graph WaveNet</text>
+<rect x="1421" y="376" width="185" height="99" rx="12" fill="#ecf3ff" stroke="#c6d7f3"/>
+<rect x="1435" y="391" width="20" height="4" rx="2" fill="#29558e" stroke="none"/>
+<text x="1435" y="421" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="21" fill="#122b35" font-weight="700" letter-spacing="0">API / Dashboard</text>
+<text x="1435" y="444" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15.5" fill="#49606b" font-weight="400" letter-spacing="0">Dự báo theo camera</text>
+<text x="1435" y="464" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15.5" fill="#49606b" font-weight="400" letter-spacing="0">Mốc dữ liệu và quality</text>
+<polyline points="1108,419 1147,419" fill="none" stroke="#3d6174" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<polyline points="1150,442 1111,442" fill="none" stroke="#3d6174" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<polyline points="1057,475 1057,486 1513,486 1513,478" fill="none" stroke="#3d6174" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<rect x="48" y="513" width="1584" height="364" rx="20" fill="#ffffff" stroke="#d5e2e8"/>
+<text x="72" y="548" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="16" fill="#355a70" font-weight="700" letter-spacing="1.2">LƯU TRỮ BỀN VỮNG TRÊN HUGGING FACE</text>
+<text x="1224" y="548" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15.5" fill="#49606b" font-weight="400" letter-spacing="0">Parquet · NPZ · snapshot manifest</text>
+<polyline points="879,475 879,561" fill="none" stroke="#11796d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tipStorage)" stroke-dasharray="5 5"/>
+<rect x="491" y="564" width="776" height="99" rx="12" fill="#f0faf6" stroke="#b8ddd3"/>
+<rect x="505" y="579" width="20" height="4" rx="2" fill="#11796d" stroke="none"/>
+<text x="505" y="609" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="21" fill="#122b35" font-weight="700" letter-spacing="0">Lake writer · xuất bản snapshot</text>
+<text x="505" y="632" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15.5" fill="#49606b" font-weight="400" letter-spacing="0">Trích dữ liệu từ PostgreSQL và tensor NPZ từ staging trên VPS</text>
+<text x="505" y="652" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15.5" fill="#49606b" font-weight="400" letter-spacing="0">Upload → đọc lại và đối chiếu SHA-256 → ghi COMMITTED và receipt vào catalog</text>
+<polyline points="879,663 879,683" fill="none" stroke="#11796d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<polyline points="315,683 1360,683" fill="none" stroke="#11796d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<polyline points="315,683 315,702" fill="none" stroke="#11796d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tipStorage)" stroke-dasharray="5 5"/>
+<polyline points="839,683 839,702" fill="none" stroke="#11796d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tipStorage)" stroke-dasharray="5 5"/>
+<polyline points="1360,683 1360,702" fill="none" stroke="#11796d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tipStorage)" stroke-dasharray="5 5"/>
+<rect x="72" y="705" width="486" height="149" rx="12" fill="#fff6ef" stroke="#eccab4"/>
+<rect x="88" y="720" width="24" height="5" rx="2" fill="#99582c" stroke="none"/>
+<text x="88" y="754" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="25" fill="#122b35" font-weight="700" letter-spacing="0">Bronze · Ảnh và metadata gốc</text>
+<text x="88" y="779" font-family="DejaVu Sans Mono, monospace" font-size="15" fill="#99582c" font-weight="600" letter-spacing="0">image_manifests</text>
+<text x="88" y="807" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="16" fill="#49606b" font-weight="400" letter-spacing="0">camera_id, thời điểm chụp, URI, SHA-256</text>
+<text x="88" y="830" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="16" fill="#49606b" font-weight="400" letter-spacing="0">Ảnh gốc giữ tại bucket hoặc dataset nguồn</text>
+<rect x="596" y="705" width="486" height="149" rx="12" fill="#f0f4fa" stroke="#c8d6e7"/>
+<rect x="612" y="720" width="24" height="5" rx="2" fill="#4c647e" stroke="none"/>
+<text x="612" y="754" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="25" fill="#122b35" font-weight="700" letter-spacing="0">Silver · Kết quả đếm từng ảnh</text>
+<text x="612" y="779" font-family="DejaVu Sans Mono, monospace" font-size="15" fill="#4c647e" font-weight="600" letter-spacing="0">counts</text>
+<text x="612" y="807" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="16" fill="#49606b" font-weight="400" letter-spacing="0">Số xe theo lớp, detector ID và trạng thái lỗi</text>
+<text x="612" y="830" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="16" fill="#49606b" font-weight="400" letter-spacing="0">Giữ minute_features legacy trong giai đoạn tương thích</text>
+<rect x="1120" y="705" width="486" height="149" rx="12" fill="#fff8df" stroke="#e7d398"/>
+<rect x="1136" y="720" width="24" height="5" rx="2" fill="#846418" stroke="none"/>
+<text x="1136" y="754" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="25" fill="#122b35" font-weight="700" letter-spacing="0">Gold · Chuỗi phút và dự báo</text>
+<text x="1136" y="779" font-family="DejaVu Sans Mono, monospace" font-size="15" fill="#846418" font-weight="600" letter-spacing="0">minute_series_v1 · forecasts · forecast_inputs</text>
+<text x="1136" y="807" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="16" fill="#49606b" font-weight="400" letter-spacing="0">Số xe trung bình từng phút, revision, quality/missing</text>
+<text x="1136" y="830" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="16" fill="#49606b" font-weight="400" letter-spacing="0">Dự báo đã phát và tensor đầu vào dùng để truy vết</text>
+<polyline points="839,854 839,889 463,889 463,908" fill="none" stroke="#11796d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tipStorage)" stroke-dasharray="5 5"/>
+<polyline points="1360,854 1360,889 839,889" fill="none" stroke="#11796d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<rect x="72" y="911" width="744" height="83" rx="12" fill="#ffffff" stroke="#d5e2e8"/>
+<text x="90" y="940" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="21" fill="#122b35" font-weight="700" letter-spacing="0">DuckDB · Truy vấn lịch sử</text>
+<text x="90" y="966" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15.5" fill="#49606b" font-weight="400" letter-spacing="0">Catalog PostgreSQL chọn snapshot COMMITTED và danh sách file Silver/Gold.</text>
+<rect x="853" y="911" width="753" height="83" rx="12" fill="#ffffff" stroke="#d5e2e8"/>
+<text x="871" y="940" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="21" fill="#122b35" font-weight="700" letter-spacing="0">Vận hành và phục hồi</text>
+<text x="871" y="966" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="15.5" fill="#49606b" font-weight="400" letter-spacing="0">Sao lưu mã hóa lên HF riêng · Prometheus, Grafana và log dịch vụ.</text>
+<polyline points="73,1023 114,1023" fill="none" stroke="#3d6174" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tip)"/>
+<text x="128" y="1028" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="14.5" fill="#49606b" font-weight="400" letter-spacing="0">Luồng xử lý và dữ liệu nóng</text>
+<polyline points="373,1023 414,1023" fill="none" stroke="#11796d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#tipStorage)" stroke-dasharray="5 5"/>
+<text x="428" y="1028" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="14.5" fill="#49606b" font-weight="400" letter-spacing="0">Đọc / ghi lưu trữ lâu dài</text>
+<text x="1109" y="1028" font-family="Adwaita Sans, DejaVu Sans, sans-serif" font-size="14.5" fill="#49606b" font-weight="400" letter-spacing="0">Forecast đợi 90 giây sau khi cửa sổ phút đóng</text>
+</svg>

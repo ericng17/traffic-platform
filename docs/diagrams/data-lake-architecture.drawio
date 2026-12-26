@@ -1,0 +1,483 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="lake-28" name="Kiến trúc Data Lake">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1680" pageHeight="1056" background="#f1f5f7">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="lake-018" value="" style="rounded=0;absoluteArcSize=1;arcSize=0;fillColor=#112f3a;strokeColor=none;html=0;locked=1;movable=0;resizable=0;editable=0;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1680" height="117" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-019" value="" style="rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#64d3b8;strokeColor=none;html=0;" vertex="1" parent="1">
+          <mxGeometry x="45" y="28" width="5" height="59" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-020" value="Kiến trúc Data Lake" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=39;fontColor=#ffffff;fontStyle=1;fontFamily=Adwaita Sans;" vertex="1" parent="1">
+          <mxGeometry x="69" y="24.68" width="1591" height="46.02" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-021" value="Hệ thống dự báo giao thông TP.HCM" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=18;fontColor=#cde4e9;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="1">
+          <mxGeometry x="71" y="71.16" width="1589" height="21.24" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-022" value="" style="rounded=1;absoluteArcSize=1;arcSize=34;fillColor=#214b55;strokeColor=#487078;html=0;" vertex="1" parent="1">
+          <mxGeometry x="1378" y="42" width="252" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-023" value="PHẠM VI  ·  28 CAMERA" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15;fontColor=#d7f6ed;fontStyle=1;fontFamily=Adwaita Sans;" vertex="1" parent="1">
+          <mxGeometry x="1401" y="51.8" width="259" height="17.7" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-024" value="" style="rounded=1;absoluteArcSize=1;arcSize=40;fillColor=#ffffff;strokeColor=#d5e2e8;html=0;locked=1;movable=0;resizable=0;editable=0;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="48" y="135" width="1584" height="362" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-025" value="LUỒNG GẦN REALTIME" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=16;fontColor=#355a70;fontStyle=1;fontFamily=Adwaita Sans;" vertex="1" parent="1">
+          <mxGeometry x="72" y="151.92" width="1588" height="18.88" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-026" value="Kafka truyền metadata ảnh và kết quả đếm" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="1">
+          <mxGeometry x="1131" y="152.36" width="529" height="18.29" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-001" value="" parent="1" vertex="1" style="group;container=1;recursiveResize=0;collapsible=0;">
+          <mxGeometry x="72" y="185" width="156" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-027" value="" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#ffffff;strokeColor=#cbdbe3;html=0;" vertex="1" parent="lake-001">
+          <mxGeometry x="0" y="0" width="156" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-028" value="" style="rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#365f80;strokeColor=none;html=0;" vertex="1" parent="lake-001">
+          <mxGeometry x="14" y="15" width="20" height="4" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-029" value="28 camera" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=21;fontColor=#122b35;fontStyle=1;fontFamily=Adwaita Sans;" vertex="1" parent="lake-001">
+          <mxGeometry x="14" y="26.52" width="135" height="24.78" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-030" value="Ảnh chụp định kỳ" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-001">
+          <mxGeometry x="14" y="54.36" width="135" height="18.29" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-031" value="mỗi 13 giây" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-001">
+          <mxGeometry x="14" y="74.36" width="135" height="18.29" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-002" value="" parent="1" vertex="1" style="group;container=1;recursiveResize=0;collapsible=0;">
+          <mxGeometry x="254" y="185" width="184" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-032" value="" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#ffffff;strokeColor=#cbdbe3;html=0;" vertex="1" parent="lake-002">
+          <mxGeometry x="0" y="0" width="184" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-033" value="" style="rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#365f80;strokeColor=none;html=0;" vertex="1" parent="lake-002">
+          <mxGeometry x="14" y="15" width="20" height="4" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-034" value="Crawler" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=21;fontColor=#122b35;fontStyle=1;fontFamily=Adwaita Sans;" vertex="1" parent="lake-002">
+          <mxGeometry x="14" y="26.52" width="163" height="24.78" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-035" value="Kiểm ảnh, lưu spool" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-002">
+          <mxGeometry x="14" y="54.36" width="163" height="18.29" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-036" value="SQLite và file JPEG" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-002">
+          <mxGeometry x="14" y="74.36" width="163" height="18.29" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-003" value="" parent="1" vertex="1" style="group;container=1;recursiveResize=0;collapsible=0;">
+          <mxGeometry x="464" y="185" width="204" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-037" value="" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#ffffff;strokeColor=#cbdbe3;html=0;" vertex="1" parent="lake-003">
+          <mxGeometry x="0" y="0" width="204" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-038" value="" style="rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#365f80;strokeColor=none;html=0;" vertex="1" parent="lake-003">
+          <mxGeometry x="14" y="15" width="20" height="4" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-039" value="API nhận ảnh" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=21;fontColor=#122b35;fontStyle=1;fontFamily=Adwaita Sans;" vertex="1" parent="lake-003">
+          <mxGeometry x="14" y="26.52" width="183" height="24.78" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-040" value="Ghi index + outbox" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-003">
+          <mxGeometry x="14" y="54.36" width="183" height="18.29" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-041" value="sau xác minh trên HF" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-003">
+          <mxGeometry x="14" y="74.36" width="183" height="18.29" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-004" value="" parent="1" vertex="1" style="group;container=1;recursiveResize=0;collapsible=0;">
+          <mxGeometry x="694" y="185" width="166" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-042" value="" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#f5f0fc;strokeColor=#d9cbea;html=0;" vertex="1" parent="lake-004">
+          <mxGeometry x="0" y="0" width="166" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-043" value="" style="rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#674697;strokeColor=none;html=0;" vertex="1" parent="lake-004">
+          <mxGeometry x="14" y="15" width="20" height="4" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-044" value="Kafka Images" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=21;fontColor=#122b35;fontStyle=1;fontFamily=Adwaita Sans;" vertex="1" parent="lake-004">
+          <mxGeometry x="14" y="26.52" width="145" height="24.78" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-045" value="URI, SHA-256" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-004">
+          <mxGeometry x="14" y="54.36" width="145" height="18.29" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-046" value="và metadata ảnh" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-004">
+          <mxGeometry x="14" y="74.36" width="145" height="18.29" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-005" value="" parent="1" vertex="1" style="group;container=1;recursiveResize=0;collapsible=0;">
+          <mxGeometry x="886" y="185" width="183" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-047" value="" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#ffffff;strokeColor=#cbdbe3;html=0;" vertex="1" parent="lake-005">
+          <mxGeometry x="0" y="0" width="183" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-048" value="" style="rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#365f80;strokeColor=none;html=0;" vertex="1" parent="lake-005">
+          <mxGeometry x="14" y="15" width="20" height="4" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-049" value="YOLO · GPU" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=21;fontColor=#122b35;fontStyle=1;fontFamily=Adwaita Sans;" vertex="1" parent="lake-005">
+          <mxGeometry x="14" y="26.52" width="162" height="24.78" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-050" value="Tải ảnh, kiểm SHA-256" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-005">
+          <mxGeometry x="14" y="54.36" width="162" height="18.29" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-051" value="Đếm xe trong ROI" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-005">
+          <mxGeometry x="14" y="74.36" width="162" height="18.29" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-006" value="" parent="1" vertex="1" style="group;container=1;recursiveResize=0;collapsible=0;">
+          <mxGeometry x="1095" y="185" width="166" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-052" value="" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#f5f0fc;strokeColor=#d9cbea;html=0;" vertex="1" parent="lake-006">
+          <mxGeometry x="0" y="0" width="166" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-053" value="" style="rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#674697;strokeColor=none;html=0;" vertex="1" parent="lake-006">
+          <mxGeometry x="14" y="15" width="20" height="4" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-054" value="Kafka Counts" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=21;fontColor=#122b35;fontStyle=1;fontFamily=Adwaita Sans;" vertex="1" parent="lake-006">
+          <mxGeometry x="14" y="26.52" width="145" height="24.78" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-055" value="Counts từng ảnh" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-006">
+          <mxGeometry x="14" y="54.36" width="145" height="18.29" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-056" value="và trạng thái đếm" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-006">
+          <mxGeometry x="14" y="74.36" width="145" height="18.29" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-007" value="" parent="1" vertex="1" style="group;container=1;recursiveResize=0;collapsible=0;">
+          <mxGeometry x="1287" y="185" width="319" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-057" value="" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#ffffff;strokeColor=#cbdbe3;html=0;" vertex="1" parent="lake-007">
+          <mxGeometry x="0" y="0" width="319" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-058" value="" style="rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#365f80;strokeColor=none;html=0;" vertex="1" parent="lake-007">
+          <mxGeometry x="14" y="15" width="20" height="4" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-059" value="Spark Structured Streaming" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=21;fontColor=#122b35;fontStyle=1;fontFamily=Adwaita Sans;" vertex="1" parent="lake-007">
+          <mxGeometry x="14" y="26.52" width="298" height="24.78" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-060" value="Khử trùng, tổng hợp cửa sổ 1 phút UTC" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-007">
+          <mxGeometry x="14" y="54.36" width="298" height="18.29" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-061" value="Ghi counts, quality và revision vào DB" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-007">
+          <mxGeometry x="14" y="74.36" width="298" height="18.29" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-062" value="Dispatcher phát Images từ outbox" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=14;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="1">
+          <mxGeometry x="469" y="294.68" width="1191" height="16.52" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-063" value="Outbox + dispatcher phát Counts" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=14;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="1">
+          <mxGeometry x="987" y="294.68" width="673" height="16.52" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-064" value="Upload JPEG + kiểm SHA-256" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15;fontColor=#11796d;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="1">
+          <mxGeometry x="360" y="338.8" width="1300" height="17.7" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-065" value="Worker đọc JPEG theo URI" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15;fontColor=#11796d;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="1">
+          <mxGeometry x="651" y="335.8" width="1009" height="17.7" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-066" value="Counts + chuỗi phút" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15;fontColor=#3d6174;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="1">
+          <mxGeometry x="1198" y="322.8" width="462" height="17.7" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-008" value="" parent="1" vertex="1" style="group;container=1;recursiveResize=0;collapsible=0;">
+          <mxGeometry x="254" y="376" width="294" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-067" value="" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#f0faf6;strokeColor=#b8ddd3;html=0;" vertex="1" parent="lake-008">
+          <mxGeometry x="0" y="0" width="294" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-068" value="" style="rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#11796d;strokeColor=none;html=0;" vertex="1" parent="lake-008">
+          <mxGeometry x="14" y="15" width="20" height="4" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-069" value="HF Bucket nguồn" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=21;fontColor=#122b35;fontStyle=1;fontFamily=Adwaita Sans;" vertex="1" parent="lake-008">
+          <mxGeometry x="14" y="26.52" width="273" height="24.78" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-070" value="Ảnh JPEG gốc đã xác minh" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-008">
+          <mxGeometry x="14" y="54.36" width="273" height="18.29" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-071" value="Bronze manifest tham chiếu URI" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-008">
+          <mxGeometry x="14" y="74.36" width="273" height="18.29" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-009" value="" parent="1" vertex="1" style="group;container=1;recursiveResize=0;collapsible=0;">
+          <mxGeometry x="650" y="376" width="458" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-072" value="" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#fffffe;strokeColor=#afc4d1;html=0;" vertex="1" parent="lake-009">
+          <mxGeometry x="0" y="0" width="458" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-073" value="" style="rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#365f80;strokeColor=none;html=0;" vertex="1" parent="lake-009">
+          <mxGeometry x="14" y="15" width="20" height="4" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-074" value="PostgreSQL · VPS" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=21;fontColor=#122b35;fontStyle=1;fontFamily=Adwaita Sans;" vertex="1" parent="lake-009">
+          <mxGeometry x="14" y="26.52" width="437" height="24.78" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-075" value="Index ảnh và counts, dữ liệu phút nóng, outbox" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-009">
+          <mxGeometry x="14" y="54.36" width="437" height="18.29" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-076" value="Forecasts, lake catalog, snapshot và receipts" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-009">
+          <mxGeometry x="14" y="74.36" width="437" height="18.29" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-010" value="" parent="1" vertex="1" style="group;container=1;recursiveResize=0;collapsible=0;">
+          <mxGeometry x="1150" y="376" width="244" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-077" value="" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#ecf3ff;strokeColor=#c6d7f3;html=0;" vertex="1" parent="lake-010">
+          <mxGeometry x="0" y="0" width="244" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-078" value="" style="rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#29558e;strokeColor=none;html=0;" vertex="1" parent="lake-010">
+          <mxGeometry x="14" y="15" width="20" height="4" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-079" value="Forecast · CPU" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=21;fontColor=#122b35;fontStyle=1;fontFamily=Adwaita Sans;" vertex="1" parent="lake-010">
+          <mxGeometry x="14" y="26.52" width="223" height="24.78" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-080" value="Đọc phút nóng, lưu kết quả" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=14;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-010">
+          <mxGeometry x="14" y="55.68" width="223" height="16.52" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-081" value="STGCN · DCRNN · Graph WaveNet" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=14;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-010">
+          <mxGeometry x="14" y="75.68" width="223" height="16.52" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-011" value="" parent="1" vertex="1" style="group;container=1;recursiveResize=0;collapsible=0;">
+          <mxGeometry x="1421" y="376" width="185" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-082" value="" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#ecf3ff;strokeColor=#c6d7f3;html=0;" vertex="1" parent="lake-011">
+          <mxGeometry x="0" y="0" width="185" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-083" value="" style="rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#29558e;strokeColor=none;html=0;" vertex="1" parent="lake-011">
+          <mxGeometry x="14" y="15" width="20" height="4" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-084" value="API / Dashboard" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=21;fontColor=#122b35;fontStyle=1;fontFamily=Adwaita Sans;" vertex="1" parent="lake-011">
+          <mxGeometry x="14" y="26.52" width="164" height="24.78" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-085" value="Dự báo theo camera" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-011">
+          <mxGeometry x="14" y="54.36" width="164" height="18.29" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-086" value="Mốc dữ liệu và quality" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-011">
+          <mxGeometry x="14" y="74.36" width="164" height="18.29" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-087" value="" style="rounded=1;absoluteArcSize=1;arcSize=40;fillColor=#ffffff;strokeColor=#d5e2e8;html=0;locked=1;movable=0;resizable=0;editable=0;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="48" y="513" width="1584" height="364" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-088" value="LƯU TRỮ BỀN VỮNG TRÊN HUGGING FACE" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=16;fontColor=#355a70;fontStyle=1;fontFamily=Adwaita Sans;" vertex="1" parent="1">
+          <mxGeometry x="72" y="533.92" width="1588" height="18.88" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-089" value="Parquet · NPZ · snapshot manifest" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="1">
+          <mxGeometry x="1224" y="534.36" width="436" height="18.29" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-012" value="" parent="1" vertex="1" style="group;container=1;recursiveResize=0;collapsible=0;">
+          <mxGeometry x="491" y="564" width="776" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-090" value="" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#f0faf6;strokeColor=#b8ddd3;html=0;" vertex="1" parent="lake-012">
+          <mxGeometry x="0" y="0" width="776" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-091" value="" style="rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#11796d;strokeColor=none;html=0;" vertex="1" parent="lake-012">
+          <mxGeometry x="14" y="15" width="20" height="4" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-092" value="Lake writer · xuất bản snapshot" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=21;fontColor=#122b35;fontStyle=1;fontFamily=Adwaita Sans;" vertex="1" parent="lake-012">
+          <mxGeometry x="14" y="26.52" width="755" height="24.78" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-093" value="Trích dữ liệu từ PostgreSQL và tensor NPZ từ staging trên VPS" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-012">
+          <mxGeometry x="14" y="54.36" width="755" height="18.29" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-094" value="Upload → đọc lại và đối chiếu SHA-256 → ghi COMMITTED và receipt vào catalog" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-012">
+          <mxGeometry x="14" y="74.36" width="755" height="18.29" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-013" value="" parent="1" vertex="1" style="group;container=1;recursiveResize=0;collapsible=0;">
+          <mxGeometry x="72" y="705" width="486" height="149" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-095" value="" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#fff6ef;strokeColor=#eccab4;html=0;" vertex="1" parent="lake-013">
+          <mxGeometry x="0" y="0" width="486" height="149" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-096" value="" style="rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#99582c;strokeColor=none;html=0;" vertex="1" parent="lake-013">
+          <mxGeometry x="16" y="15" width="24" height="5" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-097" value="Bronze · Ảnh và metadata gốc" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=25;fontColor=#122b35;fontStyle=1;fontFamily=Adwaita Sans;" vertex="1" parent="lake-013">
+          <mxGeometry x="16" y="27" width="463" height="29.5" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-098" value="image_manifests" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15;fontColor=#99582c;fontStyle=1;fontFamily=DejaVu Sans Mono;" vertex="1" parent="lake-013">
+          <mxGeometry x="16" y="60.8" width="463" height="17.7" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-099" value="camera_id, thời điểm chụp, URI, SHA-256" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=16;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-013">
+          <mxGeometry x="16" y="87.92" width="463" height="18.88" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-100" value="Ảnh gốc giữ tại bucket hoặc dataset nguồn" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=16;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-013">
+          <mxGeometry x="16" y="110.92" width="463" height="18.88" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-014" value="" parent="1" vertex="1" style="group;container=1;recursiveResize=0;collapsible=0;">
+          <mxGeometry x="596" y="705" width="486" height="149" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-101" value="" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#f0f4fa;strokeColor=#c8d6e7;html=0;" vertex="1" parent="lake-014">
+          <mxGeometry x="0" y="0" width="486" height="149" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-102" value="" style="rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#4c647e;strokeColor=none;html=0;" vertex="1" parent="lake-014">
+          <mxGeometry x="16" y="15" width="24" height="5" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-103" value="Silver · Kết quả đếm từng ảnh" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=25;fontColor=#122b35;fontStyle=1;fontFamily=Adwaita Sans;" vertex="1" parent="lake-014">
+          <mxGeometry x="16" y="27" width="463" height="29.5" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-104" value="counts" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15;fontColor=#4c647e;fontStyle=1;fontFamily=DejaVu Sans Mono;" vertex="1" parent="lake-014">
+          <mxGeometry x="16" y="60.8" width="463" height="17.7" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-105" value="Số xe theo lớp, detector ID và trạng thái lỗi" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=16;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-014">
+          <mxGeometry x="16" y="87.92" width="463" height="18.88" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-106" value="Giữ minute_features legacy trong giai đoạn tương thích" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=16;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-014">
+          <mxGeometry x="16" y="110.92" width="463" height="18.88" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-015" value="" parent="1" vertex="1" style="group;container=1;recursiveResize=0;collapsible=0;">
+          <mxGeometry x="1120" y="705" width="486" height="149" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-107" value="" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#fff8df;strokeColor=#e7d398;html=0;" vertex="1" parent="lake-015">
+          <mxGeometry x="0" y="0" width="486" height="149" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-108" value="" style="rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#846418;strokeColor=none;html=0;" vertex="1" parent="lake-015">
+          <mxGeometry x="16" y="15" width="24" height="5" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-109" value="Gold · Chuỗi phút và dự báo" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=25;fontColor=#122b35;fontStyle=1;fontFamily=Adwaita Sans;" vertex="1" parent="lake-015">
+          <mxGeometry x="16" y="27" width="463" height="29.5" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-110" value="minute_series_v1 · forecasts · forecast_inputs" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15;fontColor=#846418;fontStyle=1;fontFamily=DejaVu Sans Mono;" vertex="1" parent="lake-015">
+          <mxGeometry x="16" y="60.8" width="463" height="17.7" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-111" value="Số xe trung bình từng phút, revision, quality/missing" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=16;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-015">
+          <mxGeometry x="16" y="87.92" width="463" height="18.88" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-112" value="Dự báo đã phát và tensor đầu vào dùng để truy vết" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=16;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-015">
+          <mxGeometry x="16" y="110.92" width="463" height="18.88" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-016" value="" parent="1" vertex="1" style="group;container=1;recursiveResize=0;collapsible=0;">
+          <mxGeometry x="72" y="911" width="744" height="83" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-113" value="" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#ffffff;strokeColor=#d5e2e8;html=0;" vertex="1" parent="lake-016">
+          <mxGeometry x="0" y="0" width="744" height="83" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-114" value="DuckDB · Truy vấn lịch sử" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=21;fontColor=#122b35;fontStyle=1;fontFamily=Adwaita Sans;" vertex="1" parent="lake-016">
+          <mxGeometry x="18" y="10.52" width="719" height="24.78" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-115" value="Catalog PostgreSQL chọn snapshot COMMITTED và danh sách file Silver/Gold." style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-016">
+          <mxGeometry x="18" y="41.36" width="719" height="18.29" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-017" value="" parent="1" vertex="1" style="group;container=1;recursiveResize=0;collapsible=0;">
+          <mxGeometry x="853" y="911" width="753" height="83" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-116" value="" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#ffffff;strokeColor=#d5e2e8;html=0;" vertex="1" parent="lake-017">
+          <mxGeometry x="0" y="0" width="753" height="83" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-117" value="Vận hành và phục hồi" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=21;fontColor=#122b35;fontStyle=1;fontFamily=Adwaita Sans;" vertex="1" parent="lake-017">
+          <mxGeometry x="18" y="10.52" width="728" height="24.78" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-118" value="Sao lưu mã hóa lên HF riêng · Prometheus, Grafana và log dịch vụ." style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=15.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="lake-017">
+          <mxGeometry x="18" y="41.36" width="728" height="18.29" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-119" value="Luồng xử lý và dữ liệu nóng" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=14.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="1">
+          <mxGeometry x="128" y="1015.24" width="1532" height="17.11" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-120" value="Đọc / ghi lưu trữ lâu dài" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=14.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="1">
+          <mxGeometry x="428" y="1015.24" width="1232" height="17.11" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-121" value="Forecast đợi 90 giây sau khi cửa sổ phút đóng" style="text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;strokeColor=none;fillColor=none;spacing=0;fontSize=14.5;fontColor=#49606b;fontStyle=0;fontFamily=Adwaita Sans;" vertex="1" parent="1">
+          <mxGeometry x="1109" y="1015.24" width="551" height="17.11" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-122" parent="1" edge="1" value="" source="lake-001" target="lake-002" style="noEdgeStyle=1;rounded=0;html=0;startArrow=none;endArrow=block;endSize=6;endFill=1;strokeColor=#3d6174;strokeWidth=2;exitX=1;exitY=0.494949;exitPerimeter=0;entryX=0;entryY=0.494949;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-123" parent="1" edge="1" value="" source="lake-002" target="lake-003" style="noEdgeStyle=1;rounded=0;html=0;startArrow=none;endArrow=block;endSize=6;endFill=1;strokeColor=#3d6174;strokeWidth=2;exitX=1;exitY=0.494949;exitPerimeter=0;entryX=0;entryY=0.494949;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-124" parent="1" edge="1" value="" source="lake-003" target="lake-004" style="noEdgeStyle=1;rounded=0;html=0;startArrow=none;endArrow=block;endSize=6;endFill=1;strokeColor=#3d6174;strokeWidth=2;exitX=1;exitY=0.494949;exitPerimeter=0;entryX=0;entryY=0.494949;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-125" parent="1" edge="1" value="" source="lake-004" target="lake-005" style="noEdgeStyle=1;rounded=0;html=0;startArrow=none;endArrow=block;endSize=6;endFill=1;strokeColor=#3d6174;strokeWidth=2;exitX=1;exitY=0.494949;exitPerimeter=0;entryX=0;entryY=0.494949;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-126" parent="1" edge="1" value="" source="lake-005" target="lake-006" style="noEdgeStyle=1;rounded=0;html=0;startArrow=none;endArrow=block;endSize=6;endFill=1;strokeColor=#3d6174;strokeWidth=2;exitX=1;exitY=0.494949;exitPerimeter=0;entryX=0;entryY=0.494949;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-127" parent="1" edge="1" value="" source="lake-006" target="lake-007" style="noEdgeStyle=1;rounded=0;html=0;startArrow=none;endArrow=block;endSize=6;endFill=1;strokeColor=#3d6174;strokeWidth=2;exitX=1;exitY=0.494949;exitPerimeter=0;entryX=0;entryY=0.494949;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-128" parent="1" edge="1" value="" source="lake-002" target="lake-008" style="noEdgeStyle=1;rounded=0;html=0;startArrow=none;endArrow=block;endSize=6;endFill=1;strokeColor=#11796d;strokeWidth=2;dashed=1;dashPattern=5 5;exitX=0.494565;exitY=1;exitPerimeter=0;entryX=0.309524;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-129" parent="1" edge="1" value="" source="lake-008" target="lake-005" style="noEdgeStyle=1;rounded=0;html=0;startArrow=none;endArrow=block;endSize=6;endFill=1;strokeColor=#11796d;strokeWidth=2;dashed=1;dashPattern=5 5;exitX=1;exitY=0.393939;exitPerimeter=0;entryX=0.491803;entryY=1;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="607" y="415" />
+              <mxPoint x="607" y="326" />
+              <mxPoint x="976" y="326" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lake-130" parent="1" edge="1" value="" source="lake-007" target="lake-009" style="noEdgeStyle=1;rounded=0;html=0;startArrow=none;endArrow=block;endSize=6;endFill=1;strokeColor=#3d6174;strokeWidth=2;exitX=0.498433;exitY=1;exitPerimeter=0;entryX=0.781659;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1446" y="346" />
+              <mxPoint x="1008" y="346" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lake-131" parent="1" edge="1" value="" source="lake-009" target="lake-010" style="noEdgeStyle=1;rounded=0;html=0;startArrow=none;endArrow=block;endSize=6;endFill=1;strokeColor=#3d6174;strokeWidth=2;exitX=1;exitY=0.434343;exitPerimeter=0;entryX=0;entryY=0.434343;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-132" parent="1" edge="1" value="" source="lake-010" target="lake-009" style="noEdgeStyle=1;rounded=0;html=0;startArrow=none;endArrow=block;endSize=6;endFill=1;strokeColor=#3d6174;strokeWidth=2;exitX=0;exitY=0.666667;exitPerimeter=0;entryX=1;entryY=0.666667;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-133" parent="1" edge="1" value="" source="lake-009" target="lake-011" style="noEdgeStyle=1;rounded=0;html=0;startArrow=none;endArrow=block;endSize=6;endFill=1;strokeColor=#3d6174;strokeWidth=2;exitX=0.888646;exitY=1;exitPerimeter=0;entryX=0.497297;entryY=1;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1057" y="486" />
+              <mxPoint x="1513" y="486" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lake-134" parent="1" edge="1" value="" source="lake-009" target="lake-012" style="noEdgeStyle=1;rounded=0;html=0;startArrow=none;endArrow=block;endSize=6;endFill=1;strokeColor=#11796d;strokeWidth=2;dashed=1;dashPattern=5 5;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lake-135" parent="1" edge="1" value="" source="lake-012" style="noEdgeStyle=1;rounded=0;html=0;startArrow=none;endArrow=none;endSize=6;endFill=1;strokeColor=#11796d;strokeWidth=2;dashed=1;dashPattern=5 5;exitX=0.5;exitY=1;exitPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="879" y="683" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lake-136" parent="1" edge="1" value="" style="noEdgeStyle=1;rounded=0;html=0;startArrow=none;endArrow=none;endSize=6;endFill=1;strokeColor=#11796d;strokeWidth=2;dashed=1;dashPattern=5 5;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="315" y="683" as="sourcePoint" />
+            <mxPoint x="1360" y="683" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lake-137" parent="1" edge="1" value="" target="lake-013" style="noEdgeStyle=1;rounded=0;html=0;startArrow=none;endArrow=block;endSize=6;endFill=1;strokeColor=#11796d;strokeWidth=2;dashed=1;dashPattern=5 5;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="315" y="683" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lake-138" parent="1" edge="1" value="" target="lake-014" style="noEdgeStyle=1;rounded=0;html=0;startArrow=none;endArrow=block;endSize=6;endFill=1;strokeColor=#11796d;strokeWidth=2;dashed=1;dashPattern=5 5;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="839" y="683" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lake-139" parent="1" edge="1" value="" target="lake-015" style="noEdgeStyle=1;rounded=0;html=0;startArrow=none;endArrow=block;endSize=6;endFill=1;strokeColor=#11796d;strokeWidth=2;dashed=1;dashPattern=5 5;entryX=0.493827;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1360" y="683" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lake-140" parent="1" edge="1" value="" source="lake-014" target="lake-016" style="noEdgeStyle=1;rounded=0;html=0;startArrow=none;endArrow=block;endSize=6;endFill=1;strokeColor=#11796d;strokeWidth=2;dashed=1;dashPattern=5 5;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.525538;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="839" y="889" />
+              <mxPoint x="463" y="889" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lake-141" parent="1" edge="1" value="" source="lake-015" style="noEdgeStyle=1;rounded=0;html=0;startArrow=none;endArrow=none;endSize=6;endFill=1;strokeColor=#11796d;strokeWidth=2;dashed=1;dashPattern=5 5;exitX=0.493827;exitY=1;exitPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="839" y="889" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="1360" y="889" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lake-142" parent="1" edge="1" value="" style="noEdgeStyle=1;rounded=0;html=0;startArrow=none;endArrow=block;endSize=6;endFill=1;strokeColor=#3d6174;strokeWidth=2;movable=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="73" y="1023" as="sourcePoint" />
+            <mxPoint x="114" y="1023" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lake-143" parent="1" edge="1" value="" style="noEdgeStyle=1;rounded=0;html=0;startArrow=none;endArrow=block;endSize=6;endFill=1;strokeColor=#11796d;strokeWidth=2;dashed=1;dashPattern=5 5;movable=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="373" y="1023" as="sourcePoint" />
+            <mxPoint x="414" y="1023" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

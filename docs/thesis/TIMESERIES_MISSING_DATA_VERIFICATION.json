@@ -1,0 +1,114 @@
+{
+  "verified_at_utc": "2026-12-21T12:55:50.201064+00:00",
+  "purpose": "Editorial evidence for thesis report; no data preparation or model run performed.",
+  "source_repository": "/home/eric/personal/traffic_inference",
+  "forecast_dataset": {
+    "path": "/home/eric/personal/traffic_inference/data/forecasting/yolov8-28cam-1min-v1",
+    "dataset_npz_sha256": "b18a64c6106ed6cc7123bbd3e1f3d2cb83aa1d2f199adc83828e3e076ffb101b",
+    "shape": [
+      39650,
+      28,
+      4
+    ],
+    "units": "camera-minute vectors with four vehicle classes",
+    "input_method_counts": {
+      "train": {
+        "camera_minutes": 777140,
+        "observed": 540201,
+        "causal_seasonal_kalman": 159914,
+        "seasonal_input_fallback": 77025
+      },
+      "validation": {
+        "camera_minutes": 166516,
+        "observed": 97314,
+        "causal_seasonal_kalman": 29526,
+        "seasonal_input_fallback": 39676
+      },
+      "test": {
+        "camera_minutes": 166544,
+        "observed": 92201,
+        "causal_seasonal_kalman": 24505,
+        "seasonal_input_fallback": 49838
+      },
+      "total": {
+        "camera_minutes": 1110200,
+        "observed": 729716,
+        "causal_seasonal_kalman": 213945,
+        "seasonal_input_fallback": 166539
+      }
+    },
+    "checks_executed_in_this_audit": {
+      "inputs_all_finite": true,
+      "observed_positions_use_method_zero": true,
+      "dataset_sha256_matches_metadata": true
+    }
+  },
+  "native_reconstruction": {
+    "path": "/home/eric/personal/traffic_inference/data/inference/yolov8/traffic-yolov8-through-snap10-20261201/processed/native-gapfill-v1",
+    "totals": {
+      "source_rows": 2544857,
+      "valid_observations": 2544856,
+      "native_rows": 5114673,
+      "inserted_timestamps": 2569816,
+      "imputed_rows": 1751420,
+      "remaining_missing_rows": 818397
+    },
+    "method_totals_per_timestamp": {
+      "observed": 2544856,
+      "linear": 618625,
+      "seasonal_kalman": 1132795,
+      "missing_long": 818397
+    },
+    "policy": {
+      "le_60s": "linear",
+      "60_to_300s": {
+        "count_2wheel": "seasonal_kalman",
+        "count_bus": "seasonal_kalman",
+        "count_car": "seasonal_kalman",
+        "count_truck": "seasonal_kalman"
+      },
+      "300_to_1800s": "seasonal_kalman",
+      "gt_1800s": "NULL in main counts; optional training-only seasonal profile in separate columns"
+    },
+    "normalized_mae_180s": {
+      "linear": [
+        0.2869990350620008,
+        0.32184034917118387,
+        0.37053783615231833,
+        0.3234794886018285
+      ],
+      "pchip": [
+        0.2983451255978614,
+        0.32131489218248865,
+        0.38557644095828003,
+        0.32697596193712974
+      ],
+      "seasonal_kalman": [
+        0.2392290872149123,
+        0.2523372949966821,
+        0.3261475711756802,
+        0.22842740384291604
+      ]
+    },
+    "historical_validation_passed": true,
+    "historical_validation_check_count": 47,
+    "note": "Historical validation result inspected; the full native reconstruction was not re-executed in this documentation task."
+  },
+  "transfer_138_pilot": {
+    "implementation": "forecasting/benchmark_transfer_138.py:locf_features",
+    "policy": "LOCF, initialized with source training pooled mean; no maximum age in pilot.",
+    "scope": "Selected pilot slice, not a claim of Kalman preprocessing on the full 138-camera snapshot."
+  },
+  "evidence_sha256": {
+    "data/forecasting/yolov8-28cam-1min-v1/metadata.json": "6bdc8f5a06d588480716d92c908da247b0386d63e254d787ab8aca09faa107c8",
+    "data/forecasting/yolov8-28cam-1min-v1/preprocessing_parameters.json": "9fc4421cbd3a087f37e3d24796c68f595b6f9be3347b89ae33ed8c62f93d43a9",
+    "data/inference/yolov8/traffic-yolov8-through-snap10-20261201/processed/native-gapfill-v1/metadata.json": "568257a9d6aebb68f88c59505d32505f85286c1733652fda379af71d155d5b5f",
+    "data/inference/yolov8/traffic-yolov8-through-snap10-20261201/processed/native-gapfill-v1/validation.json": "9c9dbf98b4b80da71c8a8b304bd97f75bdd5b0a8903f071daebfe67e6d185db3",
+    "data/inference/yolov8/traffic-yolov8-through-snap10-20261201/processed/native-gapfill-v1/validation_checks.json": "998ffb922708527993a36a0bf28d4ba747bbcc68f239d416bd16d7b3a570556a",
+    "forecasting/traffic_forecast/prepare.py": "2f595ac4f665de3f00ac40e9ee3fe7075110af0bf5f5a8d048ced6e2978ad6f0",
+    "forecasting/traffic_forecast/preprocessing.py": "f9204f96a1ec4d7035e7b21263fe6f619525d25bdaec4a87f656171a606b0cf9",
+    "forecasting/benchmark_transfer_138.py": "fe98c68e19dfdcc052ae86f18378e78e0f6f52a865cd7a318c35a6c388b597f5",
+    "scripts/preprocessing/prepare_native.py": "6ba81c5d7e3f222306e43586062f6aaec6e68a8dd1e6e1e1e04f07ebbab0013f",
+    "scripts/preprocessing/native_gapfill_math.py": "4567852401fe733816dbc633178000028611fd6a68b16c13cff63055523e8ba2"
+  }
+}

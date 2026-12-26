@@ -82,6 +82,24 @@ def test_transport_outage_remains_retryable(error):
     detector.predict_images.assert_not_called()
 
 
+def test_progress_exposes_download_failure_without_count_or_commit(capsys):
+    store = empty_store()
+    consumer = MagicMock()
+    message = MagicMock()
+    message.error.return_value = None
+    message.value.return_value = event().model_dump_json().encode()
+    consumer.consume.return_value = [message]
+    cache = SimpleNamespace(image=MagicMock(side_effect=TimeoutError('slow transport')))
+    with pytest.raises(TimeoutError):
+        worker._consume(consumer, store, Settings(), SimpleNamespace(detector_id='d'), cache,
+                        1, True, None, threading.Event(), 1, progress_worker_id='test-worker')
+    progress = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert [p['phase'] for p in progress] == ['consume', 'dedup_read', 'download_decode']
+    assert progress[-1]['newest_capture'] == event().captured_at.isoformat()
+    consumer.commit.assert_not_called()
+    store.enqueue_many.assert_not_called()
+
+
 def test_bad_image_is_null_count_and_cardinality_failure_is_not_published():
     store = empty_store()
     cache = SimpleNamespace(image=MagicMock(side_effect=ValueError('IMAGE_DECODE_ERROR')))

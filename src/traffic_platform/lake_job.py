@@ -8,6 +8,18 @@ from .lake_checkpoint import backup
 
 
 def run_job(store, settings, backend=None):
+    # systemd stops waiting after 12 minutes but the container keeps running; never overlap with it.
+    with store.connect() as guard:
+        guard.autocommit = True  # Hold only the session lock, not an open transaction.
+        if not guard.execute('SELECT pg_try_advisory_lock(hashtext(%s)) AS held',
+                             ('lake-job:' + settings.lane,)).fetchone()['held']:
+            result = {'skipped': 'LAKE_JOB_ALREADY_RUNNING', 'lane': settings.lane}
+            print(json.dumps(result), flush=True)
+            return result
+        return _run_job(store, settings, backend)
+
+
+def _run_job(store, settings, backend=None):
     with store.connect() as conn:
         job_id = conn.execute("INSERT INTO lake_jobs(lane,state) VALUES(%s,'RUNNING') RETURNING job_id",
                               (settings.lane,)).fetchone()['job_id']

@@ -149,6 +149,7 @@ def test_supervisor_repairs_tunnel_while_worker_is_alive(config, monkeypatch):
 def test_budget_drains_only_own_child_and_keeps_final_status(config, monkeypatch):
     config['max_run_seconds'] = 1
     code = ('import json,signal,time,sys; signal.signal(signal.SIGTERM,lambda *_:sys.exit(0)); '
+            'print(json.dumps({"stage":"worker_progress","phase":"download_decode","batch":1}),flush=True); '
             'print(json.dumps({"stage":"yolo","images":8,"submitted":8}),flush=True); time.sleep(30)')
     monkeypatch.setattr(gpu_agent, 'worker_command', lambda _: [sys.executable, '-u', '-c', code])
     monkeypatch.setattr(gpu_agent, 'tunnel', lambda _: None)
@@ -158,6 +159,8 @@ def test_budget_drains_only_own_child_and_keeps_final_status(config, monkeypatch
     assert report['phase'] == 'stopped' and report['drained'] is True
     assert report['last_exit_code'] == 0 and report['child_pid'] is None
     assert report['last_batch']['submitted'] == 8
+    assert report['last_progress']['phase'] == 'download_decode'
+    assert report['last_progress_at'] <= report['last_batch_at']
     assert signal.getsignal(signal.SIGTERM) == previous
     assert (Path(config['state']) / 'worker.log').stat().st_size > 0
 

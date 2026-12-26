@@ -3,6 +3,7 @@
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import math
+import time
 
 import psycopg
 from psycopg.rows import dict_row
@@ -76,20 +77,48 @@ class Store:
         with psycopg.connect(self.database_url, row_factory=dict_row) as conn:
             yield conn
 
-    def migrate(self):
+    @staticmethod
+    def _schemas():
         from .lake_catalog import SCHEMA as LAKE_SCHEMA
         from .collector import SCHEMA as COLLECTOR_SCHEMA
         from .image_index import SCHEMA as IMAGE_INDEX_SCHEMA
         from .historical_lake import SCHEMA as HISTORY_SCHEMA
         from .live_image_index import SCHEMA as LIVE_IMAGE_SCHEMA
+        return SCHEMA, LAKE_SCHEMA, COLLECTOR_SCHEMA, IMAGE_INDEX_SCHEMA, HISTORY_SCHEMA, LIVE_IMAGE_SCHEMA
+
+    def schema_current(self):
+        """Read-only check; takes no lock on the hot tables."""
         with self.connect() as conn:
-            conn.execute("SELECT pg_advisory_xact_lock(911202601)")
-            conn.execute(SCHEMA)
-            conn.execute(LAKE_SCHEMA)
-            conn.execute(COLLECTOR_SCHEMA)
-            conn.execute(IMAGE_INDEX_SCHEMA)
-            conn.execute(HISTORY_SCHEMA)
-            conn.execute(LIVE_IMAGE_SCHEMA)
+            if not conn.execute("SELECT to_regclass('platform_schema_applied') AS name").fetchone()['name']:
+                return False
+            return bool(conn.execute('SELECT 1 FROM platform_schema_applied WHERE sha256=%s',
+                                     (digest(self._schemas()),)).fetchone())
+
+    def ensure_schema(self):
+        """For recurring jobs: ALTER TABLE against live writers stalls ingest even when nothing changes."""
+        if not self.schema_current():
+            self.migrate()
+
+    def migrate(self, attempts=10, pause=1.0):
+        # Give up before PostgreSQL's 1s deadlock_timeout: a queued ACCESS EXCLUSIVE lock blocks every
+        # writer behind it, so release it and retry instead of waiting for a long transaction to finish.
+        for attempt in range(attempts):
+            try:
+                with self.connect() as conn:
+                    conn.execute("SET LOCAL lock_timeout='800ms'")
+                    conn.execute("SELECT pg_advisory_xact_lock(911202601)")
+                    for schema in self._schemas():
+                        conn.execute(schema)
+                    conn.execute('CREATE TABLE IF NOT EXISTS platform_schema_applied('
+                                 'sha256 text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())')
+                    conn.execute('INSERT INTO platform_schema_applied(sha256) VALUES(%s) ON CONFLICT DO NOTHING',
+                                 (digest(self._schemas()),))
+                return
+            except (psycopg.errors.LockNotAvailable, psycopg.errors.DeadlockDetected) as error:
+                if attempt == attempts - 1:
+                    raise RuntimeError('SCHEMA_MIGRATION_LOCK_BUSY: a long transaction holds the platform tables; '
+                                       'retry later') from error
+                time.sleep(pause)
 
     @staticmethod
     def enqueue(conn, lane, event_id, topic, key, payload):

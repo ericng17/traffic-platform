@@ -1,0 +1,35 @@
+{
+  "raw_28_observations": 2544857,
+  "raw_28_errors": 1,
+  "prepared_28_shape": [
+    39650,
+    28,
+    4
+  ],
+  "final_138_inferred_rows": 5935840,
+  "audit_138_observed_cameras": 137,
+  "audit_138_observations": 5855776,
+  "pdf_pages": 9,
+  "pdf_compiled": "XeLaTeX + BibTeX",
+  "layout_checks": "No undefined citations/references, missing characters or overfull boxes; architecture page visually inspected.",
+  "artifacts_sha256": {
+    "DISTRIBUTED_GPU_INFERENCE.md": "9a3157bdc2c5af25823f5e9ff077f5b260340478574c0a5020d068d4ce7d7ec9",
+    "DISTRIBUTED_GPU_INFERENCE.tex": "5a101f082b9a6291d381b7e71d2b1579cb3f6ff0aa2a525d210db4ab3635c2f1",
+    "DISTRIBUTED_GPU_INFERENCE_PREVIEW.tex": "f149195d8d943a2431d9b455961df36f37c048c6c8e04c439fc1e50af2dea5cb",
+    "DISTRIBUTED_GPU_INFERENCE.pdf": "6f4f2d49df5379ac13dc91cba3af450a8872387a0f27647dc002ef1a4e34fada",
+    "distributed_gpu_inference_architecture.tex": "1b36c1b459386cfad9f6350ce6df153e7443ea31f18c2cc3344bbcc76481abe5",
+    "distributed_gpu_inference.bib": "c2eaea93c756958b53ef3cba10bef63a6fcf87c5a791aa2503c66099735b6335",
+    "README.md": "ef9ef9540d67568eebf673aa73f52d1eeb49d778f348ea4ab93b54aca4c84109"
+  },
+  "section_headings": [
+    "Kiến trúc hệ thống Distributed GPU Inference.",
+    "Bộ điều phối tác vụ (Orchestrator).",
+    "GPU Workers.",
+    "Cơ chế truyền tải sự kiện bằng Apache Kafka.",
+    "Quản lý trạng thái xử lý bằng PostgreSQL.",
+    "Cơ chế phục hồi lỗi và tiếp tục xử lý.",
+    "Lưu trữ kết quả suy luận dưới dạng Parquet."
+  ],
+  "section_count": 7,
+  "structure": "Exactly the seven headings requested; purpose folded into architecture, dataset results folded into Parquet; references unnumbered."
+}

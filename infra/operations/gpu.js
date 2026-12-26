@@ -13,7 +13,9 @@ async function refresh() {
     const batch = worker.last_batch;
     const heartbeatAge = worker.heartbeat_at ? (Date.now() / 1000 - worker.heartbeat_at).toFixed(0) : "—";
     const batchAge = worker.last_batch_at ? (Date.now() / 1000 - worker.last_batch_at).toFixed(0) : "—";
-    document.getElementById("summary").textContent = data.error || `${worker.worker_id || "GPU"} · trạng thái: ${worker.phase || "chưa rõ"} · heartbeat cách ${heartbeatAge} giây · batch hoàn tất cách ${batchAge} giây${batch ? ` · ${batch.images} ảnh / ${batch.seconds} giây` : ""}`;
+    const step = worker.last_progress?.phase;
+    const stepAge = worker.last_progress_at ? (Date.now() / 1000 - worker.last_progress_at).toFixed(0) : "—";
+    document.getElementById("summary").textContent = data.error || `${worker.worker_id || "GPU"} · trạng thái: ${worker.phase || "chưa rõ"} · heartbeat cách ${heartbeatAge} giây · batch hoàn tất cách ${batchAge} giây${batch ? ` · ${batch.images} ảnh / ${batch.seconds} giây` : ""}${step ? ` · bước hiện tại: ${step} (${stepAge} giây)` : ""}`;
     if (typeof data.log === "string") document.getElementById("log").textContent = data.log || "Chưa có log trong cửa sổ hiện tại.";
   } catch (error) {
     document.getElementById("status").textContent = `Không lấy được log: ${error.message}. Đang giữ kết quả lần trước.`;

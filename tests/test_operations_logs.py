@@ -37,6 +37,21 @@ def test_snapshot_timeout_cannot_publish_exception_output_or_fake_success(tmp_pa
     assert 'log' not in result
 
 
+def test_snapshot_preserves_stalled_stage_without_exposing_extra_worker_fields(tmp_path, monkeypatch):
+    reader = module('gpu_log_snapshot')
+    worker = {'worker_id': 'gpu-03', 'phase': 'running', 'heartbeat_at': 100,
+              'last_progress': {'phase': 'download_decode', 'at': 80, 'batch': 3},
+              'last_progress_at': 80, 'env_file': '/private/worker.env'}
+    monkeypatch.setattr(reader.subprocess, 'run', lambda *a, **kw: subprocess.CompletedProcess(
+        a, 0, json.dumps({'worker': worker, 'log': 'waiting for source'}), ''))
+    result = reader.snapshot({'host': 'example.com', 'port': 22, 'user': 'root',
+                              'key': '/test/key', 'known_hosts': '/test/known',
+                              'output': str(tmp_path / 'status.json')})
+    assert result['worker']['last_progress'] == worker['last_progress']
+    assert result['worker']['last_progress_at'] == 80
+    assert 'env_file' not in result['worker']
+
+
 def test_forced_key_preserves_existing_operator_keys_and_is_idempotent(tmp_path, monkeypatch):
     deploy = module('deploy_operations_domain')
     home = tmp_path / 'home'

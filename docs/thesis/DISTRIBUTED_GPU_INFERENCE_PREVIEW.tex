@@ -1,0 +1,22 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Liberation Serif}
+\setsansfont{Liberation Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.78]
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,array,booktabs,longtable}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{setspace}
+\setstretch{1.2}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{pdftitle={Xây dựng pipeline suy luận phân tán},pdfauthor={}}
+\setlength{\emergencystretch}{4em}
+\setlength{\parskip}{0.35em}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\figurename}{Hình}
+\begin{document}
+\input{DISTRIBUTED_GPU_INFERENCE.tex}
+\bibliographystyle{unsrt}
+\bibliography{distributed_gpu_inference}
+\end{document}

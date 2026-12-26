@@ -160,7 +160,7 @@ def main():
     if args.command.startswith('lake-'):
         from .lake_cli import dispatch
         if args.command != 'lake-query':
-            store.migrate()
+            store.ensure_schema()
         dispatch(args, store, settings)
         return
     if args.command == "init":
@@ -181,7 +181,7 @@ def main():
     elif args.command in ("collect", "collector-status"):
         from .collector import Collector, load_config
         config, nodes = load_config(args.config)
-        store.migrate()
+        store.ensure_schema()
         collector = Collector(store, settings, config, nodes)
         if args.command == "collect":
             collector.run(args.once)

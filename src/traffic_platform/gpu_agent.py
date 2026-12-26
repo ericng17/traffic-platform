@@ -204,6 +204,9 @@ def watch(config):
                                     if isinstance(batch, dict) and batch.get('stage') == 'yolo':
                                         report['last_batch'] = batch
                                         report['last_batch_at'] = time.time()
+                                    elif isinstance(batch, dict) and batch.get('stage') == 'worker_progress':
+                                        report['last_progress'] = batch
+                                        report['last_progress_at'] = time.time()
                                 except ValueError:
                                     pass
                         reader = threading.Thread(target=read_output, args=(child,), daemon=True)

@@ -1,0 +1,22 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, box/.style={draw,rounded corners,align=center,text width=2.65cm,minimum height=1.0cm,inner sep=4pt}, ctl/.style={box,fill=black!5}, arr/.style={-{Stealth[length=2mm]},thick}]
+\node[anchor=west,font=\bfseries] at (-1.4,1.15) {(a) Cấu hình lịch sử 28 camera};
+\node[box] (h) at (0,0) {Ảnh / manifest\\Hugging Face};
+\node[box] (o) at (3.6,0) {Orchestrator\\và lập kế hoạch};
+\node[box] (w) at (7.2,0) {GPU Workers\\Modal / SSH / Ray};
+\node[box] (p) at (10.8,0) {Kiểm tra kết quả\\Parquet + manifest};
+\node[ctl] (k) at (3.6,-1.9) {Kafka\\Inbox / Outbox};
+\node[ctl] (d) at (7.2,-1.9) {PostgreSQL\\Task / lease / commit};
+\draw[arr] (h)--(o);\draw[arr] (o)--(w);\draw[arr] (w)--(p);
+\draw[arr,<->] (o)--(k);\draw[arr,<->] (o)--(d);\draw[arr] (p.south)--++(0,-1.9)--(d.east);
+\node[anchor=west,font=\bfseries] at (-1.4,-3.3) {(b) Cấu hình bucket 138 camera};
+\node[box] (h2) at (0,-4.4) {HF Bucket\\cập nhật liên tục};
+\node[box] (s2) at (3.6,-4.4) {Scanner\\và chia shard};
+\node[box] (w2) at (7.2,-4.4) {Hai GPU Workers\\SQLite/WAL riêng};
+\node[box] (p2) at (10.8,-4.4) {Parquet theo shard\\Committed manifest};
+\draw[arr] (h2)--(s2);\draw[arr] (s2)--(w2);\draw[arr] (w2)--(p2);
+\end{tikzpicture}
+\caption{Hai cấu hình triển khai của pipeline suy luận phân tán. Kafka và PostgreSQL thuộc lớp điều khiển tập trung của cấu hình (a); cấu hình (b) dùng checkpoint cục bộ theo shard.}
+\label{fig:distributed-inference-deployments}
+\end{figure}

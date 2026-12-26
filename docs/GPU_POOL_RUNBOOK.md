@@ -129,7 +129,18 @@ Lag 0 không chứng minh coverage đủ 28 camera hoặc mọi ảnh đã có c
 Camera không có JPEG hợp lệ vẫn phải báo thiếu riêng, không điền count 0.
 
 Ngày 20/12 đã kiểm chứng/bind detector và bật ba model forecast live; xem
-[runbook forecast](FORECAST_LIVE_RUNBOOK.md). GPU `gpu-02` hiện dùng generation v2
-và batch 32 / download workers 8 sau gián đoạn dài. Group v1 giữ offset và phạm vi
-backfill riêng. Đổi GPU thông thường tiếp tục group v2; không tạo cutoff mới.
+[runbook forecast](FORECAST_LIVE_RUNBOOK.md). Ngày 21/12, sau khi GPU cũ hết tiền,
+worker `gpu-03` đã chạy trên pod mới, batch 32 / download workers 8. Người vận hành
+ưu tiên ảnh realtime sau gián đoạn nên lần này dùng generation v3, cutoff
+`2026-12-21T11:32:48.743899+00:00`. Group v1/v2 và ảnh/index cũ giữ cho backfill,
+không phải đã được xử lý hết. Đổi GPU thông thường từ đây tiếp tục group v3,
+không tạo cutoff mới. Xem [báo cáo restart và bottleneck](GPU28_RESTART_BOTTLENECK_20261221.md).
 Supervisor nay tự kiểm tra/mở lại tunnel cả khi child worker chưa thoát.
+
+`status` có `last_progress.phase` và `last_progress_at`: `consume` là đang lấy/chờ
+message, `dedup_read` là đọc PostgreSQL, `download_decode` là tải/kiểm/decode ảnh,
+`inference` là chạy detector, `enqueue_counts` là lưu outbox, `kafka_commit` là commit
+offset. Heartbeat mới nhưng bước tải ảnh cũ nhiều phút vẫn là worker có thể đang
+chậm; không dùng heartbeat một mình để kết luận xử lý tốt. Thời gian `seconds` của
+batch không gồm consume; hai timing được ghi riêng. Trang `/ops/gpu/` hiển thị bước
+hiện tại và thời gian kể từ báo cáo bước đó.

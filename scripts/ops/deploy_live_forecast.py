@@ -57,7 +57,7 @@ import json,time,torch
 from traffic_platform.bundles import Bundle
 torch.set_num_threads(1)
 reports=[]
-for kind in ('stgcn','dcrnn','graphwavenet'):
+for kind in ('stgcn','dcrnn','graphwavenet','mtgnn'):
  b=Bundle('/artifacts/live-28-20261220/'+kind)
  if b.manifest['fixture'] or not b.manifest.get('binding'):raise ValueError('REAL_BOUND_BUNDLE_REQUIRED')
  for name in ('detector-compatibility.json','preprocessing-parity.json'):
@@ -85,7 +85,7 @@ subprocess.run(compose+['up','-d','--no-deps','--no-build','forecast','api'],che
 settings=dict(line.split('=',1) for line in before['api']['Config']['Env'] if '=' in line)
 headers={'Authorization':'Bearer '+settings['API_TOKEN']}
 base='http://127.0.0.1:28000'
-expected={kind:json.loads((root/'artifacts/live-28-20261220'/kind/'bundle.json').read_text()) for kind in ('stgcn','dcrnn','graphwavenet')}
+expected={kind:json.loads((root/'artifacts/live-28-20261220'/kind/'bundle.json').read_text()) for kind in ('stgcn','dcrnn','graphwavenet','mtgnn')}
 deadline=time.monotonic()+180;last_error=None
 while True:
  try:
@@ -118,7 +118,7 @@ def package():
              if path.is_file() and path.suffix in ('.py', '.js', '.html', '.css', '.txt')]
     paths += [ROOT / name for name in ('infra/Dockerfile.forecast-live', 'infra/Dockerfile.forecast-ui',
               'infra/compose.forecast-live.yaml', 'config/cameras/cohort-28.json', 'scripts/ops/deploy_live_forecast.py')]
-    for kind in ('stgcn', 'dcrnn', 'graphwavenet'):
+    for kind in ('stgcn', 'dcrnn', 'graphwavenet', 'mtgnn'):
         root = ROOT / 'artifacts' / RELEASE / kind
         m = json.loads((root / 'bundle.json').read_text())
         if m['fixture'] or not m.get('binding'):

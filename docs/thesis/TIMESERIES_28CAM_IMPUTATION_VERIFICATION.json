@@ -1,0 +1,56 @@
+{
+  "audit_date_utc": "2026-12-22T13:19:04.051048+00:00",
+  "scope": "28-camera YOLOv8 one-minute forecasting dataset only; documentation task; datasets and models not modified.",
+  "dataset": "/home/eric/personal/traffic_inference/data/forecasting/yolov8-28cam-1min-v1",
+  "dataset_files_sha256": {
+    "dataset.npz": "b18a64c6106ed6cc7123bbd3e1f3d2cb83aa1d2f199adc83828e3e076ffb101b",
+    "preprocessing_parameters.json": "9fc4421cbd3a087f37e3d24796c68f595b6f9be3347b89ae33ed8c62f93d43a9",
+    "node_order.json": "22d8a5d5a33912032d8db96402283434cacf936f67b69ab4890616767946c728"
+  },
+  "preprocessing_code_sha256": {
+    "forecasting/traffic_forecast/prepare.py": "2f595ac4f665de3f00ac40e9ee3fe7075110af0bf5f5a8d048ced6e2978ad6f0",
+    "forecasting/traffic_forecast/preprocessing.py": "f9204f96a1ec4d7035e7b21263fe6f619525d25bdaec4a87f656171a606b0cf9"
+  },
+  "shape": [
+    39650,
+    28,
+    4
+  ],
+  "counts_unit": "camera-minute vectors with four vehicle classes",
+  "input_method_counts": {
+    "train": {
+      "camera_minutes": 777140,
+      "observed": 540201,
+      "seasonal_kalman": 159914,
+      "seasonal_profile": 77025
+    },
+    "validation": {
+      "camera_minutes": 166516,
+      "observed": 97314,
+      "seasonal_kalman": 29526,
+      "seasonal_profile": 39676
+    },
+    "test": {
+      "camera_minutes": 166544,
+      "observed": 92201,
+      "seasonal_kalman": 24505,
+      "seasonal_profile": 49838
+    }
+  },
+  "totals": {
+    "camera_minutes": 1110200,
+    "observed": 729716,
+    "seasonal_kalman": 213945,
+    "seasonal_profile": 166539
+  },
+  "checks": {
+    "shape_matches_metadata": true,
+    "all_inputs_finite": true,
+    "observed_positions_have_method_zero": true,
+    "dataset_files_match_metadata_sha256": true,
+    "preprocessing_source_matches_recorded_sha256": true
+  },
+  "pdf_pages": 9,
+  "parameter_note": "Q=max((1-rho*R)*max(V-R,0.01),0.001) is reported as the exact implementation heuristic; it is not replaced with a stationary AR(1) variance formula.",
+  "validation_scope": "Artifact consistency and counts; no new artificial masking accuracy experiment, data repair run, or model training performed."
+}

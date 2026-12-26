@@ -155,8 +155,10 @@ class YoloDetector:
 
 
 def process_images(store, settings, detector, events, cache, report=None, download_workers=4,
-                   measure_timings=False):
+                   measure_timings=False, on_progress=None):
     began = time.monotonic()
+    if on_progress:
+        on_progress('dedup_read')
     unique = {}
     for event in events:
         if event.image_id in unique and unique[event.image_id] != event:
@@ -175,6 +177,8 @@ def process_images(store, settings, detector, events, cache, report=None, downlo
     checked = time.monotonic()
     if report is not None:
         report.update(received=len(events), skipped=len(events) - len(pending), inferred=0, submitted=0)
+    if on_progress:
+        on_progress('download_decode')
     decoded, valid, results = [], [], {}
     def decode(event):
         try:
@@ -192,6 +196,8 @@ def process_images(store, settings, detector, events, cache, report=None, downlo
                 decoded.append(value)
                 valid.append(event)
     downloaded = time.monotonic()
+    if on_progress:
+        on_progress('inference')
     if valid:
         if isinstance(detector, FixtureDetector):
             values = [[2, 0, 1, 0] if image.getpixel((0, 0))[0] > 100 else [0, 0, 0, 0]
@@ -219,6 +225,8 @@ def process_images(store, settings, detector, events, cache, report=None, downlo
         )
         count_events.append(("count:" + count.event_id, settings.topic("counts"),
                              event.camera_id, count.model_dump(mode="json")))
+    if on_progress:
+        on_progress('enqueue_counts')
     with store.connect() as conn:
         store.enqueue_many(conn, settings.lane, count_events)
     if report is not None:
@@ -278,7 +286,7 @@ def work(store, settings, detector, cache_dir="data/cache", batch_size=16, once=
     try:
         with cache_lease(cache_dir):
             return _consume(consumer, store, settings, detector, cache, batch_size, once, max_batches, stop,
-                            download_workers, captured_after)
+                            download_workers, captured_after, progress_worker_id=worker_id)
     finally:
         consumer.close()
         for sig, handler in previous.items():
@@ -286,10 +294,21 @@ def work(store, settings, detector, cache_dir="data/cache", batch_size=16, once=
 
 
 def _consume(consumer, store, settings, detector, cache, batch_size, once, max_batches, stop, download_workers,
-             captured_after=None):
+             captured_after=None, progress_worker_id=None):
     batches = 0
+    last_wait_report = 0
+    batch_info = {}
+    def progress(phase):
+        print(json.dumps({'stage': 'worker_progress', 'worker_id': progress_worker_id,
+                          'phase': phase, 'at': time.time(), 'batch': batches + 1, **batch_info}), flush=True)
     while not stop.is_set():
+        if progress_worker_id and time.monotonic() - last_wait_report >= 30:
+            batch_info = {}
+            progress('consume')
+            last_wait_report = time.monotonic()
+        polled = time.monotonic()
         messages = consumer.consume(num_messages=batch_size, timeout=2)
+        consume_seconds = time.monotonic() - polled
         if not messages:
             if once:
                 return 0
@@ -321,12 +340,27 @@ def _consume(consumer, store, settings, detector, cache, batch_size, once, max_b
             events = fresh
         began = time.monotonic()
         report = {}
+        if events:
+            batch_info = {'selected_events': len(events), 'oldest_capture': min(e.captured_at for e in events).isoformat(),
+                          'newest_capture': max(e.captured_at for e in events).isoformat()}
+        else:
+            batch_info = {'selected_events': 0}
+        batch_info['polled_messages'] = len(messages)
+        options = {'on_progress': progress} if progress_worker_id else {}
         n = process_images(store, settings, detector, events, cache, report=report,
-                           download_workers=download_workers, measure_timings=True)
+                           download_workers=download_workers, measure_timings=True, **options)
+        committing = time.monotonic()
+        if progress_worker_id:
+            progress('kafka_commit')
         consumer.commit(asynchronous=False)
+        commit_seconds = time.monotonic() - committing
         batches += 1
         print(json.dumps({"stage": "yolo", "images": n, "detector_id": detector.detector_id,
                           **report, 'filtered_before_start': filtered_before_start,
+                          'consume_seconds': round(consume_seconds, 3),
+                          'commit_seconds': round(commit_seconds, 3),
+                          **batch_info,
                           'seconds': round(time.monotonic() - began, 3)}), flush=True)
+        last_wait_report = 0
         if once or (max_batches is not None and batches >= max_batches):
             return n

@@ -159,7 +159,8 @@ Quy trình nâng cấp trên VPS:
 1. Tạm dừng lake timer/service và ingestion/writers; backup operational PostgreSQL, checkpoint
    và catalog theo `DEPLOYMENT.md`. Giữ recovery SHA ngoài VPS.
 2. Giữ `LAKE_RETENTION_APPLY=0`, `LAKE_MINUTE_DATASET=minute_features`; rebuild các images mới.
-   Chạy `lake-status` để migrate schema cộng thêm, rồi `lake-cycle` để publish shadow.
+   Chạy service `init` để migrate schema cộng thêm (các lệnh `lake-*` chỉ migrate khi schema
+   chưa có hoặc đã đổi), rồi `lake-cycle` để publish shadow.
 3. Nếu lịch sử chỉ còn ở snapshot Silver, lấy commit ID đã pin và backfill theo khoảng nhỏ:
 
 ```bash

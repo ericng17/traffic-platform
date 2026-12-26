@@ -1,0 +1,1002 @@
+{
+  "scope": "28 camera live, no 138 workers started",
+  "activation": {
+    "resumed_at": "2026-12-21T11:33:20.110320+00:00",
+    "cutoff": "2026-12-21T11:32:48.743899+00:00",
+    "group_suffix": "hcm28-live-production-v3",
+    "previous_groups_preserved": true
+  },
+  "services": [
+    {
+      "name": "traffic-platform-postgres-1",
+      "state": "running",
+      "started_at": "2026-12-18T07:20:57.506947699Z"
+    },
+    {
+      "name": "traffic-platform-kafka-1",
+      "state": "running",
+      "started_at": "2026-12-20T20:39:48.612457831Z"
+    },
+    {
+      "name": "traffic-platform-api-1",
+      "state": "running",
+      "started_at": "2026-12-20T20:39:49.266529941Z"
+    },
+    {
+      "name": "traffic-platform-dispatch-1",
+      "state": "running",
+      "started_at": "2026-12-20T20:40:22.708506452Z"
+    },
+    {
+      "name": "traffic-platform-spark-1",
+      "state": "running",
+      "started_at": "2026-12-20T20:39:50.422018366Z"
+    },
+    {
+      "name": "traffic-camera-crawler-crawler-1",
+      "state": "running",
+      "started_at": "2026-12-20T20:39:51.832883894Z"
+    },
+    {
+      "name": "traffic-camera-crawler-crawler-ui-1",
+      "state": "running",
+      "started_at": "2026-12-20T20:39:51.008077207Z"
+    },
+    {
+      "name": "traffic-platform-forecast-1",
+      "state": "running",
+      "started_at": "2026-12-21T11:33:19.475804838Z"
+    },
+    {
+      "name": "traffic-platform-grafana-1",
+      "state": "running",
+      "started_at": "2026-12-20T20:39:48.842101777Z"
+    },
+    {
+      "name": "traffic-platform-prometheus-1",
+      "state": "running",
+      "started_at": "2026-12-20T20:39:49.037041399Z"
+    },
+    {
+      "name": "traffic-dozzle",
+      "state": "running",
+      "started_at": "2026-12-20T17:20:13.108633245Z"
+    },
+    {
+      "name": "traffic-forecast-ingress-proxy-1",
+      "state": "running",
+      "started_at": "2026-12-20T17:20:21.164462138Z"
+    }
+  ],
+  "gpu_worker": "gpu-03",
+  "gpu": "RTX 2000 Ada 16 GiB",
+  "detector_id": "f7e1e0140270c78c5a364b119915cd516a61609bc8305d6d2bc2f02bd03652f9",
+  "gpu_observation": {
+    "at": 1797853947.1090531,
+    "started_at": 1797852807.040159,
+    "completed_batches": 119,
+    "completed_images": 1873,
+    "restarts": 0,
+    "batch_seconds": {
+      "n": 119,
+      "p50": 4.891,
+      "p95": 7.582,
+      "max": 9.906
+    },
+    "consume_seconds": {
+      "n": 119,
+      "p50": 2.0,
+      "p95": 2.0,
+      "max": 2.0
+    },
+    "commit_seconds": {
+      "n": 119,
+      "p50": 0.222,
+      "p95": 0.472,
+      "max": 1.128
+    },
+    "stage_seconds": {
+      "dedup_read": {
+        "n": 119,
+        "p50": 0.871,
+        "p95": 1.527,
+        "max": 2.384
+      },
+      "download_decode": {
+        "n": 119,
+        "p50": 1.916,
+        "p95": 3.774,
+        "max": 4.564
+      },
+      "inference": {
+        "n": 119,
+        "p50": 0.152,
+        "p95": 0.31,
+        "max": 0.895
+      },
+      "enqueue_counts": {
+        "n": 119,
+        "p50": 1.326,
+        "p95": 2.289,
+        "max": 3.239
+      }
+    }
+  },
+  "lag_snapshots": [
+    {
+      "at": "2026-12-21T11:40:18.865496+00:00",
+      "lag": 0,
+      "partitions": [
+        {
+          "partition": 1,
+          "current": 129379,
+          "end": 129379,
+          "lag": 0
+        },
+        {
+          "partition": 0,
+          "current": 131523,
+          "end": 131523,
+          "lag": 0
+        },
+        {
+          "partition": 11,
+          "current": 87191,
+          "end": 87191,
+          "lag": 0
+        },
+        {
+          "partition": 10,
+          "current": 132264,
+          "end": 132264,
+          "lag": 0
+        },
+        {
+          "partition": 9,
+          "current": 133207,
+          "end": 133207,
+          "lag": 0
+        },
+        {
+          "partition": 8,
+          "current": 132694,
+          "end": 132694,
+          "lag": 0
+        },
+        {
+          "partition": 7,
+          "current": 132525,
+          "end": 132525,
+          "lag": 0
+        },
+        {
+          "partition": 6,
+          "current": 44005,
+          "end": 44005,
+          "lag": 0
+        },
+        {
+          "partition": 5,
+          "current": 44738,
+          "end": 44738,
+          "lag": 0
+        },
+        {
+          "partition": 4,
+          "current": 87970,
+          "end": 87970,
+          "lag": 0
+        },
+        {
+          "partition": 3,
+          "current": 88702,
+          "end": 88702,
+          "lag": 0
+        },
+        {
+          "partition": 2,
+          "current": 43931,
+          "end": 43931,
+          "lag": 0
+        }
+      ]
+    },
+    {
+      "at": "2026-12-21T11:46:04.575684+00:00",
+      "lag": 28,
+      "partitions": [
+        {
+          "partition": 1,
+          "current": 129439,
+          "end": 129439,
+          "lag": 0
+        },
+        {
+          "partition": 0,
+          "current": 131576,
+          "end": 131583,
+          "lag": 7
+        },
+        {
+          "partition": 11,
+          "current": 87227,
+          "end": 87231,
+          "lag": 4
+        },
+        {
+          "partition": 10,
+          "current": 132317,
+          "end": 132323,
+          "lag": 6
+        },
+        {
+          "partition": 9,
+          "current": 133267,
+          "end": 133268,
+          "lag": 1
+        },
+        {
+          "partition": 8,
+          "current": 132755,
+          "end": 132755,
+          "lag": 0
+        },
+        {
+          "partition": 7,
+          "current": 132586,
+          "end": 132586,
+          "lag": 0
+        },
+        {
+          "partition": 6,
+          "current": 44025,
+          "end": 44025,
+          "lag": 0
+        },
+        {
+          "partition": 5,
+          "current": 44758,
+          "end": 44758,
+          "lag": 0
+        },
+        {
+          "partition": 4,
+          "current": 88005,
+          "end": 88009,
+          "lag": 4
+        },
+        {
+          "partition": 3,
+          "current": 88739,
+          "end": 88743,
+          "lag": 4
+        },
+        {
+          "partition": 2,
+          "current": 43949,
+          "end": 43951,
+          "lag": 2
+        }
+      ]
+    },
+    {
+      "at": "2026-12-21T11:55:06.933039+00:00",
+      "lag": 17,
+      "partitions": [
+        {
+          "partition": 1,
+          "current": 129551,
+          "end": 129554,
+          "lag": 3
+        },
+        {
+          "partition": 0,
+          "current": 131695,
+          "end": 131698,
+          "lag": 3
+        },
+        {
+          "partition": 11,
+          "current": 87306,
+          "end": 87307,
+          "lag": 1
+        },
+        {
+          "partition": 10,
+          "current": 132438,
+          "end": 132440,
+          "lag": 2
+        },
+        {
+          "partition": 9,
+          "current": 133383,
+          "end": 133385,
+          "lag": 2
+        },
+        {
+          "partition": 8,
+          "current": 132869,
+          "end": 132871,
+          "lag": 2
+        },
+        {
+          "partition": 7,
+          "current": 132701,
+          "end": 132702,
+          "lag": 1
+        },
+        {
+          "partition": 6,
+          "current": 44061,
+          "end": 44062,
+          "lag": 1
+        },
+        {
+          "partition": 5,
+          "current": 44797,
+          "end": 44797,
+          "lag": 0
+        },
+        {
+          "partition": 4,
+          "current": 88084,
+          "end": 88085,
+          "lag": 1
+        },
+        {
+          "partition": 3,
+          "current": 88820,
+          "end": 88821,
+          "lag": 1
+        },
+        {
+          "partition": 2,
+          "current": 43990,
+          "end": 43990,
+          "lag": 0
+        }
+      ]
+    }
+  ],
+  "latest_dashboard": {
+    "state": "available",
+    "reported_at": "2026-12-21T11:54:53.676704+00:00",
+    "forecast": {
+      "deployment_id": "920fb502a855a3d58646b12d72560e72f03db4176e1c17e690d80838621e927a",
+      "model_id": "39f0044a4bf5099f8fd73ddac0f85f418b9da4bc78441e4991eaa4569178bcd0",
+      "kind": "graphwavenet",
+      "detector_id": "f7e1e0140270c78c5a364b119915cd516a61609bc8305d6d2bc2f02bd03652f9",
+      "origin": 1797853980,
+      "issued_at": "2026-12-21T11:54:34.418898+00:00",
+      "stale": false,
+      "data_age_seconds": 113.67670369148254,
+      "quality": {
+        "warmup": false,
+        "degraded": true,
+        "missing_nodes": 1,
+        "max_gap_minutes": 30664,
+        "eligible_nodes_latest": 27,
+        "history_observed_fraction": 0.3375
+      }
+    },
+    "history_quality": {
+      "observed_minutes": 21,
+      "missing_minutes": 99,
+      "eligible_minutes": 19
+    },
+    "models": [
+      {
+        "deployment_id": "920fb502a855a3d58646b12d72560e72f03db4176e1c17e690d80838621e927a",
+        "kind": "graphwavenet",
+        "model_id": "39f0044a4bf5099f8fd73ddac0f85f418b9da4bc78441e4991eaa4569178bcd0",
+        "detector_id": "f7e1e0140270c78c5a364b119915cd516a61609bc8305d6d2bc2f02bd03652f9",
+        "origin": 1797853980
+      },
+      {
+        "deployment_id": "ce0f47e0d7f67e94903899fb25a79b09f2607ac95b005e309ad8aa05733fa8d8",
+        "kind": "dcrnn",
+        "model_id": "3e381464e994540e3c0a868b9a06f964b900cf987c9e37eda6adf4780f62a684",
+        "detector_id": "f7e1e0140270c78c5a364b119915cd516a61609bc8305d6d2bc2f02bd03652f9",
+        "origin": 1797853980
+      },
+      {
+        "deployment_id": "036ef69f7a761f91705e6b51510dce741a39a95ce716ee0d5a7bc74647ae448e",
+        "kind": "stgcn",
+        "model_id": "569b645ae44fabefb84d461171aba4f02602a95106fb1acd0e284d8ca2052bcd",
+        "detector_id": "f7e1e0140270c78c5a364b119915cd516a61609bc8305d6d2bc2f02bd03652f9",
+        "origin": 1797853980
+      }
+    ]
+  },
+  "image_capture_to_index_seconds": {
+    "n": 545,
+    "p50": 18.384238,
+    "p95": 29.106021,
+    "max": 30.195267
+  },
+  "capture_to_count_received_seconds": {
+    "n": 474,
+    "p50": 49.4514555,
+    "p95": 65.111403,
+    "max": 67.836454
+  },
+  "crawler": {
+    "status": {
+      "collector_id": "hcm-28-bucket-13s-v1",
+      "bucket_uri": "hf://buckets/ericng17/28node_hcm_traffic",
+      "camera_count": 28,
+      "capture_interval_seconds": 13,
+      "reported_at": "2026-12-21T11:54:56.516702+00:00",
+      "window_seconds": 3600,
+      "states": [
+        {
+          "state": "accepted",
+          "images": 6528
+        },
+        {
+          "state": "captured",
+          "images": 19
+        },
+        {
+          "state": "fetch_error",
+          "images": 250
+        },
+        {
+          "state": "missed",
+          "images": 51
+        },
+        {
+          "state": "unchanged",
+          "images": 203
+        },
+        {
+          "state": "uploaded",
+          "images": 5
+        }
+      ],
+      "pending": {
+        "images": 24,
+        "bytes": 1188413,
+        "oldest_slot": 1797854071
+      },
+      "pauses": [],
+      "schedule_age_seconds": 25.516701698303223,
+      "stale": false
+    },
+    "settled_5m_audit": {
+      "schema_version": 1,
+      "scope": "crawler offered slots, not counts/GPU/forecast E2E",
+      "collector_id": "hcm-28-bucket-13s-v1",
+      "cohort_id": "3b200c833863f1681d12940e69c49fd5b0f66b8b98dd3ebeda0577f0357c3936",
+      "camera_count": 28,
+      "start": "2026-12-21T11:48:56.516702+00:00",
+      "stop": "2026-12-21T11:53:56.516702+00:00",
+      "window_seconds": 300.0,
+      "capture_interval_seconds": 13,
+      "retained_window_verified": true,
+      "long_run_window_observed": false,
+      "totals": {
+        "expected_slots": 644,
+        "recorded_slots": 616,
+        "unrecorded_slots": 28,
+        "captured_images": 569,
+        "accepted_images": 569,
+        "unchanged_slots": 14
+      },
+      "capture_coverage": 0.8835403726708074,
+      "cameras": [
+        {
+          "camera_id": "56df807bc062921100c143da",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 21,
+          "accepted_images": 21,
+          "unchanged_slots": 0,
+          "capture_coverage": 0.9130434782608695,
+          "accepted_coverage": 0.9130434782608695,
+          "states": {
+            "accepted": 21,
+            "missed": 1
+          }
+        },
+        {
+          "camera_id": "586e1d4ef9fab7001111b0a2",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 21,
+          "accepted_images": 21,
+          "unchanged_slots": 0,
+          "capture_coverage": 0.9130434782608695,
+          "accepted_coverage": 0.9130434782608695,
+          "states": {
+            "accepted": 21,
+            "missed": 1
+          }
+        },
+        {
+          "camera_id": "586e1f18f9fab7001111b0a5",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 21,
+          "accepted_images": 21,
+          "unchanged_slots": 1,
+          "capture_coverage": 0.9130434782608695,
+          "accepted_coverage": 0.9130434782608695,
+          "states": {
+            "accepted": 21,
+            "unchanged": 1
+          }
+        },
+        {
+          "camera_id": "586e25e1f9fab7001111b0ae",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 21,
+          "accepted_images": 21,
+          "unchanged_slots": 1,
+          "capture_coverage": 0.9130434782608695,
+          "accepted_coverage": 0.9130434782608695,
+          "states": {
+            "accepted": 21,
+            "unchanged": 1
+          }
+        },
+        {
+          "camera_id": "5874769eb807da0011e33cec",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 22,
+          "accepted_images": 22,
+          "unchanged_slots": 0,
+          "capture_coverage": 0.9565217391304348,
+          "accepted_coverage": 0.9565217391304348,
+          "states": {
+            "accepted": 22
+          }
+        },
+        {
+          "camera_id": "587476e3b807da0011e33cee",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 22,
+          "accepted_images": 22,
+          "unchanged_slots": 0,
+          "capture_coverage": 0.9565217391304348,
+          "accepted_coverage": 0.9565217391304348,
+          "states": {
+            "accepted": 22
+          }
+        },
+        {
+          "camera_id": "58747923b807da0011e33cf5",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 0,
+          "accepted_images": 0,
+          "unchanged_slots": 0,
+          "capture_coverage": 0.0,
+          "accepted_coverage": 0.0,
+          "states": {
+            "fetch_error": 22
+          }
+        },
+        {
+          "camera_id": "587c8183b807da0011e33d3f",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 21,
+          "accepted_images": 21,
+          "unchanged_slots": 1,
+          "capture_coverage": 0.9130434782608695,
+          "accepted_coverage": 0.9130434782608695,
+          "states": {
+            "accepted": 21,
+            "unchanged": 1
+          }
+        },
+        {
+          "camera_id": "587c8661b807da0011e33d43",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 22,
+          "accepted_images": 22,
+          "unchanged_slots": 0,
+          "capture_coverage": 0.9565217391304348,
+          "accepted_coverage": 0.9565217391304348,
+          "states": {
+            "accepted": 22
+          }
+        },
+        {
+          "camera_id": "58ad6214bd82540010390be2",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 21,
+          "accepted_images": 21,
+          "unchanged_slots": 1,
+          "capture_coverage": 0.9130434782608695,
+          "accepted_coverage": 0.9130434782608695,
+          "states": {
+            "accepted": 21,
+            "unchanged": 1
+          }
+        },
+        {
+          "camera_id": "59414c883dcfc400106f260b",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 22,
+          "accepted_images": 22,
+          "unchanged_slots": 0,
+          "capture_coverage": 0.9565217391304348,
+          "accepted_coverage": 0.9565217391304348,
+          "states": {
+            "accepted": 22
+          }
+        },
+        {
+          "camera_id": "5d8cdb0a766c880017188964",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 22,
+          "accepted_images": 22,
+          "unchanged_slots": 0,
+          "capture_coverage": 0.9565217391304348,
+          "accepted_coverage": 0.9565217391304348,
+          "states": {
+            "accepted": 22
+          }
+        },
+        {
+          "camera_id": "5d8cdbdc766c88001718896a",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 22,
+          "accepted_images": 22,
+          "unchanged_slots": 0,
+          "capture_coverage": 0.9565217391304348,
+          "accepted_coverage": 0.9565217391304348,
+          "states": {
+            "accepted": 22
+          }
+        },
+        {
+          "camera_id": "5d8cdc57766c88001718896e",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 21,
+          "accepted_images": 21,
+          "unchanged_slots": 1,
+          "capture_coverage": 0.9130434782608695,
+          "accepted_coverage": 0.9130434782608695,
+          "states": {
+            "accepted": 21,
+            "unchanged": 1
+          }
+        },
+        {
+          "camera_id": "5deb576d1dc17d7c5515ad08",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 22,
+          "accepted_images": 22,
+          "unchanged_slots": 0,
+          "capture_coverage": 0.9565217391304348,
+          "accepted_coverage": 0.9565217391304348,
+          "states": {
+            "accepted": 22
+          }
+        },
+        {
+          "camera_id": "5deb576d1dc17d7c5515ad09",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 21,
+          "accepted_images": 21,
+          "unchanged_slots": 1,
+          "capture_coverage": 0.9130434782608695,
+          "accepted_coverage": 0.9130434782608695,
+          "states": {
+            "accepted": 21,
+            "unchanged": 1
+          }
+        },
+        {
+          "camera_id": "5deb576d1dc17d7c5515ad0a",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 19,
+          "accepted_images": 19,
+          "unchanged_slots": 3,
+          "capture_coverage": 0.8260869565217391,
+          "accepted_coverage": 0.8260869565217391,
+          "states": {
+            "accepted": 19,
+            "unchanged": 3
+          }
+        },
+        {
+          "camera_id": "662b57471afb9c00172d9095",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 21,
+          "accepted_images": 21,
+          "unchanged_slots": 1,
+          "capture_coverage": 0.9130434782608695,
+          "accepted_coverage": 0.9130434782608695,
+          "states": {
+            "accepted": 21,
+            "unchanged": 1
+          }
+        },
+        {
+          "camera_id": "662b57711afb9c00172d90a7",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 22,
+          "accepted_images": 22,
+          "unchanged_slots": 0,
+          "capture_coverage": 0.9565217391304348,
+          "accepted_coverage": 0.9565217391304348,
+          "states": {
+            "accepted": 22
+          }
+        },
+        {
+          "camera_id": "662b58401afb9c00172d90f5",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 21,
+          "accepted_images": 21,
+          "unchanged_slots": 0,
+          "capture_coverage": 0.9130434782608695,
+          "accepted_coverage": 0.9130434782608695,
+          "states": {
+            "accepted": 21,
+            "missed": 1
+          }
+        },
+        {
+          "camera_id": "662b58791afb9c00172d9107",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 21,
+          "accepted_images": 21,
+          "unchanged_slots": 0,
+          "capture_coverage": 0.9130434782608695,
+          "accepted_coverage": 0.9130434782608695,
+          "states": {
+            "accepted": 21,
+            "missed": 1
+          }
+        },
+        {
+          "camera_id": "662b5a401afb9c00172d91fc",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 20,
+          "accepted_images": 20,
+          "unchanged_slots": 1,
+          "capture_coverage": 0.8695652173913043,
+          "accepted_coverage": 0.8695652173913043,
+          "states": {
+            "accepted": 20,
+            "missed": 1,
+            "unchanged": 1
+          }
+        },
+        {
+          "camera_id": "662b5a9c1afb9c00172d9240",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 20,
+          "accepted_images": 20,
+          "unchanged_slots": 1,
+          "capture_coverage": 0.8695652173913043,
+          "accepted_coverage": 0.8695652173913043,
+          "states": {
+            "accepted": 20,
+            "missed": 1,
+            "unchanged": 1
+          }
+        },
+        {
+          "camera_id": "662b5b271afb9c00172d9296",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 20,
+          "accepted_images": 20,
+          "unchanged_slots": 1,
+          "capture_coverage": 0.8695652173913043,
+          "accepted_coverage": 0.8695652173913043,
+          "states": {
+            "accepted": 20,
+            "missed": 1,
+            "unchanged": 1
+          }
+        },
+        {
+          "camera_id": "662b5b481afb9c00172d92a8",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 20,
+          "accepted_images": 20,
+          "unchanged_slots": 1,
+          "capture_coverage": 0.8695652173913043,
+          "accepted_coverage": 0.8695652173913043,
+          "states": {
+            "accepted": 20,
+            "missed": 1,
+            "unchanged": 1
+          }
+        },
+        {
+          "camera_id": "66b1c4a2779f74001867418c",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 21,
+          "accepted_images": 21,
+          "unchanged_slots": 0,
+          "capture_coverage": 0.9130434782608695,
+          "accepted_coverage": 0.9130434782608695,
+          "states": {
+            "accepted": 21,
+            "missed": 1
+          }
+        },
+        {
+          "camera_id": "66b1c4e7779f7400186741e4",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 21,
+          "accepted_images": 21,
+          "unchanged_slots": 0,
+          "capture_coverage": 0.9130434782608695,
+          "accepted_coverage": 0.9130434782608695,
+          "states": {
+            "accepted": 21,
+            "missed": 1
+          }
+        },
+        {
+          "camera_id": "5d8cdb4b766c880017188966",
+          "expected_slots": 23,
+          "recorded_slots": 22,
+          "unrecorded_slots": 1,
+          "captured_images": 21,
+          "accepted_images": 21,
+          "unchanged_slots": 0,
+          "capture_coverage": 0.9130434782608695,
+          "accepted_coverage": 0.9130434782608695,
+          "states": {
+            "accepted": 21,
+            "missed": 1
+          }
+        }
+      ],
+      "latency": {
+        "slot_to_upload_seconds": {
+          "samples": 569,
+          "p50": 24.565,
+          "p95": 39.632,
+          "p99": 39.705,
+          "max": 39.706212282180786
+        },
+        "slot_to_ack_seconds": {
+          "samples": 569,
+          "p50": 26.278,
+          "p95": 41.453,
+          "p99": 44.635,
+          "max": 45.14162254333496
+        }
+      },
+      "negative_clock_latencies": 0,
+      "pending": [
+        {
+          "state": "captured",
+          "images": 19,
+          "oldest_slot": 1797854071
+        },
+        {
+          "state": "uploaded",
+          "images": 5,
+          "oldest_slot": 1797854071
+        }
+      ],
+      "errors": [
+        {
+          "state": "fetch_error",
+          "error": "SOURCE_IMAGE_UNAVAILABLE",
+          "images": 22
+        },
+        {
+          "state": "missed",
+          "error": "CAPTURE_WINDOW_ELAPSED",
+          "images": 11
+        }
+      ],
+      "downtime": [
+        {
+          "start_slot": 1797853785,
+          "end_slot": 1797853798,
+          "reason": "DOWNTIME"
+        }
+      ],
+      "unexpected_camera_ids": [],
+      "limitations": [],
+      "acceptance": {
+        "state": "NOT_EVALUATED",
+        "min_capture_coverage": null,
+        "note": "24h observations alone do not prove SLO, restart or GPU acceptance"
+      },
+      "reported_at": "2026-12-21T11:54:56.516702+00:00"
+    }
+  },
+  "transport_probe": {
+    "samples": 8,
+    "all_verified": true,
+    "measurements": {
+      "filesystem_cold": {
+        "seconds": {
+          "n": 8,
+          "p50": 0.7274175784550607,
+          "p95": 2.010762518737465,
+          "max": 2.010762518737465
+        },
+        "list_requests": 11
+      },
+      "filesystem_warm": {
+        "seconds": {
+          "n": 8,
+          "p50": 0.0032026213593780994,
+          "p95": 0.003398564178496599,
+          "max": 0.003398564178496599
+        },
+        "list_requests": 0
+      },
+      "direct_object": {
+        "seconds": {
+          "n": 8,
+          "p50": 0.3990265268366784,
+          "p95": 0.6472558160312474,
+          "max": 0.6472558160312474
+        },
+        "list_requests": 0
+      }
+    },
+    "production_transport_changed": false
+  },
+  "validation": {
+    "tests_passed": 31,
+    "tests_skipped": 1,
+    "ruff": "passed",
+    "javascript_syntax": "passed"
+  }
+}
